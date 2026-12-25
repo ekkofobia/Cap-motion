@@ -272,8 +272,9 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
 .mini-center{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;pointer-events:none;z-index:3}
 .mini-lbl{position:absolute;top:0;font-size:8px;line-height:10px;color:var(--faint);padding-left:3px;white-space:nowrap;pointer-events:none}
 .mini-mark{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(255,207,92,.9);pointer-events:none;z-index:4}
-.mini-edge{position:absolute;top:24px;height:24px;width:22px;margin-left:-11px;border-radius:8px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);touch-action:none;cursor:ew-resize;z-index:4;display:flex;align-items:center;justify-content:center}
-.mini-edge::after{content:"";width:2px;height:10px;border-radius:2px;background:#6d5ff0}
+.mini-edge{position:absolute;top:7px;height:36px;width:30px;margin-left:-15px;border-radius:12px;background:#3b3b46;touch-action:none;cursor:ew-resize;z-index:4;display:flex;align-items:center;justify-content:center}
+.mini-edge::after{content:"";width:7px;height:7px;border-left:2.5px solid #f2f2f6;border-bottom:2.5px solid #f2f2f6;transform:rotate(45deg);margin-left:3px}
+.mini-edge.end::after{border-left:none;border-bottom:none;border-right:2.5px solid #f2f2f6;border-top:2.5px solid #f2f2f6;margin-left:-3px}
 .mini-edge.end{margin-left:-11px}
 .mini-around{position:absolute;top:0;right:0;z-index:5;width:26px;height:26px;display:grid;place-items:center;border-radius:0 0 0 8px;background:rgba(20,20,27,.9);color:var(--muted)}
 .mini-around.on{color:#00d0b4}
@@ -291,6 +292,7 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
 <body>
 <div id="app">
   <header>
+    <button class="icon-btn" id="homeBtn" aria-label="Voltar à página inicial" title="Página inicial"></button>
     <input id="projName" type="text" value="Projeto de exemplo" aria-label="Nome do projeto" maxlength="60">
     <button class="icon-btn" id="settingsBtn" aria-label="Configurações do projeto" title="Configurações do projeto"></button>
     <button class="icon-btn" id="exportBtn" aria-label="Exportar vídeo" title="Exportar vídeo"></button>
@@ -1402,8 +1404,7 @@ function presetChips(){
 }
 
 function catEdit(l){
-  var h = '<div class="ctrl"><label>Nome da camada</label><input type="text" data-kind="layer" data-field="name" value="' + esc(l.name) + '" maxlength="50"></div>' +
-    '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
+  var h = '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
     '<div class="ctrl" style="flex:1"><label>Duração (s)</label><input type="number" data-kind="timing" data-field="duration" min="0.2" step="0.001" value="' + l.duration.toFixed(3) + '"></div></div>';
   if (l.type === "text"){
     h += '<div class="ctrl"><label>Texto</label><textarea rows="2" data-kind="layer" data-field="text">' + esc(l.text) + '</textarea></div>' +
@@ -2250,18 +2251,19 @@ function exportVideo(forceWebm, res){
   var startedAt = performance.now();
   var dur = project().duration;
   var videoTrack = stream.getVideoTracks && stream.getVideoTracks()[0];
-  var exportTimer = setInterval(frame, 33);
+  /* cada quadro só começa quando o anterior termina: o celular não é sobrecarregado e a tela não trava */
+  var lastUi = 0, timerId = null;
   function frame(){
+    timerId = null;
     if (state.exportCancel){
-      clearInterval(exportTimer);
       if (recorder.state !== "inactive") recorder.stop();
       return;
     }
-    var t = (performance.now() - startedAt) / 1000;
+    var t0 = performance.now();
+    var t = (t0 - startedAt) / 1000;
     if (t >= dur){
-      clearInterval(exportTimer);
       state.time = dur;
-      drawFrame(); updatePlayhead();
+      drawFrame();
       if (videoTrack && videoTrack.requestFrame) videoTrack.requestFrame();
       setTimeout(function(){ if (recorder.state !== "inactive") recorder.stop(); }, 120);
       return;
@@ -2269,12 +2271,18 @@ function exportVideo(forceWebm, res){
     state.time = t;
     drawFrame();
     if (videoTrack && videoTrack.requestFrame) videoTrack.requestFrame();
-    syncMedia(t, true);
-    updatePlayhead();
-    var pct = Math.round(t / dur * 100);
-    var bar = $("#exportBar"), pctEl = $("#exportPct");
-    if (bar) bar.style.width = pct + "%";
-    if (pctEl) pctEl.textContent = pct + "% · " + fmt(t) + " de " + fmt(dur);
+    /* vídeos e áudio são reposicionados com menos frequência: cada seek é caro */
+    if (t0 - lastUi > 250 || !lastUi){
+      syncMedia(t, true);
+      lastUi = t0;
+      updatePlayhead();
+      var pct = Math.round(t / dur * 100);
+      var bar = $("#exportBar"), pctEl = $("#exportPct");
+      if (bar) bar.style.width = pct + "%";
+      if (pctEl) pctEl.textContent = pct + "% · " + fmt(t) + " de " + fmt(dur);
+    }
+    var spent = performance.now() - t0;
+    timerId = setTimeout(frame, Math.max(0, 33 - spent));
   }
   frame();
 }
@@ -2412,7 +2420,7 @@ function timeFromScroll(){
 }
 /* ímã: perto de uma marcação (≈7px) a linha do tempo "gruda" nela */
 function snapPx(px){
-  var best = null, bd = 7, pps = state.pxPerSec;
+  var best = null, bd = 5.6, pps = state.pxPerSec;
   markers().forEach(function(m){ var d = Math.abs(m * pps - px); if (d < bd){ bd = d; best = m * pps; } });
   return best === null ? px : best;
 }
@@ -3232,6 +3240,12 @@ function startEditor(){
   renderAll(); updateUndoBtns();
 }
 $("#fabAdd").addEventListener("click", function(){ openSheet("add"); });
+$("#homeBtn").innerHTML = icon("back", 23);
+$("#homeBtn").addEventListener("click", function(){
+  setPlaying(false); saveProject();
+  state.sheet = null; state.cat = null; state.selectedId = null; state.multi = [];
+  $("#home").classList.remove("hidden"); renderHome();
+});
 $("#undoBtn").addEventListener("click", undo);
 $("#redoBtn").addEventListener("click", redo);
 $("#playBtn").addEventListener("click", function(){
