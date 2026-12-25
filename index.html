@@ -2137,7 +2137,8 @@ $("#modalBack").addEventListener("click", function(e){
   if (b.dataset.modal === "cancel") closeModal();
   if (b.dataset.modal === "ok" && modalCallback){ var cb = modalCallback; closeModal(); cb(); }
   if (b.dataset.modal === "close") closeModal();
-  if (b.dataset.modal === "export-video"){ var rr = parseInt(b.dataset.res, 10) || 0; closeModal(); exportVideo(false, rr); }
+  if (b.dataset.modal === "export-video"){ var rr = parseInt(b.dataset.res, 10) || 0; closeModal(); exportOffline(rr); }
+  if (b.dataset.modal === "export-video-old"){ var ro = parseInt(b.dataset.res, 10) || 0; closeModal(); exportVideo(false, ro); }
   if (b.dataset.modal === "export-project"){ closeModal(); downloadProjectJson(); }
   if (/^(bulk|grp)-/.test(b.dataset.modal || "")){ var act = b.dataset.modal; closeModal(); runListAction(act); }
   if (b.dataset.modal === "export-photo"){ closeModal(); exportPhoto(); }
@@ -2287,6 +2288,178 @@ function exportVideo(forceWebm, res){
   frame();
 }
 
+/* ===== Exportação offline: quadro a quadro com WebCodecs (H.264 → MP4) ===== */
+var EXPORT_FPS = 30, EXPORT_TS = 30000;
+var OFFLINE_CODECS = ["avc1.640033", "avc1.640028", "avc1.4D0028", "avc1.42E01E"];
+function bytes(){
+  var parts = [], n = 0;
+  for (var i = 0; i < arguments.length; i++){
+    var a = arguments[i]; if (a == null) continue;
+    var u = typeof a === "number" ? Uint8Array.of(a) : (Array.isArray(a) ? Uint8Array.from(a) : a);
+    parts.push(u); n += u.length;
+  }
+  var out = new Uint8Array(n), o = 0;
+  parts.forEach(function(u){ out.set(u, o); o += u.length; });
+  return out;
+}
+function concatList(list){
+  var n = 0; list.forEach(function(u){ n += u.length; });
+  var out = new Uint8Array(n), o = 0;
+  list.forEach(function(u){ out.set(u, o); o += u.length; });
+  return out;
+}
+function U16(n){ return [(n >> 8) & 255, n & 255]; }
+function U32(n){ n = n >>> 0; return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]; }
+function S4(s){ return [s.charCodeAt(0), s.charCodeAt(1), s.charCodeAt(2), s.charCodeAt(3)]; }
+function BOX(type, body){ var b = bytes(body); return bytes(U32(b.length + 8), S4(type), b); }
+function FULL(type, ver, flags, body){ return BOX(type, bytes([ver], [(flags >> 16) & 255, (flags >> 8) & 255, flags & 255], body)); }
+
+/* monta o MP4 (faststart não é necessário: moov fica no fim, com todos os tamanhos já conhecidos) */
+function buildMp4(samples, desc, W, H){
+  var N = samples.length, sd = EXPORT_TS / EXPORT_FPS, DUR = N * sd;
+  var ftyp = BOX("ftyp", bytes(S4("isom"), U32(0x200), S4("isom"), S4("iso2"), S4("avc1"), S4("mp41")));
+  var dataLen = 0; samples.forEach(function(s){ dataLen += s.data.byteLength; });
+  var mdatHead = bytes(U32(dataLen + 8), S4("mdat"));
+  var dataOff = ftyp.length + 8;
+  var ident = bytes(U32(0x00010000), U32(0), U32(0), U32(0), U32(0x00010000), U32(0), U32(0), U32(0), U32(0x40000000));
+  var mvhd = FULL("mvhd", 0, 0, bytes(U32(0), U32(0), U32(EXPORT_TS), U32(DUR), U32(0x00010000), U16(0x0100), U16(0), U32(0), U32(0), ident, new Uint8Array(24), U32(2)));
+  var tkhd = FULL("tkhd", 0, 3, bytes(U32(0), U32(0), U32(1), U32(0), U32(DUR), U32(0), U32(0), U16(0), U16(0), U16(0), U16(0), ident, U32(W * 65536), U32(H * 65536)));
+  var mdhd = FULL("mdhd", 0, 0, bytes(U32(0), U32(0), U32(EXPORT_TS), U32(DUR), U16(0x55C4), U16(0)));
+  var hdlr = FULL("hdlr", 0, 0, bytes(U32(0), S4("vide"), U32(0), U32(0), U32(0), [86,105,100,101,111,72,97,110,100,108,101,114,0]));
+  var vmhd = FULL("vmhd", 0, 1, bytes(U16(0), U16(0), U16(0), U16(0)));
+  var dinf = BOX("dinf", FULL("dref", 0, 0, bytes(U32(1), FULL("url ", 0, 1, new Uint8Array(0)))));
+  var avcC = BOX("avcC", desc);
+  var avc1 = BOX("avc1", bytes(new Uint8Array(6), U16(1), new Uint8Array(16), U16(W), U16(H), U32(0x00480000), U32(0x00480000), U32(0), U16(1), new Uint8Array(32), U16(0x0018), U16(0xFFFF), avcC));
+  var stsd = FULL("stsd", 0, 0, bytes(U32(1), avc1));
+  var stts = FULL("stts", 0, 0, bytes(U32(1), U32(N), U32(sd)));
+  var keys = []; samples.forEach(function(s, i){ if (s.key) keys.push(i + 1); });
+  var stss = FULL("stss", 0, 0, bytes(U32(keys.length), concatList(keys.map(function(k){ return U32(k); }))));
+  var stsc = FULL("stsc", 0, 0, bytes(U32(1), U32(1), U32(N), U32(1)));
+  var stsz = FULL("stsz", 0, 0, bytes(U32(0), U32(N), concatList(samples.map(function(s){ return U32(s.data.byteLength); }))));
+  var stco = FULL("stco", 0, 0, bytes(U32(1), U32(dataOff)));
+  var stbl = BOX("stbl", concatList([stsd, stts, stss, stsc, stsz, stco]));
+  var minf = BOX("minf", concatList([vmhd, dinf, stbl]));
+  var mdia = BOX("mdia", concatList([mdhd, hdlr, minf]));
+  var trak = BOX("trak", concatList([tkhd, mdia]));
+  var moov = BOX("moov", concatList([mvhd, trak]));
+  var parts = [ftyp, mdatHead];
+  samples.forEach(function(s){ parts.push(s.data); });
+  parts.push(moov);
+  return new Blob(parts, { type: "video/mp4" });
+}
+
+async function pickOfflineCodec(W, H, br){
+  for (var i = 0; i < OFFLINE_CODECS.length; i++){
+    try {
+      var r = await VideoEncoder.isConfigSupported({ codec: OFFLINE_CODECS[i], width: W, height: H, bitrate: br, framerate: EXPORT_FPS, avc: { format: "avc" } });
+      if (r.supported) return OFFLINE_CODECS[i];
+    } catch(e){}
+  }
+  return null;
+}
+/* posiciona cada vídeo exatamente no quadro e espera o navegador decodificá-lo */
+function waitSeeked(el){
+  return new Promise(function(res){
+    var done = false;
+    function fin(){ if (!done){ done = true; el.removeEventListener("seeked", fin); res(); } }
+    el.addEventListener("seeked", fin);
+    setTimeout(fin, 2000);
+  });
+}
+async function seekMediaExact(t){
+  var jobs = [];
+  layers().forEach(function(l){
+    if (l.type !== "video") return;
+    var m = state.media.get(l.id); if (!m || !m.el) return;
+    var el = m.el;
+    var active = l.visible && t >= l.start && t < l.start + l.duration;
+    if (!el.paused) el.pause();
+    if (!active) return;
+    var target = (t - l.start) * (l.speed || 1) + (l.offset || 0);
+    if (isFinite(el.duration) && el.duration > 0) target = Math.min(target, Math.max(0, el.duration - .03));
+    if (Math.abs((el.currentTime || 0) - target) > 1 / (EXPORT_FPS * 2)){
+      jobs.push(waitSeeked(el));
+      try { el.currentTime = target; } catch(e){}
+    }
+  });
+  await Promise.all(jobs);
+}
+
+async function exportOffline(res){
+  if (state.exporting) return;
+  if (!layers().length){ toast("Adicione alguma camada antes de exportar"); return; }
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined"){ exportVideo(false, res); return; }
+  exportRes = res || null;
+  var size = canvasSize();
+  var W = size[0], H = size[1], br = EXPORT_BITRATE[res] || 4000000;
+  var codec = await pickOfflineCodec(W, H, br);
+  exportRes = null;
+  if (!codec){ exportVideo(false, res); return; }
+
+  setPlaying(false);
+  state.exporting = true; state.exportCancel = false; exportRes = res || null;
+  openModal('<h2>Renderizando vídeo</h2><p>Quadro a quadro, ' + W + '×' + H + ', ' + EXPORT_FPS + ' fps. O progresso é o mesmo, mesmo que o aparelho esteja lento. Não feche esta tela.</p>' +
+    '<div class="progress"><i id="exportBar"></i></div>' +
+    '<p id="exportPct" style="font-weight:700;color:var(--text)">0%</p>' +
+    '<div class="row"><button class="btn danger" data-modal="cancel-export">Cancelar</button></div>');
+
+  var samples = [], desc = null, failure = null, ok = false;
+  var enc = new VideoEncoder({
+    output: function(chunk, meta){
+      if (!desc && meta && meta.decoderConfig && meta.decoderConfig.description) desc = new Uint8Array(meta.decoderConfig.description);
+      var buf = new Uint8Array(chunk.byteLength); chunk.copyTo(buf);
+      samples.push({ data: buf, key: chunk.type === "key" });
+    },
+    error: function(e){ failure = e; }
+  });
+  var frameDur = Math.round(1e6 / EXPORT_FPS);
+  var total = Math.max(1, Math.ceil(project().duration * EXPORT_FPS));
+  try {
+    enc.configure({ codec: codec, width: W, height: H, bitrate: br, framerate: EXPORT_FPS, avc: { format: "avc" } });
+    for (var i = 0; i < total; i++){
+      if (state.exportCancel || failure) break;
+      var t = i / EXPORT_FPS;
+      state.time = t;
+      await seekMediaExact(t);
+      drawFrame();
+      var vf = new VideoFrame(canvas, { timestamp: i * frameDur, duration: frameDur });
+      enc.encode(vf, { keyFrame: i % (EXPORT_FPS * 2) === 0 });
+      vf.close();
+      while (enc.encodeQueueSize > 4 && !failure) await new Promise(function(r){ setTimeout(r, 4); });
+      if (i % 6 === 0){
+        var pct = Math.round(i / total * 100);
+        var bar = $("#exportBar"), pe = $("#exportPct");
+        if (bar) bar.style.width = pct + "%";
+        if (pe) pe.textContent = pct + "% · " + fmt(t) + " de " + fmt(project().duration);
+      }
+    }
+    if (!state.exportCancel && !failure){ await enc.flush(); ok = true; }
+  } catch(e){ failure = failure || e; }
+  if (enc.state !== "closed") { try { enc.close(); } catch(e){} }
+  var cancelled = state.exportCancel;
+  state.exporting = false; exportRes = null; pauseAllMedia(); drawFrame();
+
+  if (cancelled){
+    openModal('<h2>Exportação cancelada</h2><p>Nenhum arquivo foi gerado.</p>' +
+      '<div class="row" style="margin-top:16px"><button class="btn primary" data-modal="close">Voltar ao editor</button></div>');
+    return;
+  }
+  if (!ok || !desc || !samples.length){
+    openModal('<h2>A renderização falhou</h2><p>Não foi possível gerar o vídeo neste aparelho. Tente de novo ou use a opção "Modo antigo (com áudio)" no menu Exportar.</p>' +
+      '<div class="row" style="margin-top:16px"><button class="btn primary" data-modal="close">Voltar ao editor</button></div>');
+    return;
+  }
+  var blob = buildMp4(samples, desc, W, H);
+  var url = URL.createObjectURL(blob);
+  var name = (project().name || "meu-video").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".mp4";
+  openModal('<h2>Vídeo pronto</h2><p>' + name + ' · ' + (blob.size / 1024 / 1024).toFixed(1).replace(".", ",") + ' MB · sem marca d’água.</p>' +
+    '<p style="font-size:12.5px">Esta versão ainda não grava áudio. Para vídeo com som, use "Modo antigo (com áudio)".</p>' +
+    '<video src="' + url + '" controls playsinline style="width:100%;max-height:46dvh;border-radius:12px;background:#000"></video>' +
+    '<div class="row" style="margin-top:16px"><a class="btn primary" href="' + url + '" download="' + name +
+    '" style="justify-content:center;text-decoration:none">' + icon("download", 17) + 'Baixar MP4</a>' +
+    '<button class="btn" data-modal="close">Fechar</button></div>');
+}
+
 function exportMenu(){
   if (state.exporting) return;
   var dur = project().duration;
@@ -2296,6 +2469,7 @@ function exportMenu(){
   }).join("");
   openModal('<h2>Exportar</h2><p>Vídeo de ' + fmtClock(dur) + '. Tamanho estimado:</p>' +
     '<div class="row" style="margin-top:12px;flex-direction:column">' + res +
+    '<div class="row" style="margin-top:4px">' + [480, 720, 1080].map(function(r){ return '<button class="btn" data-modal="export-video-old" data-res="' + r + '">Antigo c/ áudio ' + r + 'p</button>'; }).join("") + '</div>' +
     '<button class="btn" data-modal="export-project">Projeto para compartilhar (.json)</button>' +
     '<button class="btn" data-modal="export-photo">Foto do ponto atual (PNG)</button>' +
     '<button class="btn" data-modal="cancel">Cancelar</button></div>');
