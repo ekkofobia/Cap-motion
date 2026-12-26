@@ -323,6 +323,44 @@ header{height:37px}
 .marker-pin svg path{fill:#ffcf5c}
 .marker-line{z-index:7}
 .file-off{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+.g-row.sel .eye-pill{background:var(--panel3);box-shadow:none;color:var(--text)}
+.g-row.sel .eye-pill.off{color:var(--faint)}
+/* preview da camada: igual à linha do tempo principal */
+.mini-ruler{border-bottom:none;height:22px}
+.mini-ruler .tick{bottom:4px}
+.mini-ruler .tick.major{height:12px}
+.mini-clip{top:30px;height:32px;box-sizing:border-box;border:2.5px solid #fff;border-radius:10px}
+.mini-edge{top:30px;height:32px;width:14px;margin-left:-7px;background:transparent;border-radius:0;touch-action:none;cursor:ew-resize}
+.mini-edge::before{content:"";position:absolute;left:50%;top:5px;bottom:5px;width:6px;margin-left:-3px;border-radius:3px;background:#fff}
+.mini-edge::after{content:none}
+.mini-edge.end{margin-left:-7px}
+.mini-edge.end::after{content:none}
+.mini-mark{top:0;height:62px;width:2px;margin-left:-1px;background:#c9a24a;z-index:5}
+.mini-mark::before{content:"";position:absolute;top:0;left:50%;width:11px;height:19px;margin-left:-5.5px;background:#ffcf5c;border-radius:3px 3px 6px 6px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.mini-kf{top:40px}
+/* cabeçalho some depois de 2 s; volta ao arrastar do topo para baixo */
+body.hdr-away header{height:0!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;overflow:hidden;border-bottom:0!important}
+header{transition:height .22s ease}
+/* 11 formatos na tela inicial, mais compactos */
+.fmt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fmt-card{padding:12px 6px;min-height:0}
+.fmt-card small{display:none}
+.fmt-card b{font-size:13px}
+/* camada selecionada: só a camada escolhida aparece na linha do tempo e os botões ficam embaixo */
+#app.sheet-inline{overflow-y:auto}
+#app.sheet-inline #timeline{flex:none;height:auto;min-height:0}
+#app.sheet-inline #tlBody{height:auto}
+#app.sheet-inline #timelineScroll{flex:1 1 0;min-width:0;width:auto}
+#app.sheet-inline #timelineScroll,#app.sheet-inline #tlInner{height:auto;min-height:0}
+#app.sheet-inline #tracks{min-height:0}
+#app.sheet-inline #gutter,#app.sheet-inline #handles{height:auto}
+#app.sheet-inline .g-row:not(.sel){display:none}
+#app.sheet-inline .track:not(:has(.clip.sel)){display:none}
+#app.sheet-inline #sheet{position:relative;left:auto;right:auto;bottom:auto;height:auto;flex:none;border-top:0;background:transparent}
+#app.sheet-inline #sheetBody{overflow:visible;flex:none;padding-top:6px}
+/* cards de camada só com ícone */
+.cat-card{min-height:0;padding:14px 8px}
+.cat-card .ic{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -381,6 +419,13 @@ header{height:37px}
     <button class="fmt-card" data-fmt="9:16"><span class="shape v"></span><b>9:16</b><small>Vertical · Reels, TikTok, Shorts</small></button>
     <button class="fmt-card" data-fmt="16:9"><span class="shape h"></span><b>16:9</b><small>Horizontal · YouTube</small></button>
     <button class="fmt-card" data-fmt="1:1"><span class="shape s"></span><b>1:1</b><small>Quadrado · feed</small></button>
+    <button class="fmt-card" data-fmt="4:5"><span class="shape" style="width:22px;height:27px"></span><b>4:5</b><small>Feed</small></button>
+    <button class="fmt-card" data-fmt="3:4"><span class="shape" style="width:21px;height:28px"></span><b>3:4</b><small>Retrato</small></button>
+    <button class="fmt-card" data-fmt="4:3"><span class="shape" style="width:28px;height:21px"></span><b>4:3</b><small>Clássico</small></button>
+    <button class="fmt-card" data-fmt="5:4"><span class="shape" style="width:27px;height:22px"></span><b>5:4</b><small>Quase quadrado</small></button>
+    <button class="fmt-card" data-fmt="2:3"><span class="shape" style="width:19px;height:28px"></span><b>2:3</b><small>Cartaz</small></button>
+    <button class="fmt-card" data-fmt="3:2"><span class="shape" style="width:28px;height:19px"></span><b>3:2</b><small>Foto</small></button>
+    <button class="fmt-card" data-fmt="21:9"><span class="shape" style="width:30px;height:13px"></span><b>21:9</b><small>Cinema</small></button>
   </div>
   <div id="homeList" class="home-list"></div>
   <button class="btn" id="homeExample">Ver projeto de exemplo</button>
@@ -471,8 +516,8 @@ function toast(msg){
 }
 
 /* ================= Modelo ================= */
-var MIN_PPS = 26, MAX_PPS = 600;
-var FORMATS = { "9:16":[540,960], "16:9":[960,540], "1:1":[720,720] };
+var MIN_PPS = 8, MAX_PPS = 600;
+var FORMATS = { "9:16":[540,960], "16:9":[960,540], "1:1":[720,720], "4:5":[540,675], "3:4":[540,720], "4:3":[720,540], "5:4":[675,540], "2:3":[540,810], "3:2":[810,540], "21:9":[1080,462] };
 var exportRes = null;   /* lado menor em pixels durante a exportação (480, 720 ou 1080) */
 var EXPORT_BITRATE = { 480: 2500000, 720: 5000000, 1080: 8000000 };
 var TYPE_META = {
@@ -926,7 +971,10 @@ function drawLayer(l, time, W, H){
     var m = state.media.get(l.id);
     var el = m && m.el;
     var ready = el && (l.type === "image" ? el.complete && el.naturalWidth : el.readyState >= 2);
-    if (ready){
+    var waiting = !!el && !ready && !el.error;
+    if (waiting){
+      /* mídia carregando ou posicionando: não mostra o aviso de arquivo faltando */
+    } else if (ready){
       ctx.save();
       roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 14*W/540);
       ctx.clip();
@@ -1080,7 +1128,9 @@ function updatePlayhead(){
   var balloon = $("#timeBalloon");
   var innerW = $("#tlInner").offsetWidth || 0;
   balloon.classList.toggle("marked", markerAt(state.time) != null);
-  balloon.textContent = fmtClock(state.time);
+  balloon.textContent = state.kfDelta != null
+    ? (state.kfDelta < -.0005 ? "-" : "") + fmtClock(Math.abs(state.kfDelta))
+    : fmtClock(state.time);
   var mi = document.getElementById("miniInner");
   if (mi && state.miniMap){
     /* a janela fica parada mostrando a camada inteira; a linha branca anda no tempo */
@@ -1131,7 +1181,9 @@ function renderTimeline(){
   ruler.style.width = width + "px";
   var ticks = "";
   var step = tickStep();
-  var n = Math.round(project().duration / step);
+  /* os riscos param no fim da última camada */
+  var lastEnd = layers().reduce(function(a, l){ return Math.max(a, l.start + l.duration); }, 0);
+  var n = Math.ceil(Math.min(project().duration, lastEnd) / step - 1e-6);
   for (var i = 0; i <= n; i++){
     ticks += '<span class="tick' + (i % 10 === 0 ? ' major' : '') + '" style="left:' + (i*step*pps) + 'px"></span>';
   }
@@ -1252,7 +1304,7 @@ function sheetSettings(){
   var ms = markers().slice().sort(function(a,b){ return a-b; });
   return sheetHead("Configurações do projeto", p.isExample ? "Projeto de exemplo — edite à vontade" : esc(p.name)) +
   '<div class="sec-title">Formato</div><div class="chip-row">' +
-    ["9:16","16:9","1:1"].map(function(f){
+    Object.keys(FORMATS).map(function(f){
       return '<button class="chip' + (p.format === f ? " on" : "") + '" data-action="format" data-format="' + f + '">' +
         f + (f === "9:16" ? " · vertical" : f === "16:9" ? " · horizontal" : " · quadrado") + '</button>';
     }).join("") + '</div>' +
@@ -1293,7 +1345,7 @@ function quickRow(l){
   var isMedia = l.type === "video" || l.type === "audio";
   var h = '<div class="quick-row">';
   if (isMedia)
-    h += '<button class="quick-btn" data-action="cat" data-cat="velocidade" data-quick="velocidade">' + icon("gauge",22) + 'Velocidade</button>';
+    h += '<button class="quick-btn" data-action="cat" data-cat="velocidade" data-quick="velocidade" title="Velocidade" aria-label="Velocidade">' + icon("gauge",22) + '</button>';
   h += '<button class="quick-btn" data-action="trim-start" data-quick="trim-start" title="Aparar início" aria-label="Aparar início">' + icon("trimL",22) + '</button>' +
     '<button class="quick-btn" data-action="trim-end" data-quick="trim-end" title="Aparar fim" aria-label="Aparar fim">' + icon("trimR",22) + '</button>' +
     '<button class="quick-btn" data-action="split" data-quick="split" title="Dividir" aria-label="Dividir">' + icon("scissors",22) + '</button>' +
@@ -1315,8 +1367,8 @@ function catCards(l){
     ["efeitos", "spark", "Efeitos"]
   ];
   return '<div class="cat-grid">' + cards.map(function(c){
-    return '<button class="cat-card" data-action="cat" data-cat="' + c[0] + '"><span class="ic">' +
-      icon(c[1], 30) + '</span>' + c[2] + '</button>';
+    return '<button class="cat-card" data-action="cat" data-cat="' + c[0] + '" aria-label="' + c[2] + '" title="' + c[2] + '"><span class="ic">' +
+      icon(c[1], 30) + '</span></button>';
   }).join("") + '</div>';
 }
 function catCor(l){
@@ -1559,7 +1611,6 @@ function miniBlock(l){
     if (t < 0) continue;
     var major = Math.abs(t / step - Math.round(t / step)) < 1e-6;
     ticks += '<span class="tick' + (major ? ' major' : '') + '" style="left:' + miniPct(m, t) + '%"></span>';
-    if (major) ticks += '<span class="mini-lbl" style="left:' + miniPct(m, t) + '%">' + fmtRuler(t, step) + '</span>';
   }
   var marks = markers().filter(function(t){ return t >= m.L && t <= m.R; }).map(function(t){
     return '<i class="mini-mark" style="left:' + miniPct(m, t) + '%"></i>';
@@ -1580,11 +1631,11 @@ function miniBlock(l){
 function sheetLayer(){
   var l = selected();
   if (!l) return sheetHead("Nenhuma camada", "Toque num clipe da linha do tempo");
-  if (!state.cat) return miniBlock(l) + quickRow(l) + catCards(l);
+  if (!state.cat) return quickRow(l) + catCards(l);
   var title = state.cat === "edit"
     ? (l.type === "text" ? "Editar texto" : l.type === "shape" ? "Editar forma" : l.type === "audio" ? "Editar áudio" : "Editar mídia")
     : (state.cat === "cor" && l.type === "audio" ? "Volume e som" : CAT_TITLES[state.cat]);
-  var h = miniBlock(l) + '<div class="cat-top">' + backBtn(title) + '</div>';
+  var h = '<div class="cat-top">' + backBtn(title) + '</div>';
   if (state.cat === "cor") h += catCor(l);
   else if (state.cat === "borda") h += catBorda(l);
   else if (state.cat === "blend") h += catBlend(l);
@@ -1600,6 +1651,7 @@ function renderSheet(){
   var app = $("#app"), body = $("#sheetBody");
 
   app.classList.toggle("sheet-open", !!state.sheet);
+  app.classList.toggle("sheet-inline", state.sheet === "layer" && !state.cat && !!selected());
   if (!state.sheet){ body.innerHTML = ""; return; }
   var scroll = body.scrollTop;
   body.innerHTML =
@@ -1742,7 +1794,7 @@ function openBulk(){
     '<div class="ibtns">' +
     b("bulk-all", "selAll", "Selecionar tudo") +
     b("bulk-copy", "copy", "Copiar", !n) +
-    b("bulk-paste", "paste", "Colar", !state.clipboard) +
+    b("bulk-paste", "paste", "Colar", !getClip()) +
     b("bulk-dup", "dup", "Duplicar", !n) +
     b("bulk-del", "trash", "Excluir", !n, "danger") +
     b("bulk-trim-l", "trimL", "Aparar lateral esquerda", !n) +
@@ -1773,11 +1825,16 @@ function runListAction(name){
     renderAll(); return;
   }
   if (name === "bulk-clear"){ state.multi = []; renderTimeline(); return; }
-  if (name === "bulk-copy"){ state.clipboard = t.map(function(l){ return JSON.parse(JSON.stringify(l)); }); toast("Copiado: " + t.length + " camada(s)"); return; }
+  if (name === "bulk-copy"){
+    state.clipboard = t.map(function(l){ return JSON.parse(JSON.stringify(l)); });
+    try { localStorage.setItem("ed_clip", JSON.stringify(state.clipboard)); } catch(e){ toast("Área de transferência muito grande"); }
+    toast("Copiado: " + t.length + " camada(s)"); return;
+  }
   if (name === "bulk-paste"){
-    if (!state.clipboard) return;
+    var clip = getClip();
+    if (!clip) return;
     commit();
-    state.clipboard.forEach(function(c){
+    clip.forEach(function(c){
       var copy = JSON.parse(JSON.stringify(c)); copy.id = uid(); copy.groupId = null; copy.mask = null;
       copy.start = clamp(state.time, 0, 110); layers().unshift(copy);
     });
@@ -1805,13 +1862,17 @@ function runListAction(name){
     markEdited(); renderAll(); toast("Máscara aplicada pela camada de cima"); return;
   }
 }
+function getClip(){
+  if (state.clipboard) return state.clipboard;
+  try { var r = localStorage.getItem("ed_clip"); return r ? JSON.parse(r) : null; } catch(e){ return null; }
+}
 function loadIconSvg(p){
   var c = 2 * Math.PI * 8, off = c * (1 - clamp(p || 0, 0, 100) / 100);
   return '<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2.5"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" transform="rotate(-90 12 12)"/></svg>';
 }
 function isLoadingLayer(l){
   var m = state.media.get(l.id);
-  return !!(m && m.el && m.el._full === false);
+  return !!(m && m.el && m.el._full === false && m.el.networkState !== 1 && !m.el.error);
 }
 function bufferMedia(el, label){
   el._full = false; el._pct = 0;
@@ -1821,7 +1882,7 @@ function bufferMedia(el, label){
       var b = el.buffered, end = 0;
       for (var i = 0; i < b.length; i++){ if (b.start(i) <= .05) end = Math.max(end, b.end(i)); }
       el._pct = Math.min(100, end / d * 100);
-      if (!el._full && end >= d - .2){
+      if (!el._full && (end >= d - .2 || el.networkState === 1)){
         el._full = true; el._pct = 100;
         toast((label || "Mídia") + " pronta pra editar");
         if (typeof renderTimeline === "function") renderTimeline();
@@ -1836,6 +1897,7 @@ function bufferMedia(el, label){
   el.addEventListener("progress", check);
   el.addEventListener("canplaythrough", check);
   el.addEventListener("loadeddata", check);
+  el.addEventListener("suspend", check);
 }
 function cloneMediaFor(src, dst){
   var m = state.media.get(src.id);
@@ -2536,13 +2598,13 @@ async function exportOffline(res){
 function exportMenu(){
   if (state.exporting) return;
   var dur = project().duration;
+  /* padrão: modo com áudio; o rápido sem áudio fica abaixo até ganhar som */
   var res = [480, 720, 1080].map(function(r){
-    return '<button class="btn primary" data-modal="export-video" data-res="' + r + '">' + r + 'p · ~' +
-      exportMb(r).toFixed(1) + ' MB</button>';
+    return '<button class="btn primary" data-modal="export-video-old" data-res="' + r + '">' + r + 'p · com áudio</button>';
   }).join("");
   openModal('<h2>Exportar</h2><p>Vídeo de ' + fmtClock(dur) + '. Tamanho estimado:</p>' +
     '<div class="row" style="margin-top:12px;flex-direction:column">' + res +
-    '<div class="row" style="margin-top:4px">' + [480, 720, 1080].map(function(r){ return '<button class="btn" data-modal="export-video-old" data-res="' + r + '">Antigo c/ áudio ' + r + 'p</button>'; }).join("") + '</div>' +
+    '<div class="row" style="margin-top:4px">' + [480, 720, 1080].map(function(r){ return '<button class="btn" data-modal="export-video" data-res="' + r + '">Rápido sem áudio ' + r + 'p</button>'; }).join("") + '</div>' +
     '<button class="btn" data-modal="export-project">Projeto para compartilhar (.json)</button>' +
     '<button class="btn" data-modal="export-photo">Foto do ponto atual (PNG)</button>' +
     '<button class="btn" data-modal="cancel">Cancelar</button></div>');
@@ -2641,7 +2703,8 @@ function endPointer(e){
     if (dragState.mode === "empty"){
       if (!dragState.moved) closeSheet(true);
     } else if (selected() && !dragState.moved) {
-      openLayerSheet();
+      if ($("#app").classList.contains("sheet-inline")) closeSheet(false);
+      else openLayerSheet();
     }
   }
   dragState = null;
@@ -2733,6 +2796,35 @@ tlScroll.addEventListener("pointerdown", function(e){
   holdTimer = setTimeout(function(){ startHold(g); }, HOLD_MS);
 });
 
+/* no preview da camada, toque na régua sai do preview; arrastar move a linha do tempo */
+var rulerTap = null, rulerExited = false;
+document.addEventListener("pointerdown", function(e){
+  if (!$("#app").classList.contains("sheet-inline") || !e.target.closest("#ruler")) return;
+  /* pinos de marcação são movidos segurando; não contam como toque na régua */
+  if (e.target.closest("[data-marker]")) return;
+  rulerTap = { x: e.clientX, y: e.clientY };
+  rulerExited = false;
+}, true);
+document.addEventListener("pointermove", function(e){
+  if (rulerTap && Math.hypot(e.clientX - rulerTap.x, e.clientY - rulerTap.y) > 8) rulerTap.moved = true;
+}, true);
+document.addEventListener("pointerup", function(e){
+  if (!rulerTap) return;
+  var t = rulerTap; rulerTap = null;
+  if (!t.moved && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 8){ rulerExited = true; closeSheet(false); }
+}, true);
+/* toque no vazio da linha do tempo tira a seleção */
+var tlDownTarget = null;
+document.addEventListener("pointerdown", function(e){ tlDownTarget = e.target; }, true);
+tlScroll.addEventListener("click", function(e){
+  if (e.target.closest("[data-clip],[data-kfi],#ruler,.marker-pin,[data-handle]")) return;
+  /* um arrasto que começou na régua ou num clipe não conta como toque no vazio */
+  if (tlDownTarget && tlDownTarget.closest && tlDownTarget.closest("[data-clip],[data-kfi],#ruler,.marker-pin,[data-handle]")) return;
+  if (!state.selectedId && !state.multi.length) return;
+  state.selectedId = null; state.multi = []; state.sheet = null; state.cat = null;
+  renderAll();
+});
+
 /* segurou uma marcação: ela passa a seguir o dedo */
 function startMarkerMove(g){
   if (tlGes !== g || g.mode !== "pending" || g.marker == null) return;
@@ -2765,6 +2857,7 @@ function startHold(g){
     g.origT = g.key.t;
     var mark = clipNode(l.id).querySelector('[data-kfi="' + g.kfi + '"]');
     if (mark) mark.classList.add("drag");
+    state.kfDelta = 0;
     state.time = l.start + g.key.t; drawFrame(); updatePlayhead();
   } else {
     g.mode = "move";
@@ -2838,6 +2931,8 @@ function dragEdit(g, x){
     var mark = el && el.querySelector('[data-kfi="' + g.kfi + '"]');
     if (mark) mark.style.left = (g.key.t * pps) + "px";
     state.time = l.start + g.key.t;   /* o playhead acompanha o keyframe */
+    state.kfDelta = g.key.t - g.origT; /* o temporizador conta quanto o keyframe andou */
+    updatePlayhead();
   } else {
     if (g.mode === "move"){
       l.start = clamp(snap(g.origStart + dt, edges), 0, 110);
@@ -2913,6 +3008,7 @@ tlScroll.addEventListener("pointermove", function(e){
 
 function finishEdit(g){
   $("#timeBalloon").classList.remove("moving");
+  state.kfDelta = null;
   if (!isEditing(g)) return;
   if (g.committed){ markEdited(); }
   renderAll();
@@ -2953,12 +3049,17 @@ function endTl(e){
     $("#timeBalloon").classList.remove("moving");
     markEdited(); renderAll();
   } else if (g.mode === "pending" && !cancelled){   /* toque simples */
-    if (g.ruler){ var rt = snapTick(timeFromX(e.clientX)); pauseForGesture(); seek(rt); }
+    if (g.ruler){
+      /* no preview da camada o toque só sai do preview (feito em rulerTap) */
+      if (!rulerExited && !$("#app").classList.contains("sheet-inline")){ var rt = snapTick(timeFromX(e.clientX)); pauseForGesture(); seek(rt); }
+    }
     else if (g.marker != null) seek(g.marker);
     else if (g.layer){
       if (g.layer.id !== state.selectedId) selectLayer(g.layer.id, false);
       if (g.kfi >= 0){ pauseForGesture(); seek(g.layer.start + g.layer.keyframes[g.kfi].t); }
-      openLayerSheet();
+      /* já no preview da camada: tocar noutro clipe sai do preview e mantém a seleção */
+      if ($("#app").classList.contains("sheet-inline")) closeSheet(false);
+      else openLayerSheet();
     } else seek(timeFromX(e.clientX));
   }
 }
@@ -3033,12 +3134,15 @@ function toggleMulti(id){
 $("#gutter").addEventListener("pointerdown", function(e){
   var b = e.target.closest("[data-eye]"); if (!b) return;
   eyeLong = false; eyeHandled = false; eyeDragging = false;
-  eyeDown = { id: b.dataset.eye, x: e.clientX, y: e.clientY };
+  eyeDown = { id: b.dataset.eye, x: e.clientX, y: e.clientY, mode: true };
   clearTimeout(eyeTimer);
-  /* segurar o olho marca a camada */
+  /* segurar o olho marca (ou desmarca) a camada; o deslize aplica o mesmo efeito nas outras */
   eyeTimer = setTimeout(function(){
     if (!eyeDown) return;
-    eyeLong = true; toggleMulti(eyeDown.id); vibrate();
+    eyeLong = true;
+    eyeDown.mode = multiIds().indexOf(eyeDown.id) < 0;
+    toggleMulti(eyeDown.id); vibrate();
+    eyeDragging = true;
   }, 420);
 });
 $("#gutter").addEventListener("pointermove", function(e){
@@ -3046,12 +3150,12 @@ $("#gutter").addEventListener("pointermove", function(e){
   var dx = e.clientX - eyeDown.x, dy = e.clientY - eyeDown.y;
   /* deslizar na vertical marca os olhos que passa e ainda não estão marcados */
   if (!eyeDragging && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){
-    clearTimeout(eyeTimer); eyeDragging = true; markMulti(eyeDown.id, true);
+    clearTimeout(eyeTimer); eyeDragging = true; markMulti(eyeDown.id, eyeDown.mode);
   }
   if (!eyeDragging) return;
   var el = document.elementFromPoint(e.clientX, e.clientY);
   var t = el && el.closest && el.closest("[data-eye]");
-  if (t) markMulti(t.dataset.eye, true);
+  if (t) markMulti(t.dataset.eye, eyeDown.mode);
 });
 ["pointerup","pointercancel"].forEach(function(ev){
   $("#gutter").addEventListener(ev, function(){
@@ -3403,6 +3507,53 @@ document.addEventListener("pointerup", function(){
   sw.el.style.transform = ""; sw.el.style.opacity = "";
   if (Math.abs(sw.dx) > 8){ fxSwipe.dx = sw.dx; setTimeout(function(){ fxSwipe.dx = 0; }, 0); }
 });
+/* segurar um ícone mostra o título dele; não abre o botão */
+var iconHoldTimer = null, iconHeld = false;
+document.addEventListener("pointerdown", function(e){
+  var b = e.target.closest(".cat-card, .quick-btn");
+  iconHeld = false; clearTimeout(iconHoldTimer);
+  if (!b) return;
+  iconHoldTimer = setTimeout(function(){
+    iconHeld = true; vibrate();
+    toast(b.getAttribute("aria-label") || b.title || "");
+  }, 450);
+}, true);
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  document.addEventListener(ev, function(){ clearTimeout(iconHoldTimer); }, true);
+});
+document.addEventListener("click", function(e){
+  if (!iconHeld) return;
+  iconHeld = false; e.stopPropagation(); e.preventDefault();
+}, true);
+/* cabeçalho: some após 2 s; desce ao arrastar do topo para baixo */
+var hdrTimer = null, hdrPullY = null, hdrPullX = null;
+function hdrRelayout(){ setTimeout(function(){ try { fitCanvas(); } catch(e){} }, 240); }
+function hdrSchedule(){
+  clearTimeout(hdrTimer);
+  hdrTimer = setTimeout(function(){
+    var a = document.activeElement;
+    if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) { hdrSchedule(); return; }
+    if (!state.exporting && !document.body.classList.contains("hdr-away")){
+      document.body.classList.add("hdr-away"); hdrRelayout();
+    }
+  }, 2000);
+}
+function hdrShow(){
+  if (document.body.classList.contains("hdr-away")){ document.body.classList.remove("hdr-away"); hdrRelayout(); }
+  hdrSchedule();
+}
+document.addEventListener("pointerdown", function(e){
+  /* só começa a puxada se o dedo estiver na borda de cima da tela */
+  hdrPullY = e.clientY < 24 ? e.clientY : null;
+  hdrPullX = e.clientX;
+  if (!document.body.classList.contains("hdr-away")) hdrSchedule();
+}, true);
+document.addEventListener("pointermove", function(e){
+  if (hdrPullY == null) return;
+  var dy = e.clientY - hdrPullY;
+  if (dy > 40 && dy > Math.abs(e.clientX - (hdrPullX || 0)) * 1.5){ hdrPullY = null; hdrShow(); }
+});
+document.addEventListener("pointerup", function(){ hdrPullY = null; hdrSchedule(); }, true);
 /* reposiciona só a miniatura (escala fixa durante o gesto) */
 function miniLayoutDom(l, m){
   var root = document.querySelector("[data-mini]"); if (!root) return;
@@ -3521,8 +3672,24 @@ $("#playBtn").addEventListener("click", function(){
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   setPlaying(!state.playing);
 });
-$("#prevMarkerBtn").addEventListener("click", function(){ gotoMarker(-1); });
-$("#nextMarkerBtn").addEventListener("click", function(){ gotoMarker(1); });
+/* setas ao lado do play: toque anda 1 quadro; segurar pula para a marcação */
+function arrowStep(btnId, dir){
+  var b = $(btnId), timer = null, held = false;
+  b.addEventListener("pointerdown", function(){
+    held = false;
+    timer = setTimeout(function(){ held = true; gotoMarker(dir); vibrate(); }, 450);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    b.addEventListener(ev, function(){ clearTimeout(timer); });
+  });
+  b.addEventListener("click", function(){
+    if (held){ held = false; return; }
+    if (state.playing) setPlaying(false);
+    seek(state.time + dir / EXPORT_FPS, false);
+  });
+}
+arrowStep("#prevMarkerBtn", -1);
+arrowStep("#nextMarkerBtn", 1);
 $("#addMarkerBtn").addEventListener("click", function(){ openBulk(); });
 $("#timeBalloon").addEventListener("click", function(){ toggleMarkerHere(state.time); });
 $("#fullBtn").addEventListener("click", function(){
