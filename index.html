@@ -52,7 +52,7 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 #gutter{width:56px;flex:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#101016}
 #handles{width:36px;flex:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#101016}
 #gutter::-webkit-scrollbar,#handles::-webkit-scrollbar{display:none}
-.g-spacer{height:32px;flex:none}
+.g-spacer{height:68px;flex:none}
 .g-row{height:28px;display:flex;align-items:center;cursor:pointer}
 .eye-pill{width:50px;height:24px;border-radius:0 999px 999px 0;background:var(--panel3);display:grid;place-items:center;color:var(--text);min-height:24px}
 #gutter .eye-pill{touch-action:none}
@@ -263,16 +263,16 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
 .cv-ref{stroke:#3a3a4c;stroke-width:1;stroke-dasharray:4 4}
 
 .mini-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.mini-view{position:relative;flex:1;min-width:0;height:50px;background:#101016;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+.mini-view{position:relative;flex:1;min-width:0;height:62px;background:transparent;border:none;border-radius:0;overflow:hidden;touch-action:none}
 .mini-inner{position:absolute;top:0;bottom:0;left:0;width:100%}
-.mini-ruler{position:absolute;top:0;left:0;right:0;height:16px;background:#14141b;border-bottom:1px solid #2c2c3a;cursor:pointer}
+.mini-ruler{position:absolute;top:0;left:0;right:0;height:18px;background:transparent;border-bottom:1px solid #2c2c3a;cursor:pointer}
 .mini-tick{position:absolute;top:0;height:12px;border-left:1px solid #3a3a4c;padding:0 0 0 3px;font-size:8px;line-height:12px;color:var(--faint);white-space:nowrap}
-.mini-clip{position:absolute;top:28px;height:16px;border-radius:5px;pointer-events:none}
+.mini-clip{position:absolute;top:24px;height:30px;border-radius:8px;pointer-events:none}
 .mini-kf{position:absolute;top:32px;width:7px;height:7px;margin-left:-3.5px;background:var(--amber);transform:rotate(45deg);border:1.5px solid rgba(0,0,0,.45);pointer-events:none;z-index:2}
 .mini-center{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;pointer-events:none;z-index:3}
 .mini-lbl{position:absolute;top:0;font-size:8px;line-height:10px;color:var(--faint);padding-left:3px;white-space:nowrap;pointer-events:none}
 .mini-mark{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(255,207,92,.9);pointer-events:none;z-index:4}
-.mini-edge{position:absolute;top:7px;height:36px;width:30px;margin-left:-15px;border-radius:12px;background:#3b3b46;touch-action:none;cursor:ew-resize;z-index:4;display:flex;align-items:center;justify-content:center}
+.mini-edge{position:absolute;top:17px;height:44px;width:38px;margin-left:-19px;border-radius:12px;background:#3b3b46;touch-action:none;cursor:ew-resize;z-index:4;display:flex;align-items:center;justify-content:center}
 .mini-edge::after{content:"";width:7px;height:7px;border-left:2.5px solid #f2f2f6;border-bottom:2.5px solid #f2f2f6;transform:rotate(45deg);margin-left:3px}
 .mini-edge.end::after{border-left:none;border-bottom:none;border-right:2.5px solid #f2f2f6;border-top:2.5px solid #f2f2f6;margin-left:-3px}
 .mini-edge.end{margin-left:-11px}
@@ -287,6 +287,42 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
 .gr-hl{stroke:#5a5a70;stroke-width:1.5}
 .gr-curve{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}
 .gr-h{fill:#fff;stroke:var(--accent);stroke-width:3;cursor:grab}
+
+/* ajustes: camadas passam sob os olhos e as alças; espaço entre a régua e as camadas; marcações curtas */
+#tlBody{position:relative}
+#gutter,#handles{position:absolute;top:0;bottom:0;background:transparent;pointer-events:none;z-index:4}
+#gutter{left:0;width:56px}
+#handles{right:0;width:36px}
+#gutter .eye-pill,#handles .h-row{pointer-events:auto}
+#gutter .g-spacer,#handles .g-spacer{height:76px}
+#tracks{padding-top:8px}
+.marker-line{top:64px;height:10px}
+/* preview da camada */
+.mini-row{margin-top:8px}
+.mini-clip{top:34px;height:24px}
+.mini-edge{top:24px}
+.mini-mark{top:0;height:34px;bottom:auto}
+.cat-card{min-height:144px}
+
+header{height:44px}
+#timeline{position:relative}
+#timeBalloon{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:12;pointer-events:auto;cursor:pointer;background:#2c2c38;color:#fff;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:7px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+#timeBalloon.marked{color:#ffcf5c}
+header{height:37px}
+#transport{height:39px}
+#ruler .tick{bottom:7px}
+#ruler .tick.major{bottom:7px}
+#timeBalloon{top:0}
+#tracks{padding-top:0}
+#gutter .g-spacer,#handles .g-spacer{height:68px}
+#ruler .tick{bottom:16px}
+#ruler .tick.major{bottom:16px}
+.marker-line{top:53px;height:15px;width:1.5px;margin-left:-0.75px}
+#timeBalloon.moving{background:#ffcf5c;color:#000}
+.marker-pin svg{transform:scaleX(.81);transform-origin:center top}
+.marker-pin svg path{fill:#ffcf5c}
+.marker-line{z-index:7}
+.file-off{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 </style>
 </head>
 <body>
@@ -315,6 +351,7 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
   </div>
 
   <section id="timeline" aria-label="Linha do tempo">
+    <div id="timeBalloon" role="button" tabindex="0" aria-label="Colocar ou apagar marcação no tempo atual" title="Tocar para marcar / desmarcar">00:00:00</div>
     <div id="tlBody">
       <div id="gutter"></div>
       <div id="timelineScroll">
@@ -323,7 +360,6 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
           <div id="tracks"></div>
           <div id="markerLines"></div>
           <div id="playhead"></div>
-          <div id="timeBalloon">00:00:00</div>
         </div>
       </div>
       <div id="handles"></div>
@@ -350,7 +386,7 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
   <button class="btn" id="homeExample">Ver projeto de exemplo</button>
 </div>
 <input type="file" id="mediaInput" accept="video/*,image/*" multiple class="hidden">
-<input type="file" id="audioInput" accept="audio/*" multiple class="hidden">
+<input type="file" id="audioInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.amr,.3gp" multiple class="file-off">
 <input type="file" id="projectInput" accept=".json,application/json" class="hidden">
 <script>
 "use strict";
@@ -423,9 +459,10 @@ function uid(){ return "l" + Math.random().toString(36).slice(2,9) + Date.now().
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmt(t){ return (Math.round(t*10)/10).toFixed(1).replace(".",",") + "s"; }
 function fmtClock(t){
-  var ms = Math.round(Math.max(0, t) * 1000);
-  function pad(n, s){ return String(n).padStart(s || 2, "0"); }
-  return pad(Math.floor(ms/60000)) + ":" + pad(Math.floor(ms/1000) % 60) + "." + pad(ms % 1000, 3);
+  /* contador por quadro: mm:ss:ff, de acordo com o fps do projeto */
+  var total = Math.floor(Math.max(0, t) * EXPORT_FPS + 1e-6);
+  function pad(n){ return String(n).padStart(2, "0"); }
+  return pad(Math.floor(total / (60 * EXPORT_FPS))) + ":" + pad(Math.floor(total / EXPORT_FPS) % 60) + ":" + pad(total % EXPORT_FPS);
 }
 var toastTimer = null;
 function toast(msg){
@@ -950,16 +987,8 @@ function drawFrame(time){
   if (canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
   ctx.save();
   ctx.filter = "none"; ctx.globalAlpha = 1;
-  if (project().bg2){
-    var g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, project().bg); g.addColorStop(1, project().bg2);
-    ctx.fillStyle = g;
-  } else ctx.fillStyle = project().bg;
+  ctx.fillStyle = project().bg;
   ctx.fillRect(0, 0, W, H);
-  /* brilho suave de fundo */
-  var rg = ctx.createRadialGradient(W*.78, H*.12, 10, W*.78, H*.12, W*.95);
-  rg.addColorStop(0, "rgba(255,255,255,.14)"); rg.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
   ctx.restore();
   var ls = layers();
   /* com uma camada selecionada no painel, a prévia mostra só ela */
@@ -1029,7 +1058,7 @@ function tick(stamp){
   if (state.playing) rafId = requestAnimationFrame(tick);
 }
 function seek(t, keepPlaying){
-  state.time = clamp(t, 0, project().duration);
+  state.time = clamp(Math.round(t * EXPORT_FPS) / EXPORT_FPS, 0, project().duration);
   drawFrame();
   syncMedia(state.time, state.playing && keepPlaying !== false);
   updatePlayhead();
@@ -1046,7 +1075,7 @@ function updatePlayhead(){
   $("#playhead").style.left = (state.time * state.pxPerSec) + "px";
   var balloon = $("#timeBalloon");
   var innerW = $("#tlInner").offsetWidth || 0;
-  balloon.style.left = (state.time * state.pxPerSec) + "px";
+  balloon.classList.toggle("marked", markerAt(state.time) != null);
   balloon.textContent = fmtClock(state.time);
   var mi = document.getElementById("miniInner");
   if (mi && state.miniMap){
@@ -1090,7 +1119,7 @@ function renderTimeline(){
   ensureDuration();
   var pps = state.pxPerSec;
   var half = ($("#timelineScroll").clientWidth || 300) / 2;
-  var width = Math.max(project().duration * pps + 90, half * 2) + half;
+  var width = Math.max(project().duration * pps, half * 2) + half;
   $("#tlInner").style.marginLeft = half + "px";
   $("#tlInner").style.width = width + "px";
   /* régua com tempos e marcações */
@@ -1106,10 +1135,12 @@ function renderTimeline(){
     return '<button class="marker-pin" data-marker="' + m + '" style="left:' + (m*pps) +
       'px" aria-label="Marcação em ' + fmtClock(m) + '" title="Marcação em ' + fmtClock(m) + '">' + icon("marker", 17) + '</button>';
   }).join("");
-  ruler.innerHTML = ticks;
-  $("#markerLines").innerHTML = markers().map(function(m){
+  /* as hastes ficam dentro da régua (fixa), junto com o pino: não sobem ao rolar a lista de camadas */
+  ticks += markers().map(function(m){
     return '<span class="marker-line" style="left:' + (m*pps) + 'px"></span>';
   }).join("");
+  ruler.innerHTML = ticks;
+  $("#markerLines").innerHTML = "";
   /* trilhas, pílulas de olho e alças */
   var tracks = $("#tracks"), gutter = $("#gutter"), handles = $("#handles");
   if (!layers().length){
@@ -1241,7 +1272,7 @@ function sheetSettings(){
         '<button class="mini" data-marker-del="' + m + '" aria-label="Apagar marcação em ' + fmtClock(m) + '">' + icon("trash",16) + '</button></div>';
     }).join("")
     : '') +
-  '<div class="row" style="margin-top:8px"><button class="btn small" data-action="add-marker-here">' + icon("markerAdd",16) + 'Marcação em ' + fmtClock(state.time) + '</button></div>' +
+
   '<div class="sec-title">Salvar e abrir</div>' +
   '<div class="row"><button class="btn" data-action="save">' + icon("save",17) + 'Salvar JSON</button>' +
   '<button class="btn" data-action="open">' + icon("folder",17) + 'Abrir JSON</button></div>' +
@@ -1582,8 +1613,9 @@ function fitCanvas(){
   var app = $("#app").getBoundingClientRect();
   var size = canvasSize();
   /* a prévia usa 80% da área que sobra depois do transporte e de uma linha do tempo de 264px */
-  var room = app.height - $("header").offsetHeight - $("#transport").offsetHeight - 264 - 14;
-  var availW = Math.max(60, app.width - 12), availH = Math.max(60, room * .8);
+  var gap = Math.round(.12 * ($("#transport").offsetHeight + 264));
+  var room = app.height - $("header").offsetHeight - $("#transport").offsetHeight - 264 - 14 - gap;
+  var availW = Math.max(60, app.width - 12), availH = Math.max(60, (room + gap) * .93);
   var stageEnd = $("header").offsetHeight + Math.round(size[1] * Math.min(availW / size[0], availH / size[1])) + 14;
   $("#app").style.setProperty("--stage-end", stageEnd + "px");
   var scale = Math.min(availW / size[0], availH / size[1]);
@@ -2589,7 +2621,7 @@ var tlScroll = $("#timelineScroll");
 /* a linha branca fica fixa no centro: o tempo é a posição da rolagem */
 var scrollLocked = false;
 function timeFromScroll(){
-  state.time = clamp(tlScroll.scrollLeft / state.pxPerSec, 0, project().duration);
+  state.time = clamp(Math.round(tlScroll.scrollLeft / state.pxPerSec * EXPORT_FPS) / EXPORT_FPS, 0, project().duration);
   drawFrame(); syncMedia(state.time, false); updatePlayhead();
 }
 /* ímã: perto de uma marcação (≈7px) a linha do tempo "gruda" nela */
@@ -2646,7 +2678,7 @@ tlScroll.addEventListener("pointerdown", function(e){
     sl:tlScroll.scrollLeft, st:tlScroll.scrollTop, vx:0, vy:0, stamp:e.timeStamp, committed:false };
 
   var pin = e.target.closest("[data-marker]");
-  if (pin){ g.marker = parseFloat(pin.dataset.marker); return; }
+  if (pin){ g.marker = parseFloat(pin.dataset.marker); holdTimer = setTimeout(function(){ startMarkerMove(g); }, HOLD_MS); return; }
   if (e.target.closest("#ruler")){ g.ruler = true; return; }
 
   var clipEl = e.target.closest("[data-clip]");
@@ -2660,6 +2692,23 @@ tlScroll.addEventListener("pointerdown", function(e){
   holdTimer = setTimeout(function(){ startHold(g); }, HOLD_MS);
 });
 
+/* segurou uma marcação: ela passa a seguir o dedo */
+function startMarkerMove(g){
+  if (tlGes !== g || g.mode !== "pending" || g.marker == null) return;
+  g.mode = "marker"; scrollLocked = true;
+  pauseForGesture(); commit(); vibrate();
+  $("#timeBalloon").classList.add("moving");
+  state.time = g.marker; updatePlayhead();
+}
+function moveMarker(g, x){
+  var t = Math.round(snapTick(timeFromX(x)) * 1000) / 1000;
+  var list = markers();
+  var i = list.findIndex(function(m){ return Math.abs(m - g.marker) < 1e-6; });
+  if (i < 0) return;
+  list[i] = t; g.marker = t; state.time = t;
+  list.sort(function(a, b){ return a - b; });
+  if (!g.moveRaf) g.moveRaf = requestAnimationFrame(function(){ g.moveRaf = null; renderTimeline(); updatePlayhead(); });
+}
 /* segurou parado: pega o keyframe ou a camada */
 function startHold(g){
   scrollLocked = true;
@@ -2670,7 +2719,7 @@ function startHold(g){
   if (l.id !== state.selectedId) selectLayer(l.id, false);
   vibrate();
   if (g.kfi >= 0){
-    g.mode = "kf";
+    g.mode = "kf"; $("#timeBalloon").classList.add("moving");
     g.key = l.keyframes[g.kfi];
     g.origT = g.key.t;
     var mark = clipNode(l.id).querySelector('[data-kfi="' + g.kfi + '"]');
@@ -2733,9 +2782,9 @@ function dragEdit(g, x){
     if (Math.abs(dt * pps) < 2) return;
     commit(); g.committed = true;
   }
-  function snap(v, targets){
+  function snap(v, targets, px){
     for (var i = 0; i < targets.length; i++)
-      if (Math.abs(v - targets[i]) * pps < 9) return targets[i];
+      if (Math.abs(v - targets[i]) * pps < (px || 9)) return targets[i];
     return Math.round(v * 1000) / 1000;
   }
   var edges = [0, state.time];
@@ -2744,7 +2793,7 @@ function dragEdit(g, x){
 
   if (g.mode === "kf"){
     var relMarks = markers().map(function(m){ return m - l.start; });
-    g.key.t = clamp(snap(g.origT + dt, [0, l.duration].concat(relMarks)), 0, l.duration);
+    g.key.t = clamp(snap(g.origT + dt, [0, l.duration].concat(relMarks), 2.5), 0, l.duration);
     var mark = el && el.querySelector('[data-kfi="' + g.kfi + '"]');
     if (mark) mark.style.left = (g.key.t * pps) + "px";
     state.time = l.start + g.key.t;   /* o playhead acompanha o keyframe */
@@ -2817,10 +2866,12 @@ tlScroll.addEventListener("pointermove", function(e){
 
   if (g.mode === "pan"){ tlScroll.scrollLeft = snapPx(g.sl - dx); tlScroll.scrollTop = g.st - dy; timeFromScroll(); }
   else if (g.mode === "scrub") seek(snapPx(timeFromX(e.clientX) * state.pxPerSec) / state.pxPerSec);
+  else if (g.mode === "marker") moveMarker(g, e.clientX);
   else dragEdit(g, e.clientX);
 });
 
 function finishEdit(g){
+  $("#timeBalloon").classList.remove("moving");
   if (!isEditing(g)) return;
   if (g.committed){ markEdited(); }
   renderAll();
@@ -2857,8 +2908,11 @@ function endTl(e){
     if (!cancelled && e.timeStamp - g.stamp < 60) fling(g.vx, g.vy); else scrollLocked = false;
   } else if (isEditing(g)){
     finishEdit(g);
+  } else if (g.mode === "marker"){
+    $("#timeBalloon").classList.remove("moving");
+    markEdited(); renderAll();
   } else if (g.mode === "pending" && !cancelled){   /* toque simples */
-    if (g.ruler){ var rt = snapTick(timeFromX(e.clientX)); pauseForGesture(); seek(rt); toggleMarkerAt(rt); }
+    if (g.ruler){ var rt = snapTick(timeFromX(e.clientX)); pauseForGesture(); seek(rt); }
     else if (g.marker != null) seek(g.marker);
     else if (g.layer){
       if (g.layer.id !== state.selectedId) selectLayer(g.layer.id, false);
@@ -3429,6 +3483,7 @@ $("#playBtn").addEventListener("click", function(){
 $("#prevMarkerBtn").addEventListener("click", function(){ gotoMarker(-1); });
 $("#nextMarkerBtn").addEventListener("click", function(){ gotoMarker(1); });
 $("#addMarkerBtn").addEventListener("click", function(){ openBulk(); });
+$("#timeBalloon").addEventListener("click", function(){ toggleMarkerHere(state.time); });
 $("#fullBtn").addEventListener("click", function(){
   if (multiIds().length >= 2){ openGroupMenu(); return; }
   var stage = $("#stage");
