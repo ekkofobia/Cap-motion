@@ -1836,7 +1836,6 @@ function bufferMedia(el, label){
   el.addEventListener("progress", check);
   el.addEventListener("canplaythrough", check);
   el.addEventListener("loadeddata", check);
-  try { el.load(); } catch(e){}
 }
 function cloneMediaFor(src, dst){
   var m = state.media.get(src.id);
@@ -2057,7 +2056,9 @@ function importOne(file, forceAudio){
     } else {
       var el = document.createElement(type);
       el.src = url; el.preload = "auto"; el.playsInline = true;
+      var metaDone = false;
       el.onloadedmetadata = function(){
+        if (metaDone) return; metaDone = true;
         l.naturalW = el.videoWidth || 0; l.naturalH = el.videoHeight || 0;
         state.media.set(l.id, { el: el, url: url });
         bufferMedia(el, file.name);
