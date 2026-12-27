@@ -88,9 +88,10 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 .clip .cname{position:absolute;left:17px;right:17px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
 .clip .wave{position:absolute;inset:0;display:flex;align-items:center;gap:2px;padding:0 17px;opacity:.45;pointer-events:none}
 .clip .wave i{flex:1;background:rgba(255,255,255,.85);border-radius:2px;min-width:2px}
-.clip .handle{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize;z-index:4;display:grid;place-items:center}
+.clip .handle{position:absolute;top:0;bottom:0;width:26px;cursor:ew-resize;z-index:4;display:grid;align-items:center}
 .clip .handle::after{content:"";width:4px;height:16px;border-radius:3px;background:rgba(255,255,255,.85)}
-.clip .handle.l{left:0}.clip .handle.r{right:0}
+.clip .handle.l{left:0;justify-items:start;padding-left:5px}
+.clip .handle.r{right:0;justify-items:end;padding-right:5px}
 .clip .kfmark{position:absolute;top:50%;width:9px;height:9px;background:var(--amber);transform:translate(-50%,-50%) rotate(45deg);border:1.5px solid rgba(0,0,0,.45);pointer-events:none;z-index:2}
 .clip .lockic{position:absolute;right:18px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.9}
 #playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;z-index:7;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.55)}
@@ -480,6 +481,201 @@ header{transition:height .22s ease}
 #app.sheet-inline .gr-stage{max-width:none;justify-self:stretch}
 #app.sheet-inline .gr-stage svg{width:100%;height:100%}
 #app.sheet-inline .mv-stage>.pad,#app.sheet-inline .mv-stage>.dial,#app.sheet-inline .mv-stage>.zbar{height:100%}
+
+/* ---------- Tela principal: bento grid de resoluções ---------- */
+.home{justify-content:flex-start;overflow-y:auto;padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(26px + env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(560px 380px at 12% -6%,rgba(139,0,255,.34),transparent 62%),
+    radial-gradient(480px 340px at 108% 104%,rgba(255,214,10,.13),transparent 60%),
+    #0d0d12}
+.home-inner{width:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:16px}
+.home-top{display:flex;align-items:center;gap:14px;padding:2px 2px 0}
+.home-logo{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:17px;color:#fff;
+  background:linear-gradient(140deg,#a855f7,#8b00ff 55%,#5b21b6);
+  box-shadow:0 12px 28px rgba(139,0,255,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.home h1{font-size:30px;letter-spacing:-.02em;line-height:1.05}
+.home-sub{margin:4px 0 0;font-size:14px;color:#b9b4cc}
+.fmt-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:86px;gap:10px;width:100%;max-width:none}
+.fmt-card{position:relative;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:12px 6px;border-radius:20px;min-height:0;text-align:center;color:var(--text);
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),#1a1a23;
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 22px rgba(0,0,0,.28);
+  transition:transform .14s ease,border-color .14s ease;animation:homeIn .45s ease both}
+.fmt-card:nth-child(2){animation-delay:.04s}.fmt-card:nth-child(3){animation-delay:.08s}
+.fmt-card:nth-child(4){animation-delay:.12s}.fmt-card:nth-child(5){animation-delay:.16s}
+.fmt-card:nth-child(6){animation-delay:.2s}.fmt-card:nth-child(7){animation-delay:.24s}
+.fmt-card:nth-child(8){animation-delay:.28s}.fmt-card:nth-child(9){animation-delay:.32s}
+.fmt-card:nth-child(10){animation-delay:.36s}
+@keyframes homeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fmt-card:active{transform:scale(.97);border-color:#a855f7}
+.fmt-card b{font-size:16px;letter-spacing:-.01em}
+.fmt-card small{display:block;font-size:10.5px;line-height:1.3;color:#a49fc0}
+.fmt-card .shape{display:block;flex:none;margin:0;border:2px solid #c084fc;border-radius:7px;
+  background:linear-gradient(160deg,rgba(168,85,247,.5),rgba(139,0,255,.18))}
+.fmt-card.b-hero{grid-column:span 2;grid-row:span 2;gap:8px;padding:18px 12px;
+  background:linear-gradient(165deg,rgba(168,85,247,.42),rgba(139,0,255,.14) 55%,rgba(255,214,10,.08)),#1c1429;
+  border-color:rgba(192,132,252,.55)}
+.fmt-card.b-hero b{font-size:26px}
+.fmt-card.b-hero small{font-size:12px;color:#d8cff5}
+.fmt-card.b-hero .shape{border-color:#e9d5ff;border-radius:10px;
+  background:linear-gradient(170deg,rgba(255,255,255,.28),rgba(139,0,255,.35));
+  box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.b-tag{position:absolute;top:12px;left:12px;padding:4px 9px;border-radius:99px;
+  background:#ffd60a;color:#241a00;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.fmt-card.b-wide{grid-column:span 2;flex-direction:row;gap:14px;padding:12px 16px;text-align:left}
+.fmt-card.b-wide .b-meta{display:flex;flex-direction:column;gap:2px}
+.fmt-card.b-wide b{font-size:19px}
+.home-list{width:100%;max-width:none;margin:2px 0 0}
+.home-h{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a49fc0;margin:6px 2px 10px}
+.saved-row{margin-bottom:9px}
+.saved-open{padding:14px 16px;border-radius:17px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),#1a1a23;
+  border:1px solid rgba(255,255,255,.09);gap:3px}
+.saved-open b{font-size:15px}
+.saved-open small{color:#a49fc0}
+.home-example{width:100%;min-height:54px;border-radius:17px;font-weight:800;font-size:15px;color:#f3e8ff;
+  background:linear-gradient(160deg,rgba(168,85,247,.22),rgba(139,0,255,.08));
+  border:1px dashed rgba(192,132,252,.6)}
+.home-example span{color:#ffd60a}
+.home-example:active{transform:scale(.985)}
+@media (max-width:380px){.fmt-grid{grid-auto-rows:78px;gap:8px}.home h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.fmt-card{animation:none;transition:none}}
+
+/* ao abrir o +: Sair, exportar e engrenagem à esquerda dele */
+#fabSide{position:fixed;right:68px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:45;display:flex;align-items:center;gap:10px;visibility:hidden;transition:visibility 0s .28s}
+#fabSide.open{visibility:visible;transition-delay:0s}
+#app.sheet-open #fabSide{display:none}
+.fab-pill,.fab-round{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  box-shadow:0 12px 28px rgba(0,0,0,.55);opacity:0;pointer-events:none;
+  transform:translateX(14px) scale(.96);transition:opacity .18s ease,transform .18s ease,border-color .15s ease}
+.fab-pill{padding:0 16px 0 12px;border-radius:999px}
+.fab-pill b{font-size:13.5px;font-weight:800}
+.fab-round{width:42px;border-radius:50%;padding:0}
+.fab-pill:active,.fab-round:active{border-color:#FFD60A}
+#fabSide.open .fab-pill,#fabSide.open .fab-round{opacity:1;pointer-events:auto;transform:none}
+#fabSide.open .fab-round:nth-child(3){transition-delay:0s}
+#fabSide.open .fab-round:nth-child(2){transition-delay:.05s}
+#fabSide.open .fab-pill{transition-delay:.1s}
+@media (max-height:520px) and (orientation:landscape){
+  #fabSide{right:58px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:7px}
+  .fab-pill,.fab-round{height:36px}
+  .fab-round{width:36px}
+}
+
+/* ---------- Tela principal: projetos, templates e criar projeto ---------- */
+.home{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.home-inner{margin:0 auto}
+.home-tools{display:flex;gap:9px;align-items:stretch}
+.home-search{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:0 6px;transition:flex .25s ease}
+.home-search.open{flex:1}
+#homeSearchBtn{width:38px;height:42px;display:grid;place-items:center;color:#d8cff5;flex:none}
+#homeSearch{width:0;min-width:0;opacity:0;border:0;background:transparent;color:var(--text);
+  font-size:14px;outline:none;transition:width .25s ease,opacity .2s ease;padding:0}
+.home-search.open #homeSearch{width:100%;opacity:1}
+#homeSort{flex:none;background:#1a1a23;border:1px solid rgba(255,255,255,.1);border-radius:14px;
+  color:var(--text);font-size:13px;font-weight:700;padding:0 10px;min-height:44px;max-width:46%}
+.home-sec-head{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.home-sec-head .home-h{margin:0}
+#tplAdd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;
+  color:#fff;background:linear-gradient(140deg,#a855f7,#8b00ff);box-shadow:0 8px 20px rgba(139,0,255,.4)}
+#tplAdd:active{transform:scale(.94)}
+.home-h span{color:#ffd60a}
+.home-empty{margin:0;color:#8f8aa8;font-size:13px;line-height:1.55;padding:2px}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.proj-card{position:relative}
+.proj-open{width:100%;display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),#1a1a23;
+  border:1px solid rgba(255,255,255,.09);color:var(--text)}
+.proj-open:active{border-color:#a855f7}
+.proj-thumb{position:relative;height:58px;border-radius:11px;display:grid;place-items:center;margin-bottom:5px}
+.proj-thumb em{position:absolute;left:7px;bottom:6px;font-style:normal;font-size:9px;font-weight:800;
+  letter-spacing:.05em;text-transform:uppercase;background:#ffd60a;color:#241a00;padding:2px 6px;border-radius:99px}
+.proj-open b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj-open small{font-size:11px;color:#a49fc0}
+.proj-del{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,10,16,.55);color:#fff}
+#createProject{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:96;
+  display:flex;align-items:center;gap:9px;min-height:56px;padding:0 30px;border-radius:999px;
+  font-size:16px;font-weight:800;color:#fff;
+  background:linear-gradient(140deg,#a855f7,#8b00ff 60%,#6d28d9);
+  box-shadow:0 16px 36px rgba(139,0,255,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+#createProject span{font-size:22px;line-height:1}
+#createProject:active{transform:translateX(-50%) scale(.97)}
+.home-sheet-back{position:fixed;inset:0;z-index:97;background:rgba(4,4,10,.66);display:none;align-items:flex-end}
+.home-sheet-back.open{display:flex}
+.home-sheet{width:100%;max-width:560px;margin:0 auto;max-height:88dvh;overflow-y:auto;
+  background:#17171f;border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:26px 26px 0 0;
+  padding:20px 16px calc(22px + env(safe-area-inset-bottom,0px));animation:sheetUp .3s ease both}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+.home-sheet-head{display:flex;justify-content:space-between;gap:14px;margin-bottom:14px}
+.home-sheet-head h2{margin:0;font-size:21px}
+.home-sheet-head p{margin:4px 0 0;color:#a49fc0;font-size:13px;line-height:1.5}
+.home-sheet-close{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.07);color:var(--text);font-size:15px}
+.tpl-pick{width:100%;display:flex;flex-direction:column;gap:2px;text-align:left;padding:13px 15px;margin-bottom:9px;
+  border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--text)}
+.tpl-pick b{font-size:14.5px}
+.tpl-pick small{color:#a49fc0;font-size:12px}
+.tpl-pick:active{border-color:#a855f7}
+@media (prefers-reduced-motion:reduce){.home-sheet{animation:none}}
+
+/* cards de projeto/template baixinhos, deitados */
+.proj-grid{gap:8px}
+.proj-open{flex-direction:row;align-items:center;gap:9px;padding:7px 32px 7px 8px;border-radius:14px;min-height:0}
+.proj-thumb{width:38px;height:38px;flex:none;border-radius:10px;margin:0}
+.proj-meta{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}
+.proj-open b{font-size:12.5px}
+.proj-open small{font-size:10.5px;white-space:nowrap}
+.proj-del{top:50%;right:5px;transform:translateY(-50%);width:24px;height:24px;background:transparent;color:#8f8aa8}
+.proj-edit{position:absolute;top:50%;right:29px;transform:translateY(-50%);width:24px;height:24px;
+  display:grid;place-items:center;color:#c084fc;font-size:13px;background:transparent}
+.proj-card:has(.proj-edit) .proj-open{padding-right:56px}
+
+/* título longo cresce o card para baixo, sem rolar na horizontal */
+.proj-grid{align-items:start}
+.proj-open{padding:7px 8px}
+.proj-card:has(.proj-edit) .proj-open{padding-right:8px}
+.proj-open b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.3}
+.proj-open small{white-space:normal;overflow-wrap:anywhere}
+.proj-card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.proj-opts{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:12px;
+  border-radius:14px;background:rgba(10,10,18,.82);backdrop-filter:blur(2px);z-index:3}
+.proj-card.show-opts .proj-opts{display:flex}
+.proj-opts button{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.proj-opts button:active{transform:scale(.93);border-color:#ffd60a}
+.proj-opts button.danger{color:#ff9b9b}
+
+.proj-fmt{font-size:12.5px;font-weight:800;color:#fff;letter-spacing:.02em}
+.proj-thumb{width:46px}
+.proj-opts{gap:9px}
+.proj-opts button{width:39px;height:39px}
+#addMenu .add-item,#fabSide button{touch-action:none}
+.btn-dragging{outline:2px solid #ffd60a;outline-offset:2px;filter:brightness(1.15);z-index:5}
+
+/* Templates: botão redondo só com SVG, em cima dos botões da direita */
+#addMenu .tpl-round{align-self:flex-end;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  background:var(--panel2);border:1px solid var(--line);color:#c084fc;
+  box-shadow:0 12px 28px rgba(0,0,0,.55);opacity:0;pointer-events:none;
+  transform:translateY(12px) scale(.96);transition:opacity .18s ease,transform .18s ease,border-color .15s ease}
+#addMenu.open .tpl-round{opacity:1;pointer-events:auto;transform:none;transition-delay:.2s}
+#addMenu .tpl-round:active{border-color:#FFD60A}
+@media (max-height:520px) and (orientation:landscape){#addMenu .tpl-round{width:40px;height:40px}}
+
+/* menu do + aberto: fundo escurecido e desfocado */
+#addBackdrop{position:fixed;inset:0;z-index:40;background:rgba(5,5,12,.45);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease}
+#addBackdrop.open{opacity:1;pointer-events:auto}
+#app.sheet-open #addBackdrop{display:none}
+#fabAdd{z-index:46}
+
+.clip .wave-canvas{position:absolute;inset:0;width:100%;height:100%}
+.clip .wave{opacity:.55}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Roboto:wght@400;800&family=Montserrat:wght@400;800&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;800&family=Bebas+Neue&family=Merriweather:wght@400;800&family=Lobster&family=Pacifico&display=swap" rel="stylesheet">
 </head>
@@ -502,9 +698,9 @@ header{transition:height .22s ease}
   <div id="transport" aria-label="Reprodução e marcações">
     <button class="icon-btn" id="undoBtn" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"></button>
     <button class="icon-btn" id="redoBtn" title="Refazer (Ctrl+Y)" aria-label="Refazer"></button>
-    <button class="icon-btn" id="prevMarkerBtn" title="Marcação anterior" aria-label="Ir para a marcação anterior"></button>
+    <button class="icon-btn" id="prevMarkerBtn" title="Ponto anterior" aria-label="Ir para o ponto anterior"></button>
     <button id="playBtn" aria-label="Reproduzir ou pausar"></button>
-    <button class="icon-btn" id="nextMarkerBtn" title="Próxima marcação" aria-label="Ir para a próxima marcação"></button>
+    <button class="icon-btn" id="nextMarkerBtn" title="Próximo ponto" aria-label="Ir para o próximo ponto"></button>
     <button class="icon-btn" id="addMarkerBtn" title="Menu de camadas" aria-label="Menu de camadas"></button>
     <button class="icon-btn" id="fullBtn" aria-label="Expandir prévia" title="Expandir prévia"></button>
   </div>
@@ -523,8 +719,15 @@ header{transition:height .22s ease}
       </div>
       <div id="handles"></div>
     </div>
+    <div id="fabSide">
+      <button id="fabExit" class="fab-pill" aria-label="Sair para a tela principal"><span data-fab-icon="back"></span><b>Sair</b></button>
+      <button id="fabExport" class="fab-round" aria-label="Exportar vídeo" title="Exportar vídeo"></button>
+      <button id="fabSettings" class="fab-round" aria-label="Configurações do projeto" title="Configurações do projeto"></button>
+    </div>
+    <div id="addBackdrop"></div>
     <button id="fabAdd" aria-label="Adicionar camada" aria-haspopup="true" aria-expanded="false"></button>
     <nav id="addMenu" aria-label="Adicionar camada">
+      <button id="fabTemplates" class="add-item" data-add="templates" aria-label="Templates"><b>Templates</b><span class="ic" style="background:#c084fc" data-tpl-icon></span></button>
       <button class="add-item" data-add="null"><b>Ponto nulo</b><span class="ic" style="background:#FFD60A" data-icon="nullPoint"></span></button>
       <button class="add-item" data-add="audio"><b>Áudio</b><span class="ic" style="background:#ffb020" data-icon="music"></span></button>
       <button class="add-item" data-add="forma"><b>Forma</b><span class="ic" style="background:#00d0b4" data-icon="shapes"></span></button>
@@ -541,22 +744,60 @@ header{transition:height .22s ease}
 <div id="modalBack"><div id="modal" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="home" class="home">
-  <h1>Novo vídeo</h1>
-  <p class="home-sub">Escolha o formato</p>
-  <div class="fmt-grid">
-    <button class="fmt-card" data-fmt="9:16"><span class="shape v"></span><b>9:16</b><small>Vertical · Reels, TikTok, Shorts</small></button>
-    <button class="fmt-card" data-fmt="16:9"><span class="shape h"></span><b>16:9</b><small>Horizontal · YouTube</small></button>
-    <button class="fmt-card" data-fmt="1:1"><span class="shape s"></span><b>1:1</b><small>Quadrado · feed</small></button>
-    <button class="fmt-card" data-fmt="4:5"><span class="shape" style="width:22px;height:27px"></span><b>4:5</b><small>Feed</small></button>
-    <button class="fmt-card" data-fmt="3:4"><span class="shape" style="width:21px;height:28px"></span><b>3:4</b><small>Retrato</small></button>
-    <button class="fmt-card" data-fmt="4:3"><span class="shape" style="width:28px;height:21px"></span><b>4:3</b><small>Clássico</small></button>
-    <button class="fmt-card" data-fmt="5:4"><span class="shape" style="width:27px;height:22px"></span><b>5:4</b><small>Quase quadrado</small></button>
-    <button class="fmt-card" data-fmt="2:3"><span class="shape" style="width:19px;height:28px"></span><b>2:3</b><small>Cartaz</small></button>
-    <button class="fmt-card" data-fmt="3:2"><span class="shape" style="width:28px;height:19px"></span><b>3:2</b><small>Foto</small></button>
-    <button class="fmt-card" data-fmt="21:9"><span class="shape" style="width:30px;height:13px"></span><b>21:9</b><small>Cinema</small></button>
+  <div class="home-inner">
+    <div class="home-top">
+      <span class="home-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+      <div>
+        <h1>Meus projetos</h1>
+        <p class="home-sub">Continue de onde parou ou crie um novo</p>
+      </div>
+    </div>
+    <div class="home-tools">
+      <div class="home-search" id="homeSearchBox">
+        <button id="homeSearchBtn" aria-label="Pesquisar projetos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+        <input id="homeSearch" type="search" placeholder="Pesquisar projeto..." aria-label="Pesquisar projetos">
+      </div>
+      <select id="homeSort" aria-label="Filtrar projetos">
+        <option value="recent">Mais recentes</option>
+        <option value="old">Mais antigos</option>
+        <option value="az">Nome A–Z</option>
+        <option value="za">Nome Z–A</option>
+      </select>
+    </div>
+    <div id="homeList" class="home-list"></div>
+    <div class="home-sec-head">
+      <h2 class="home-h">Templates</h2>
+      <button id="tplAdd" aria-label="Adicionar template" title="Adicionar template">+</button>
+    </div>
+    <div id="tplList" class="home-list"></div>
+    <button class="home-example" id="homeExample"><span aria-hidden="true">✦</span> Ver projeto de exemplo</button>
   </div>
-  <div id="homeList" class="home-list"></div>
-  <button class="btn" id="homeExample">Ver projeto de exemplo</button>
+  <button id="createProject"><span aria-hidden="true">+</span> Criar projeto</button>
+  <div class="home-sheet-back" id="fmtBack">
+    <div class="home-sheet" role="dialog" aria-label="Escolher resolução">
+      <div class="home-sheet-head"><div><h2>Novo projeto</h2><p>Escolha a resolução</p></div>
+      <button class="home-sheet-close" data-close-sheet aria-label="Fechar">✕</button></div>
+    <div class="fmt-grid">
+      <button class="fmt-card b-hero" data-fmt="9:16"><span class="b-tag">Mais usado</span><span class="shape" style="width:52px;height:92px"></span><b>9:16</b><small>Vertical<br>Reels · TikTok · Shorts</small></button>
+      <button class="fmt-card b-wide" data-fmt="16:9"><span class="shape" style="width:76px;height:43px"></span><span class="b-meta"><b>16:9</b><small>Horizontal · YouTube</small></span></button>
+      <button class="fmt-card" data-fmt="1:1"><span class="shape" style="width:34px;height:34px"></span><b>1:1</b><small>Quadrado</small></button>
+      <button class="fmt-card" data-fmt="4:5"><span class="shape" style="width:28px;height:35px"></span><b>4:5</b><small>Feed</small></button>
+      <button class="fmt-card" data-fmt="3:4"><span class="shape" style="width:27px;height:36px"></span><b>3:4</b><small>Retrato</small></button>
+      <button class="fmt-card" data-fmt="4:3"><span class="shape" style="width:36px;height:27px"></span><b>4:3</b><small>Clássico</small></button>
+      <button class="fmt-card" data-fmt="5:4"><span class="shape" style="width:35px;height:28px"></span><b>5:4</b><small>Quase quadrado</small></button>
+      <button class="fmt-card" data-fmt="2:3"><span class="shape" style="width:24px;height:36px"></span><b>2:3</b><small>Cartaz</small></button>
+      <button class="fmt-card b-wide" data-fmt="3:2"><span class="shape" style="width:54px;height:36px"></span><span class="b-meta"><b>3:2</b><small>Foto</small></span></button>
+      <button class="fmt-card b-wide" data-fmt="21:9"><span class="shape" style="width:84px;height:36px"></span><span class="b-meta"><b>21:9</b><small>Cinema</small></span></button>
+    </div>
+    </div>
+  </div>
+  <div class="home-sheet-back" id="tplBack">
+    <div class="home-sheet" role="dialog" aria-label="Adicionar template">
+      <div class="home-sheet-head"><div><h2>Novo template</h2><p>Escolha um projeto para virar template. Depois é só tocar no template para criar um projeto novo a partir dele, sem mexer no original.</p></div>
+      <button class="home-sheet-close" data-close-sheet aria-label="Fechar">✕</button></div>
+      <div id="tplPick"></div>
+    </div>
+  </div>
 </div>
 <input type="file" id="mediaInput" accept="video/*,image/*" multiple class="hidden">
 <input type="file" id="audioInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.amr,.3gp" multiple class="file-off">
@@ -1109,7 +1350,8 @@ function optImage(l, m, task){
   return Promise.resolve();
 }
 
-/* áudio/vídeo: onda real calculada em pedaços, sem travar a tela */
+/* áudio/vídeo: onda fiel — 100 pontos por segundo com mínimo, máximo e RMS
+   de cada pedaço de 10ms, calculada em partes sem travar a tela */
 function optPeaks(l, m, task){
   task.pct = 10;
   if (!m.url) return Promise.resolve();
@@ -1120,35 +1362,40 @@ function optPeaks(l, m, task){
     var off = new AC(1, 1, 44100);
     return off.decodeAudioData(ab);
   }).then(function(buf){
-    if (!buf){ m.peaks = []; return; }
+    if (!buf){ m.peaks = null; return; }
     task.pct = 60;
     var ch0 = buf.getChannelData(0);
     var ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
-    var N = 360, peaks = new Array(N).fill(0);
-    var per = Math.max(1, Math.floor(ch0.length / N));
+    var N = Math.min(36000, Math.max(100, Math.ceil(buf.duration * 100)));
+    var mn = new Float32Array(N), mx = new Float32Array(N), rms = new Float32Array(N);
+    var per = ch0.length / N;
     var i = 0;
     return new Promise(function(resolve){
       (function chunk(){
-        var end = Math.min(N, i + 30);
+        var end = Math.min(N, i + 400);
         for (; i < end; i++){
-          var max = 0, base = i * per;
-          for (var j = 0; j < per; j += 16){
-            var v = Math.abs(ch0[base + j] || 0);
-            if (ch1) v = Math.max(v, Math.abs(ch1[base + j] || 0));
-            if (v > max) max = v;
+          var a = Math.floor(i * per), b = Math.max(a + 1, Math.floor((i + 1) * per));
+          var lo = 1, hi = -1, sum = 0, cnt = 0;
+          for (var j = a; j < b; j++){
+            var v = ch0[j] || 0;
+            if (ch1) v = (v + (ch1[j] || 0)) / 2;
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+            sum += v * v; cnt++;
           }
-          peaks[i] = Math.min(1, max);
+          mn[i] = lo; mx[i] = hi; rms[i] = Math.sqrt(sum / Math.max(1, cnt));
         }
         task.pct = 60 + i / N * 40;
         if (i < N) setTimeout(chunk, 0);
         else {
-          m.peaks = peaks; m.peaksDur = buf.duration;
+          m.peaks = { min: mn, max: mx, rms: rms, perSec: N / buf.duration };
+          m.peaksDur = buf.duration;
           if (typeof renderTimeline === "function") renderTimeline();
           resolve();
         }
       })();
     });
-  }).catch(function(){ m.peaks = []; });
+  }).catch(function(){ m.peaks = null; });
 }
 
 /* vídeo: cópia leve (máx. 720) gravada em segundo plano, pausável.
@@ -1767,7 +2014,9 @@ function graphSeg(l){
 var quickBtnCache = null, lastBalloonText = "";
 function updatePlayhead(){
   $("#playhead").style.left = (state.time * state.pxPerSec) + "px";
-  var hitK = markerAt(state.time) != null || layers().some(function(hl){ return hl.keyframes.some(function(k){ return Math.abs(hl.start + k.t - state.time) < .04; }); });
+  var hitSel = selected();
+  var hitK = markerAt(state.time) != null || (state.sheet === "layer" && hitSel &&
+    hitSel.keyframes.some(function(k){ return Math.abs(hitSel.start + k.t - state.time) <= .5 / EXPORT_FPS; }));
   $("#playhead").classList.toggle("hit", hitK);
   /* no modo gráfico, o painel troca de trecho sozinho quando o playhead cruza um keyframe */
   var gl = selected();
@@ -1812,15 +2061,35 @@ function updatePlayhead(){
 /* ================= Linha do tempo ================= */
 function waveHtml(l){
   var m = state.media.get(l.id);
-  if (!m || !m.peaks || !m.peaks.length || !m.peaksDur) return waveBars(l.id + l.name);
-  var out = "", n = 42;
-  var from = (l.offset || 0) / m.peaksDur, span = l.duration * (l.speed || 1) / m.peaksDur;
-  for (var i = 0; i < n; i++){
-    var idx = Math.floor((from + span * i / n) * m.peaks.length);
-    var pk = m.peaks[clamp(idx, 0, m.peaks.length - 1)] || 0;
-    out += '<i style="height:' + Math.round(16 + pk * 84) + '%"></i>';
-  }
-  return out;
+  if (!m || !m.peaks || !m.peaks.max || !m.peaksDur) return waveBars(l.id + l.name);
+  return '<canvas class="wave-canvas" data-wave="' + esc(l.id) + '"></canvas>';
+}
+function drawWaveCanvases(){
+  document.querySelectorAll("canvas[data-wave]").forEach(function(cv){
+    var l = layerById(cv.dataset.wave), m = l && state.media.get(l.id);
+    if (!l || !m || !m.peaks || !m.peaks.max) return;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    var pk = m.peaks, mid = h / 2, amp = h / 2 - 1;
+    var t0 = l.offset || 0, span = l.duration * (l.speed || 1);
+    for (var x = 0; x < w; x++){
+      var a = Math.floor((t0 + span * x / w) * pk.perSec);
+      var b = Math.max(a + 1, Math.floor((t0 + span * (x + 1) / w) * pk.perSec));
+      var lo = 1, hi = -1;
+      for (var i = a; i < b; i++){
+        var idx = clamp(i, 0, pk.max.length - 1);
+        if (pk.min[idx] < lo) lo = pk.min[idx];
+        if (pk.max[idx] > hi) hi = pk.max[idx];
+      }
+      var y1 = mid - hi * amp, y2 = mid - lo * amp;
+      ctx.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+    }
+  });
 }
 function waveBars(seed){
   var out = "", n = 42, s = 0;
@@ -1895,6 +2164,7 @@ function renderTimeline(){
         '" title="Arrastar para reordenar"></div>';
     }).join("");
   }
+  drawWaveCanvases();
   updatePlayhead();
 }
 function selectLayer(id, openSheet){
@@ -1925,6 +2195,8 @@ function setAddMenu(open){
   if (!menu || !fab) return;
   menu.classList.toggle("open", !!open);
   fab.classList.toggle("open", !!open);
+  var side = $("#fabSide"); if (side) side.classList.toggle("open", !!open);
+  var back = $("#addBackdrop"); if (back) back.classList.toggle("open", !!open);
   fab.setAttribute("aria-expanded", open ? "true" : "false");
 }
 function closeAddMenu(){ setAddMenu(false); }
@@ -1995,6 +2267,9 @@ function sheetSettings(){
   var p = project();
   var ms = markers().slice().sort(function(a,b){ return a-b; });
   return sheetHead("Configurações do projeto", p.isExample ? "Projeto de exemplo — edite à vontade" : esc(p.name)) +
+  '<div class="ctrl"><label>Nome do projeto</label>' +
+  '<input type="text" data-kind="project" data-field="name" maxlength="60" value="' + esc(p.name) +
+  '" aria-label="Nome do projeto" placeholder="Nome do projeto"></div>' +
   '<div class="sec-title">Formato</div><div class="chip-row">' +
     Object.keys(FORMATS).map(function(f){
       return '<button class="chip' + (p.format === f ? " on" : "") + '" data-action="format" data-format="' + f + '">' +
@@ -2081,6 +2356,9 @@ function quickRow(l){
   var keys = quickOrder().filter(function(k){ return k !== "velocidade" && k !== "volume" || isMedia; });
   if (l.type === "null") keys = keys.filter(function(k){
     return ["flip-h","flip-v","cover"].indexOf(k) < 0;
+  });
+  if (l.type === "audio") keys = keys.filter(function(k){
+    return ["flip-h","flip-v","cover","volume"].indexOf(k) < 0;
   });
   return '<div class="quick-row">' + keys.map(function(k){ return items[k]; }).join("") + '</div>';
 }
@@ -2209,7 +2487,14 @@ function catCor(l){
     '<div class="sec-title">Tempo</div>' +
     '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
     '<div class="ctrl" style="flex:1"><label>Duração (s)</label><input type="number" data-kind="timing" data-field="duration" min="0.2" step="0.001" value="' + l.duration.toFixed(3) + '"></div></div>' +
-    '<div class="sec-title">Velocidade</div>' + catVelocidade(l);
+    '<div class="sec-title">Velocidade</div>' + catVelocidade(l) +
+    '<div class="sec-title">Batidas da música</div>' +
+    '<p class="hint-line">Identifica as batidas pela onda e coloca os marcadores sozinho. Toque num nível:</p>' +
+    '<div class="chip-row">' +
+    '<button class="chip" data-action="beats" data-level="1">1 · Suave</button>' +
+    '<button class="chip" data-action="beats" data-level="2">2 · Normal</button>' +
+    '<button class="chip" data-action="beats" data-level="3">3 · Agressivo</button></div>' +
+    '<div class="chip-row"><button class="chip" data-action="beats-clear">Apagar marcadores das batidas</button></div>';
   if (l.type === "text" || l.type === "shape"){
     return '<div class="field-row"><label>' + (l.type === "text" ? "Cor do texto" : "Cor") + '</label>' +
       '<input type="color" data-kind="layer" data-field="color" value="' + esc(l.color) + '">' +
@@ -2475,6 +2760,47 @@ function catVelocidade(l){
         String(v).replace(".",",") + 'x</button>';
     }).join("") + '</div>';
 }
+function detectBeats(l, level){
+  var m = state.media.get(l.id);
+  if (!m){ toast("Áudio ainda carregando"); return; }
+  if (!m.peaks || !m.peaks.rms){
+    toast("Analisando a onda da música...");
+    optPeaks(l, m, {}).then(function(){ detectBeats(l, level); });
+    return;
+  }
+  var rms = m.peaks.rms, perSec = m.peaks.perSec, n = rms.length;
+  var onset = new Float32Array(n);
+  for (var i = 2; i < n; i++) onset[i] = Math.max(0, rms[i] - rms[i - 2]);
+  var sm = new Float32Array(n);
+  for (var j = 1; j < n - 1; j++) sm[j] = (onset[j - 1] + onset[j] * 2 + onset[j + 1]) / 4;
+  var sorted = Array.prototype.slice.call(sm).sort(function(a, b){ return a - b; });
+  var params = { 1: { pct: .96, gap: .55 }, 2: { pct: .88, gap: .32 }, 3: { pct: .76, gap: .18 } }[level];
+  var thr = Math.max(sorted[Math.floor(sorted.length * params.pct)] || 0, .004);
+  var beats = [], last = -9;
+  for (var k = 2; k < n - 2; k++){
+    if (sm[k] < thr) continue;
+    if (sm[k] < sm[k - 1] || sm[k] < sm[k + 1] || sm[k] < sm[k - 2] || sm[k] < sm[k + 2]) continue;
+    var t = k / perSec;
+    if (t - last < params.gap) continue;
+    last = t; beats.push(t);
+  }
+  var speed = l.speed || 1, offset = l.offset || 0;
+  var times = beats.map(function(bt){ return l.start + (bt - offset) / speed; })
+    .filter(function(t){ return t >= l.start && t <= l.start + l.duration; });
+  if (!times.length){ toast("Nenhuma batida encontrada nesse nível"); return; }
+  commit();
+  var old = project().beatMarkers || [];
+  project().markers = markers().filter(function(mk){
+    return !old.some(function(o){ return Math.abs(o - mk) < .01; });
+  });
+  times.forEach(function(t){
+    if (!project().markers.some(function(mk){ return Math.abs(mk - t) < .01; })) project().markers.push(t);
+  });
+  project().markers.sort(function(a, b){ return a - b; });
+  project().beatMarkers = times;
+  markEdited(); renderTimeline(); renderSheet();
+  toast(times.length + " batidas marcadas");
+}
 function catVolume(l, embedded){
   return slider("Volume", "volumePct", 0, 100, 1, Math.round(l.volume*100), "%", "volume") +
     '<div class="chip-row"><button class="chip' + (l.muted ? " on" : "") + '" data-action="toggle-mute">' +
@@ -2558,8 +2884,9 @@ function renderSheetRaw(){
   var app = $("#app"), body = $("#sheetBody");
 
   app.classList.toggle("sheet-open", !!state.sheet);
-  /* Movimentação e transformação também fica na prévia da camada, com a linha do tempo visível */
-  var inlineView = state.sheet === "layer" && (!state.cat || state.cat === "move") && !!selected();
+  /* toda categoria fica no padrão da Movimentação: linha do tempo visível
+     com régua, transporte e só a camada selecionada, painel embaixo */
+  var inlineView = state.sheet === "layer" && !!selected();
   app.classList.toggle("sheet-inline", inlineView);
   if (!state.sheet){ body.innerHTML = ""; return; }
   var scroll = body.scrollTop;
@@ -2567,8 +2894,8 @@ function renderSheetRaw(){
     state.sheet === "add" ? sheetAdd() :
     state.sheet === "settings" ? sheetSettings() : sheetLayer();
   quickBtnCache = null;
-  body.classList.toggle("fit", inlineView);
-  app.classList.toggle("sheet-big", state.sheet === "layer" && state.cat === "move" && !inlineView);
+  body.classList.toggle("fit", inlineView && (!state.cat || state.cat === "move"));
+  app.classList.toggle("sheet-big", false);
   body.scrollTop = state.cat ? scroll : 0;
   updatePlayhead();
 }
@@ -2584,7 +2911,7 @@ function fitCanvas(){
   var inSheet = $("#app").classList.contains("sheet-inline");
   var tlH = inSheet ? $("#timeline").offsetHeight : 264;
   /* em Movimentação, o painel rola abaixo da linha do tempo: a prévia não encolhe por causa dele */
-  var sheetH = inSheet ? $("#sheet").offsetHeight : 0;
+  var sheetH = inSheet ? Math.min($("#sheet").offsetHeight, Math.round(app.height * .40)) : 0;
   var gap = Math.round(.12 * ($("#transport").offsetHeight + tlH));
   var room = app.height - $("header").offsetHeight - $("#transport").offsetHeight - tlH - 14 - gap - sheetH;
   var availW = Math.max(60, app.width - 12), availH = Math.max(60, (room + gap) * .93);
@@ -2606,6 +2933,13 @@ function deleteSaved(id){
 /* salva o projeto atual no aparelho (sem baixar nada) */
 function saveProject(){
   if (!project() || project().isExample) return;
+  if (state.templateId){
+    try { localStorage.setItem("editor-de-video:t:" + state.templateId, JSON.stringify(state.project)); } catch(e){ return; }
+    var tl = listTemplates().filter(function(x){ return x.id !== state.templateId; });
+    tl.unshift({ id: state.templateId, name: project().name || "Novo template", updated: Date.now() });
+    writeTemplates(tl);
+    return;
+  }
   if (!state.projectId) state.projectId = "p" + Date.now().toString(36);
   try { localStorage.setItem("editor-de-video:p:" + state.projectId, JSON.stringify(state.project)); } catch(e){ return; }
   var list = listSaved().filter(function(x){ return x.id !== state.projectId; });
@@ -2623,15 +2957,86 @@ function migrateOld(){
     }
   } catch(e){}
 }
+var homeQuery = "", homeSort = "recent", creatingTemplate = false;
+function fmtSheetTitle(){
+  var h = document.querySelector("#fmtBack .home-sheet-head h2");
+  var p = document.querySelector("#fmtBack .home-sheet-head p");
+  if (h) h.textContent = creatingTemplate ? "Novo template" : "Novo projeto";
+  if (p) p.textContent = creatingTemplate ? "Escolha a resolução do template" : "Escolha a resolução";
+}
+var TPL_LIST_KEY = "editor-de-video:templates";
+function listTemplates(){ try { return JSON.parse(localStorage.getItem(TPL_LIST_KEY) || "[]"); } catch(e){ return []; } }
+function writeTemplates(a){ try { localStorage.setItem(TPL_LIST_KEY, JSON.stringify(a)); } catch(e){} }
+function openTemplate(id){ try { var t = localStorage.getItem("editor-de-video:t:" + id); return t ? JSON.parse(t) : null; } catch(e){ return null; } }
+function deleteTemplate(id){
+  try { localStorage.removeItem("editor-de-video:t:" + id); } catch(e){}
+  writeTemplates(listTemplates().filter(function(x){ return x.id !== id; }));
+}
+function addTemplate(name, json){
+  var id = "t" + Date.now().toString(36);
+  try { localStorage.setItem("editor-de-video:t:" + id, json); } catch(e){ toast("Sem espaço no aparelho para o template"); return false; }
+  var list = listTemplates(); list.unshift({ id: id, name: name, updated: Date.now() }); writeTemplates(list);
+  return true;
+}
+var cardFmtCache = {};
+function cardFormat(p, kind){
+  var key = kind + ":" + p.id + ":" + p.updated;
+  if (cardFmtCache[key]) return cardFmtCache[key];
+  var fmt = "9:16";
+  try {
+    var raw = localStorage.getItem((kind === "tpl" ? "editor-de-video:t:" : "editor-de-video:p:") + p.id);
+    if (raw) fmt = JSON.parse(raw).format || fmt;
+  } catch(e){}
+  cardFmtCache[key] = fmt;
+  return fmt;
+}
+function homeCard(p, kind){
+  var d = new Date(p.updated).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+  var hue = 0; for (var i = 0; i < p.name.length; i++) hue = (hue * 31 + p.name.charCodeAt(i)) % 360;
+  var openAttr = kind === "tpl" ? 'data-use-tpl="' + esc(p.id) + '"' : 'data-open-id="' + esc(p.id) + '"';
+  var delAttr = kind === "tpl" ? 'data-del-tpl="' + esc(p.id) + '"' : 'data-del-id="' + esc(p.id) + '"';
+  return '<div class="proj-card" data-card-kind="' + kind + '" data-card-id="' + esc(p.id) + '">' +
+    '<button class="proj-open" ' + openAttr + '>' +
+    '<span class="proj-thumb" style="background:linear-gradient(140deg,hsl(' + hue + ',72%,42%),hsl(' + ((hue + 60) % 360) + ',78%,26%))">' +
+    '<span class="proj-fmt">' + esc(cardFormat(p, kind)) + '</span></span>' +
+    '<span class="proj-meta"><b>' + esc(p.name) + '</b><small>' + (kind === "tpl" ? "Template · " : "") + d + '</small></span></button>' +
+    '<div class="proj-opts">' +
+    '<button data-opt="dup" aria-label="Duplicar" title="Duplicar">' + icon("copy", 19) + '</button>' +
+    '<button data-opt="rename" aria-label="Renomear" title="Renomear">' +
+      '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>' +
+    (kind === "tpl" ? '<button data-opt="edit" aria-label="Editar template" title="Editar template">' + icon("gear", 19) + '</button>' : '') +
+    '<button data-opt="del" class="danger" aria-label="Apagar" title="Apagar">' + icon("trash", 19) + '</button>' +
+    '</div></div>';
+}
+function homeFiltered(list){
+  var q = homeQuery.trim().toLowerCase();
+  var out = list.filter(function(p){ return !q || p.name.toLowerCase().indexOf(q) >= 0; });
+  if (homeSort === "old") out.sort(function(a, b){ return a.updated - b.updated; });
+  else if (homeSort === "az") out.sort(function(a, b){ return a.name.localeCompare(b.name, "pt-BR"); });
+  else if (homeSort === "za") out.sort(function(a, b){ return b.name.localeCompare(a.name, "pt-BR"); });
+  else out.sort(function(a, b){ return b.updated - a.updated; });
+  return out;
+}
 function renderHome(){
-  var list = listSaved(), box = $("#homeList");
-  if (!list.length){ box.innerHTML = ""; return; }
-  box.innerHTML = '<h2 class="home-h">Projetos salvos</h2>' + list.map(function(p){
-    var d = new Date(p.updated).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
-    return '<div class="saved-row"><button class="saved-open" data-open-id="' + esc(p.id) + '"><b>' + esc(p.name) +
-      '</b><small>' + d + '</small></button><button class="mini" data-del-id="' + esc(p.id) +
-      '" aria-label="Apagar projeto">' + icon("trash", 16) + '</button></div>';
-  }).join("");
+  var projects = homeFiltered(listSaved());
+  $("#homeList").innerHTML =
+    '<h2 class="home-h">Projetos' + (projects.length ? ' <span>' + projects.length + '</span>' : '') + '</h2>' +
+    (projects.length
+      ? '<div class="proj-grid">' + projects.map(function(p){ return homeCard(p, "proj"); }).join("") + '</div>'
+      : '<p class="home-empty">' + (homeQuery ? "Nenhum projeto com esse nome." : "Nenhum projeto ainda. Toque em Criar projeto para começar.") + '</p>');
+  var tpls = homeFiltered(listTemplates());
+  $("#tplList").innerHTML = tpls.length
+    ? '<div class="proj-grid">' + tpls.map(function(p){ return homeCard(p, "tpl"); }).join("") + '</div>'
+    : '<p class="home-empty">Nenhum template ainda. Toque no + para criar um template do zero e reutilizar em qualquer vídeo novo.</p>';
+  var pick = $("#tplPick");
+  if (pick){
+    var saved = listSaved();
+    pick.innerHTML =
+      saved.map(function(p){
+        return '<button class="tpl-pick" data-tpl-from="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><small>Salvar como template</small></button>';
+      }).join("") +
+      '<button class="tpl-pick" data-tpl-example="1"><b>Projeto de exemplo</b><small>Salvar como template</small></button>';
+  }
 }
 function renderAll(){
   ensureDuration();
@@ -2711,7 +3116,7 @@ function dupLayer(l){
   layers().splice(layers().indexOf(l), 0, copy);
   return copy;
 }
-var BULK_DEFAULT = ["bulk-all","bulk-copy","bulk-paste","bulk-dup","bulk-del","bulk-trim-l","bulk-trim-r","bulk-ext-start","bulk-ext-end","bulk-clear","cancel"];
+var BULK_DEFAULT = ["bulk-all","bulk-copy","bulk-paste","bulk-dup","bulk-del","bulk-trim-l","bulk-trim-r","bulk-ext-start","bulk-ext-end","bulk-clear"];
 function bulkOrder(){
   return loadOrder("bulk", "editor-de-video:ordem-ferramentas", BULK_DEFAULT);
 }
@@ -2730,8 +3135,7 @@ function openBulk(){
     "bulk-trim-r": b("bulk-trim-r", "trimR", "Aparar lateral direita", !n),
     "bulk-ext-start": b("bulk-ext-start", "extendL", "Estender início até o playhead", !n),
     "bulk-ext-end": b("bulk-ext-end", "extendR", "Estender fim até o playhead", !n),
-    "bulk-clear": b("bulk-clear", "eraser", "Limpar seleção"),
-    "cancel": b("cancel", "close", "Fechar")
+    "bulk-clear": b("bulk-clear", "eraser", "Limpar seleção")
   };
   openModal('<h2 class="sr">Camadas</h2><p class="sr">' + (multiIds().length ? multiIds().length + ' selecionada(s)' :
     'Nenhuma selecionada: as ações valem para a camada aberta') + '.</p>' +
@@ -2993,22 +3397,25 @@ function deleteMarker(t){
   markEdited(); renderTimeline(); renderSheet();
   toast("Marcação apagada");
 }
+function navTargets(){
+  var pts = markers().slice();
+  var l = selected();
+  if (state.sheet === "layer" && l){
+    pts.push(l.start, l.start + l.duration);
+    l.keyframes.forEach(function(k){ pts.push(l.start + k.t); });
+  }
+  pts.sort(function(a, b){ return a - b; });
+  return pts.filter(function(t, i){ return i === 0 || t - pts[i - 1] > .002; });
+}
 function gotoMarker(dir){
-  var ms = markers().slice().sort(function(a,b){ return a-b; });
-  if (!ms.length){
-    seek(dir < 0 ? 0 : project().duration);
-    toast("Sem marcações — use o botão de marcação ao lado do play");
-    return;
-  }
-  var target = null;
+  var pts = navTargets(), target = null, eps = .002;
   if (dir < 0){
-    for (var i = ms.length - 1; i >= 0; i--) if (ms[i] < state.time - .05){ target = ms[i]; break; }
-    if (target == null) target = 0;
+    for (var i = pts.length - 1; i >= 0; i--) if (pts[i] < state.time - eps){ target = pts[i]; break; }
   } else {
-    for (var j = 0; j < ms.length; j++) if (ms[j] > state.time + .05){ target = ms[j]; break; }
-    if (target == null) target = project().duration;
+    for (var j = 0; j < pts.length; j++) if (pts[j] > state.time + eps){ target = pts[j]; break; }
   }
-  seek(target);
+  if (target == null){ vibrate(); return; }
+  seek(target, false, false);
 }
 function moveLayer(id, dir){
   var i = layers().findIndex(function(l){ return l.id === id; });
@@ -3297,7 +3704,12 @@ function confirmModal(title, text, okLabel, cb){
     '<button class="btn danger" data-modal="ok">' + okLabel + '</button></div>');
 }
 $("#modalBack").addEventListener("click", function(e){
-  if (e.target === this && !state.exporting) closeModal();
+  if (e.target === this && !state.exporting){ if (renameTarget) applyRenameCard(); closeModal(); }
+  var rb = e.target.closest("[data-modal]");
+  if (rb && rb.dataset.modal === "rename-save"){ applyRenameCard(); closeModal(); return; }
+  if (rb && rb.dataset.modal === "rename-cancel"){ renameTarget = null; closeModal(); return; }
+  var ta = e.target.closest("[data-tpl-apply]");
+  if (ta){ closeModal(); applyTemplateToProject(ta.dataset.tplApply); return; }
   var b = e.target.closest("[data-modal]");
   if (!b) return;
   if (b.dataset.modal === "cancel") closeModal();
@@ -4058,7 +4470,7 @@ function clipNode(id){ return document.querySelector('[data-clip="' + id + '"]')
 /* keyframe mais próximo do dedo (área de toque de 16px para cada lado) */
 function kfIndexAt(l, clipEl, x){
   var rel = (x - clipEl.getBoundingClientRect().left) / state.pxPerSec;
-  var best = -1, dist = 16 / state.pxPerSec;
+  var best = -1, dist = 22 / state.pxPerSec;
   l.keyframes.forEach(function(k, i){
     var d = Math.abs(k.t - rel);
     if (d <= dist){ best = i; dist = d; }
@@ -4559,6 +4971,8 @@ panelBody.addEventListener("input", function(e){
       renderTimeline(); updatePlayhead();
     } else if (field === "bg" || field === "bg2"){
       project()[field] = el.value; drawFrame();
+    } else if (field === "name"){
+      project().name = el.value; $("#projName").value = el.value;
     }
     markEdited(); return;
   }
@@ -4602,6 +5016,15 @@ panelBody.addEventListener("input", function(e){
     }
   }
   markEdited();
+});
+panelBody.addEventListener("focusout", function(e){
+  var el = e.target;
+  if (el.dataset && el.dataset.kind === "project" && el.dataset.field === "name"){
+    if (!el.value.trim()) el.value = state.templateId ? "Novo template" : "Meu vídeo";
+    project().name = el.value.trim(); el.value = project().name;
+    $("#projName").value = project().name;
+    saveProject(); toast("Nome salvo");
+  }
 });
 panelBody.addEventListener("change", function(e){
   var el = e.target;
@@ -4768,6 +5191,16 @@ panelBody.addEventListener("click", function(e){
     case "toggle-lock": if (l){ commit(); l.locked = !l.locked; markEdited(); renderAll(); } break;
     case "toggle-bold": if (l){ commit(); l.bold = !l.bold; markEdited(); renderAll(); } break;
     case "toggle-outline": if (l){ commit(); l.outline = !l.outline; markEdited(); renderAll(); } break;
+    case "beats": if (l) detectBeats(l, parseInt(btn.dataset.level, 10) || 2); break;
+    case "beats-clear": {
+      commit();
+      var olds = project().beatMarkers || [];
+      project().markers = markers().filter(function(mk){
+        return !olds.some(function(o){ return Math.abs(o - mk) < .01; });
+      });
+      project().beatMarkers = [];
+      markEdited(); renderTimeline(); renderSheet(); toast("Marcadores das batidas apagados");
+    } break;
     case "toggle-mute": if (l){ commit(); l.muted = !l.muted; markEdited(); renderAll(); syncMedia(state.time, state.playing); } break;
     case "align": if (l){ commit(); l.align = btn.dataset.align; markEdited(); renderAll(); } break;
     case "shape": if (l){ commit(); l.shape = btn.dataset.shape; markEdited(); renderAll(); } break;
@@ -5183,23 +5616,187 @@ function fitZoom(){
 }
 $("#projName").addEventListener("input", function(){ project().name = this.value; });
 $("#projName").addEventListener("change", function(){ if (!this.value.trim()){ this.value = "Meu vídeo"; project().name = "Meu vídeo"; } });
+$("#projName").addEventListener("blur", function(){
+  if (!this.value.trim()) this.value = state.templateId ? "Novo template" : "Meu vídeo";
+  project().name = this.value.trim(); this.value = project().name;
+  saveProject(); toast("Nome salvo");
+});
 $("#settingsBtn").addEventListener("click", function(){
   if (state.sheet === "settings") closeSheet(false); else openSheet("settings");
 });
 $("#exportBtn").addEventListener("click", function(){ exportMenu(); });
 migrateOld(); renderHome();
+var renameTarget = null;
+function openRenameCard(kind, id){
+  var list = kind === "tpl" ? listTemplates() : listSaved();
+  var src = list.filter(function(x){ return x.id === id; })[0];
+  if (!src) return;
+  renameTarget = { kind: kind, id: id };
+  openModal('<h2>Renomear</h2>' +
+    '<div class="ctrl"><label>Nome</label><input id="renameInput" type="text" maxlength="60" value="' + esc(src.name) + '"></div>' +
+    '<div class="row" style="margin-top:16px"><button class="btn" data-modal="rename-cancel">Cancelar</button>' +
+    '<button class="btn primary" data-modal="rename-save">Salvar</button></div>');
+  setTimeout(function(){ var i = $("#renameInput"); if (i){ i.focus(); i.select(); } }, 60);
+}
+function applyRenameCard(){
+  if (!renameTarget) return;
+  var input = $("#renameInput");
+  var name = input && input.value.trim() ? input.value.trim() : null;
+  var kind = renameTarget.kind, id = renameTarget.id;
+  renameTarget = null;
+  if (!name) return;
+  var isTpl = kind === "tpl";
+  var list = isTpl ? listTemplates() : listSaved();
+  list.forEach(function(x){ if (x.id === id) x.name = name; });
+  if (isTpl) writeTemplates(list); else writeList(list);
+  try {
+    var key = (isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + id;
+    var raw = localStorage.getItem(key);
+    if (raw){ var obj = JSON.parse(raw); obj.name = name; localStorage.setItem(key, JSON.stringify(obj)); }
+  } catch(e){}
+  renderHome(); toast("Nome salvo");
+}
+function applyTemplateToProject(id){
+  var tp = openTemplate(id);
+  if (!tp || !tp.layers || !tp.layers.length){ toast("Esse template não tem camadas"); return; }
+  commit();
+  var idMap = {};
+  var clones = tp.layers.map(function(raw){
+    var l = sanitizeLayer(JSON.parse(JSON.stringify(raw)));
+    idMap[raw.id] = l.id;
+    return l;
+  });
+  clones.forEach(function(l){ if (l.parentId) l.parentId = idMap[l.parentId] || null; });
+  project().layers = clones.concat(project().layers);
+  ensureDuration(); markEdited(); ensureMediaElements(); renderAll();
+  toast("Template aplicado neste projeto");
+}
+function duplicateHomeCard(kind, id){
+  var isTpl = kind === "tpl";
+  var list = isTpl ? listTemplates() : listSaved();
+  var src = list.filter(function(x){ return x.id === id; })[0];
+  var raw = null;
+  try { raw = localStorage.getItem((isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + id); } catch(e){}
+  if (!src || !raw) return;
+  var copy = JSON.parse(raw);
+  copy.name = (src.name || "Meu vídeo") + " cópia";
+  var nid = (isTpl ? "t" : "p") + Date.now().toString(36);
+  try { localStorage.setItem((isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + nid, JSON.stringify(copy)); }
+  catch(e){ toast("Sem espaço no aparelho para duplicar"); return; }
+  list.unshift({ id: nid, name: copy.name, updated: Date.now() });
+  if (isTpl) writeTemplates(list); else writeList(list);
+  renderHome(); toast(isTpl ? "Template duplicado" : "Projeto duplicado");
+}
+var cardHoldTimer = null, cardHoldFired = false, cardHoldXY = null;
+$("#home").addEventListener("pointerdown", function(e){
+  var card = e.target.closest(".proj-card");
+  cardHoldFired = false;
+  clearTimeout(cardHoldTimer);
+  if (!card || e.target.closest(".proj-opts")) return;
+  cardHoldXY = { x: e.clientX, y: e.clientY };
+  cardHoldTimer = setTimeout(function(){
+    cardHoldFired = true; vibrate();
+    document.querySelectorAll(".proj-card.show-opts").forEach(function(c){ c.classList.remove("show-opts"); });
+    card.classList.add("show-opts");
+  }, 420);
+});
+$("#home").addEventListener("pointermove", function(e){
+  if (cardHoldXY && Math.hypot(e.clientX - cardHoldXY.x, e.clientY - cardHoldXY.y) > 14){
+    clearTimeout(cardHoldTimer); cardHoldXY = null;
+  }
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  $("#home").addEventListener(ev, function(){ clearTimeout(cardHoldTimer); cardHoldXY = null; });
+});
+$("#home").addEventListener("contextmenu", function(e){
+  if (e.target.closest(".proj-card")) e.preventDefault();
+});
+$("#home").addEventListener("input", function(e){
+  if (e.target.id === "homeSearch"){ homeQuery = e.target.value; renderHome(); }
+});
+$("#home").addEventListener("change", function(e){
+  if (e.target.id === "homeSort"){ homeSort = e.target.value; renderHome(); }
+});
 $("#home").addEventListener("click", function(e){
+  if (cardHoldFired){ cardHoldFired = false; return; }
+  var opt = e.target.closest(".proj-opts [data-opt]");
+  if (opt){
+    var card = opt.closest(".proj-card"), kind = card.dataset.cardKind, id = card.dataset.cardId;
+    card.classList.remove("show-opts");
+    if (opt.dataset.opt === "dup") duplicateHomeCard(kind, id);
+    else if (opt.dataset.opt === "del"){
+      if (kind === "tpl") deleteTemplate(id); else deleteSaved(id);
+      renderHome(); toast(kind === "tpl" ? "Template apagado" : "Projeto apagado");
+    } else if (opt.dataset.opt === "rename"){
+      openRenameCard(kind, id);
+    } else if (opt.dataset.opt === "edit"){
+      var ep = openTemplate(id);
+      if (ep){ ep.isExample = false; state.project = ep; state.projectId = null; state.templateId = id; ensureMediaElements(); startEditor(); toast("Editando o template — ele salva sozinho"); }
+    }
+    return;
+  }
+  if (!e.target.closest(".proj-card"))
+    document.querySelectorAll(".proj-card.show-opts").forEach(function(c){ c.classList.remove("show-opts"); });
+  if (e.target.closest("#homeSearchBtn")){
+    var box = $("#homeSearchBox"); box.classList.toggle("open");
+    if (box.classList.contains("open")) $("#homeSearch").focus();
+    else { homeQuery = ""; $("#homeSearch").value = ""; renderHome(); }
+    return;
+  }
+  if (e.target.closest("#createProject")){ creatingTemplate = false; fmtSheetTitle(); $("#fmtBack").classList.add("open"); return; }
+  if (e.target.closest("#tplAdd")){ creatingTemplate = true; fmtSheetTitle(); $("#fmtBack").classList.add("open"); return; }
+  if (e.target.closest("[data-close-sheet]") || e.target.classList.contains("home-sheet-back")){
+    $("#fmtBack").classList.remove("open"); $("#tplBack").classList.remove("open"); return;
+  }
+  var tf = e.target.closest("[data-tpl-from]");
+  if (tf){
+    var src = listSaved().filter(function(x){ return x.id === tf.dataset.tplFrom; })[0];
+    var raw = null; try { raw = localStorage.getItem("editor-de-video:p:" + tf.dataset.tplFrom); } catch(err){}
+    if (src && raw && addTemplate(src.name, raw)) toast("Template criado a partir de " + src.name);
+    $("#tplBack").classList.remove("open"); renderHome(); return;
+  }
+  if (e.target.closest("[data-tpl-example]")){
+    if (addTemplate("Projeto de exemplo", JSON.stringify(exampleProject()))) toast("Template criado a partir do exemplo");
+    $("#tplBack").classList.remove("open"); renderHome(); return;
+  }
+  var ut = e.target.closest("[data-use-tpl]");
+  if (ut){
+    var tp = openTemplate(ut.dataset.useTpl);
+    if (tp){ tp.isExample = false; state.project = tp; state.projectId = null; state.templateId = null; ensureMediaElements(); startEditor(); toast("Projeto novo criado do template"); }
+    return;
+  }
+  var et = e.target.closest("[data-edit-tpl]");
+  if (et){
+    var ep = openTemplate(et.dataset.editTpl);
+    if (ep){ ep.isExample = false; state.project = ep; state.projectId = null; state.templateId = et.dataset.editTpl; ensureMediaElements(); startEditor(); toast("Editando o template — ele salva sozinho"); }
+    return;
+  }
+  var dt = e.target.closest("[data-del-tpl]");
+  if (dt){ deleteTemplate(dt.dataset.delTpl); renderHome(); return; }
   var op = e.target.closest("[data-open-id]");
   if (op){
     var sv = openSaved(op.dataset.openId);
-    if (sv){ state.project = sv; state.projectId = op.dataset.openId; ensureMediaElements(); startEditor(); }
+    if (sv){ state.project = sv; state.projectId = op.dataset.openId; state.templateId = null; ensureMediaElements(); startEditor(); }
     return;
   }
   var dl = e.target.closest("[data-del-id]");
   if (dl){ deleteSaved(dl.dataset.delId); renderHome(); return; }
   var c = e.target.closest("[data-fmt]");
-  if (c){ state.project = blankProject(); state.project.format = c.dataset.fmt; state.projectId = null; startEditor(); }
-  if (e.target.closest("#homeExample")){ state.project = exampleProject(); state.projectId = null; startEditor(); }
+  if (c){
+    $("#fmtBack").classList.remove("open");
+    state.project = blankProject(); state.project.format = c.dataset.fmt; state.projectId = null;
+    if (creatingTemplate){
+      state.project.name = "Novo template";
+      state.templateId = "t" + Date.now().toString(36);
+      creatingTemplate = false;
+      startEditor();
+      toast("Editando o template — ele salva sozinho");
+    } else {
+      state.templateId = null;
+      startEditor();
+    }
+  }
+  if (e.target.closest("#homeExample")){ state.project = exampleProject(); state.projectId = null; state.templateId = null; startEditor(); }
 });
 function startEditor(){
   $("#home").classList.add("hidden");
@@ -5212,7 +5809,7 @@ $("#fabAdd").addEventListener("click", function(e){
 });
 $("#addMenu").addEventListener("click", function(e){
   var b = e.target.closest("[data-add]");
-  if (!b) return;
+  if (!b || b.dataset.add === "templates") return;
   closeAddMenu();
   if (b.dataset.add === "media") $("#mediaInput").click();
   else if (b.dataset.add === "audio") $("#audioInput").click();
@@ -5222,8 +5819,92 @@ $("#addMenu").addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){
   if (!$("#addMenu").classList.contains("open")) return;
-  if (e.target.closest && (e.target.closest("#addMenu") || e.target.closest("#fabAdd"))) return;
+  if (e.target.closest && (e.target.closest("#addMenu") || e.target.closest("#fabAdd") || e.target.closest("#fabSide"))) return;
   closeAddMenu();
+});
+/* segurar e arrastar para trocar os botões de lugar */
+var dragSuppressClickUntil = 0;
+document.addEventListener("click", function(e){
+  if (Date.now() < dragSuppressClickUntil){ e.stopPropagation(); e.preventDefault(); }
+}, true);
+function makeReorderable(container, itemSel, axis, storageKey, keyOf){
+  if (!container) return;
+  try {
+    var saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    saved.forEach(function(k){
+      var el = Array.prototype.filter.call(container.querySelectorAll(itemSel), function(x){ return keyOf(x) === k; })[0];
+      if (el) container.appendChild(el);
+    });
+  } catch(e){}
+  var dragEl = null, timer = null, startPos = 0, moved = false;
+  container.addEventListener("pointerdown", function(e){
+    var item = e.target.closest(itemSel);
+    if (!item) return;
+    startPos = axis === "y" ? e.clientY : e.clientX; moved = false;
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      dragEl = item; vibrate();
+      item.classList.add("btn-dragging");
+    }, 380);
+  });
+  document.addEventListener("pointermove", function(e){
+    if (!dragEl) return;
+    var pos = axis === "y" ? e.clientY : e.clientX;
+    if (Math.abs(pos - startPos) > 4) moved = true;
+    var items = Array.prototype.slice.call(container.querySelectorAll(itemSel));
+    var i = items.indexOf(dragEl);
+    var prev = items[i - 1], next = items[i + 1];
+    if (prev){
+      var r = prev.getBoundingClientRect();
+      var mid = axis === "y" ? r.top + r.height / 2 : r.left + r.width / 2;
+      if (pos < mid){ container.insertBefore(dragEl, prev); startPos = pos; return; }
+    }
+    if (next){
+      var r2 = next.getBoundingClientRect();
+      var mid2 = axis === "y" ? r2.top + r2.height / 2 : r2.left + r2.width / 2;
+      if (pos > mid2){ container.insertBefore(next, dragEl); startPos = pos; }
+    }
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    document.addEventListener(ev, function(){
+      clearTimeout(timer);
+      if (dragEl){
+        dragEl.classList.remove("btn-dragging");
+        dragSuppressClickUntil = Date.now() + 350;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(
+            Array.prototype.map.call(container.querySelectorAll(itemSel), keyOf)));
+        } catch(e){}
+        dragEl = null;
+      }
+    });
+  });
+}
+makeReorderable($("#addMenu"), ".add-item", "y", "editor-de-video:order:add", function(el){ return el.dataset.add; });
+makeReorderable($("#fabSide"), "button", "x", "editor-de-video:order:fab", function(el){ return el.id; });
+$("#fabTemplates").querySelector("[data-tpl-icon]").innerHTML =
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">' +
+  '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>';
+$("#fabExit").querySelector("[data-fab-icon]").innerHTML = icon("back", 19);
+$("#fabExport").innerHTML = icon("share", 20);
+$("#fabSettings").innerHTML = icon("gear", 20);
+$("#fabTemplates").addEventListener("click", function(){
+  closeAddMenu();
+  var tpls = listTemplates();
+  openModal('<h2>Templates</h2><p>Toque num template para colocar as camadas dele neste projeto, no tempo em que elas estão no template.</p>' +
+    (tpls.length
+      ? tpls.map(function(t){
+          return '<button class="tpl-pick" data-tpl-apply="' + esc(t.id) + '"><b>' + esc(t.name) + '</b><small>' +
+            esc(cardFormat(t, "tpl")) + ' · usar neste projeto</small></button>';
+        }).join("")
+      : '<p>Nenhum template ainda. Crie um na tela principal, no + da área de templates.</p>') +
+    '<div class="row" style="margin-top:14px"><button class="btn" data-modal="close">Fechar</button></div>');
+});
+$("#fabExit").addEventListener("click", function(){ closeAddMenu(); $("#homeBtn").click(); });
+$("#fabExport").addEventListener("click", function(){ closeAddMenu(); exportMenu(); });
+$("#fabSettings").addEventListener("click", function(){
+  closeAddMenu();
+  if (state.sheet === "settings") closeSheet(false); else openSheet("settings");
 });
 $("#homeBtn").innerHTML = icon("back", 23);
 $("#homeBtn").addEventListener("click", function(){
@@ -5237,12 +5918,17 @@ $("#playBtn").addEventListener("click", function(){
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   setPlaying(!state.playing);
 });
-/* setas ao lado do play: toque anda 1 quadro; segurar pula para a marcação */
+/* setas ao lado do play: toque navega entre keyframes/marcadores/pontas
+   da camada no pdc (fora dele, só marcadores); segurar anda 1 quadro */
 function arrowStep(btnId, dir){
   var b = $(btnId), timer = null, held = false;
   b.addEventListener("pointerdown", function(){
     held = false;
-    timer = setTimeout(function(){ held = true; gotoMarker(dir); vibrate(); }, 450);
+    timer = setTimeout(function(){
+      held = true; vibrate();
+      if (state.playing) setPlaying(false);
+      seek(state.time + dir / EXPORT_FPS, false);
+    }, 450);
   });
   ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
     b.addEventListener(ev, function(){ clearTimeout(timer); });
@@ -5250,7 +5936,7 @@ function arrowStep(btnId, dir){
   b.addEventListener("click", function(){
     if (held){ held = false; return; }
     if (state.playing) setPlaying(false);
-    seek(state.time + dir / EXPORT_FPS, false);
+    gotoMarker(dir);
   });
 }
 arrowStep("#prevMarkerBtn", -1);
