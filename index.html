@@ -35,9 +35,9 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 .icon-btn:disabled{opacity:.28}
 
 /* ---------- Prévia grande ---------- */
-#stage{flex:none;min-height:0;display:flex;background:#000}
+#stage{flex:none;min-height:0;display:flex;background:#000;transition:height .3s ease}
 #canvasWrap{flex:1;min-width:0;min-height:0;display:grid;place-items:start center;padding:6px;position:relative;overflow:hidden}
-#preview{flex:none;max-width:100%;max-height:100%;border-radius:6px;touch-action:none;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+#preview{flex:none;max-width:100%;max-height:100%;border-radius:6px;touch-action:none;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.08);transition:width .3s ease,height .3s ease}
 #optPill{position:absolute;top:10px;right:10px;z-index:20;background:rgba(16,16,22,.88);color:#e8e8f0;
   font-size:12.5px;font-weight:600;padding:7px 12px 9px;border-radius:9px;pointer-events:none;
   opacity:0;transform:translateY(-4px);transition:.25s;max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -50,7 +50,6 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 #transport .icon-btn{width:38px;height:38px}
 #playBtn{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
 #playBtn:active{background:var(--panel3)}
-#addMarkerBtn.active{color:var(--amber)}
 
 /* ---------- Linha do tempo ---------- */
 #timeline{flex:1 1 0;min-height:152px;background:#101016;display:flex;flex-direction:column;position:relative;border-top:1px solid #1c1c26;overflow:hidden}
@@ -73,7 +72,8 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 #ruler{height:68px;position:sticky;top:0;z-index:5;background:#14141b;border-bottom:1px solid #23232f;cursor:ew-resize;touch-action:none}
 #ruler .tick,.mini-ruler .tick{position:absolute;bottom:0;width:2px;height:7px;margin-left:-1px;background:#4a4a5e;border-radius:1px;pointer-events:none}
 #ruler .tick.major,.mini-ruler .tick.major{height:14px;background:#7a7a92}
-.marker-pin{position:absolute;top:36px;transform:translateX(-50%);width:26px;height:30px;min-height:30px;display:grid;place-items:start center;color:var(--amber);z-index:6;padding:0}
+.marker-pin{position:absolute;top:36px;transform:translateX(-50%);width:26px;height:30px;min-height:30px;display:grid;place-items:start center;color:var(--amber);z-index:6;padding:0;
+}
 .marker-pin svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .marker-line{position:absolute;top:68px;height:0;width:3px;margin-left:-1px;background:rgba(255,207,92,.75);pointer-events:none;z-index:2}
 #timeBalloon{position:absolute;top:2px;transform:translateX(-50%);z-index:8;background:#2c2c38;color:#fff;
@@ -266,7 +266,7 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
   .cat-card{min-height:84px;padding:10px 6px}
   #fabAdd{width:36px;height:36px}
 }
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){#toast,#stage,#preview{transition:none}}
 
 /* ---------- Gestos na linha do tempo ---------- */
 #timeline{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -317,6 +317,9 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
 .pad{position:relative;height:220px;border-radius:14px;background:#0f0f15;border:1px solid var(--line);touch-action:none;overflow:hidden}
 .pad-x{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#2e2e3e}
 .pad-y{position:absolute;top:50%;left:0;right:0;height:1px;background:#2e2e3e}
+.anchor-box{position:absolute;left:10%;right:10%;top:10%;bottom:10%;border:1.5px dashed rgba(255,214,10,.55);border-radius:10px;background:rgba(255,214,10,.05);pointer-events:none}
+.anchor-dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2.5px solid #FFD60A;background:rgba(255,214,10,.25);box-shadow:0 0 0 5px rgba(255,214,10,.15);pointer-events:none}
+.anchor-dot::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#FFD60A}
 .pad-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(53,224,184,.22);pointer-events:none}
 .dial{position:relative;width:220px;height:220px;max-width:100%;margin:0 auto;border-radius:50%;border:2px solid var(--line);background:#0f0f15;touch-action:none}
 .dial-hand{position:absolute;left:50%;top:50%;width:46%;height:4px;margin-top:-2px;background:var(--accent);transform-origin:0 50%;border-radius:2px;pointer-events:none}
@@ -470,6 +473,7 @@ header{transition:height .22s ease}
 /* painel do ponto nulo: só vincular, movimentação e editar + animações */
 #app.sheet-inline .cat-grid.null-grid{grid-template-columns:repeat(3,1fr)}
 .cat-grid.null-grid .anim-card{grid-column:span 3}
+#app.sheet-inline .cat-grid.audio-grid .anim-card{grid-column:span 3}
 @media (max-height:520px) and (orientation:landscape){
   #app.sheet-inline .cat-grid.null-grid{grid-template-columns:repeat(6,1fr)}
 }
@@ -501,7 +505,7 @@ header{transition:height .22s ease}
     <button class="icon-btn" id="prevMarkerBtn" title="Marcação anterior" aria-label="Ir para a marcação anterior"></button>
     <button id="playBtn" aria-label="Reproduzir ou pausar"></button>
     <button class="icon-btn" id="nextMarkerBtn" title="Próxima marcação" aria-label="Ir para a próxima marcação"></button>
-    <button class="icon-btn" id="addMarkerBtn" title="Colocar marcação no tempo atual" aria-label="Colocar ou apagar marcação no tempo atual"></button>
+    <button class="icon-btn" id="addMarkerBtn" title="Menu de camadas" aria-label="Menu de camadas"></button>
     <button class="icon-btn" id="fullBtn" aria-label="Expandir prévia" title="Expandir prévia"></button>
   </div>
 
@@ -594,6 +598,8 @@ var ICONS = {
   spark:'<path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" fill="currentColor"/><path d="M19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z" fill="currentColor" opacity=".7"/>',
   wand:'<path d="m5 19 9.5-9.5 1.8 1.8L6.8 20.8a1.3 1.3 0 0 1-1.8-1.8z" fill="currentColor"/><path d="M17 3l.8 2.7L20.5 6.5l-2.7.8L17 10l-.8-2.7L13.5 6.5l2.7-.8zM21 11l.5 1.7L23.2 13l-1.7.5L21 15l-.5-1.5L18.8 13l1.7-.3z" fill="currentColor"/>',
   folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/>',
+  menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  anchor:'<circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
   curve:'<path d="M4 18c7 0 5-12 16-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="18" r="2.2" fill="currentColor"/><circle cx="20" cy="6" r="2.2" fill="currentColor"/>',
   eraser:'<path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 18H7zM7 20h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   gear:'<path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.8 7.8 0 0 0-2.6-1.5L14 2.5h-4L9.6 5a7.8 7.8 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.8 7.8 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.8 7.8 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.8 7.8 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -666,7 +672,7 @@ function baseLayer(type, props){
   var l = {
     id: uid(), type: type, name: TYPE_META[type].label,
     start: 0, duration: 3, offset: 0,
-    x: .5, y: .5, scale: 1, rotation: 0, opacity: 1,
+    x: .5, y: .5, scale: 1, rotation: 0, opacity: 1, ax: 0, ay: 0,
     visible: true, locked: false,
     text: "Seu texto", fontSize: 64, color: "#ffffff", color2: "", bold: true, align: "center", outline: true,
     shape: "rect", volume: 1, muted: false, fileName: "", dataUrl: "", naturalW: 0, naturalH: 0,
@@ -1445,8 +1451,7 @@ function drawLayer(l, time, W, H){
     ctx.restore();
     return;
   }
-  var audioGuide = l.type === "audio" && !state.exporting && l.id === state.selectedId;
-  if (relT < 0 || relT > l.duration || !l.visible || (l.type === "audio" && !audioGuide)) return;
+  if (relT < 0 || relT > l.duration || !l.visible || l.type === "audio") return;
   var p = effectiveProps(l, time, W, H);
   var tr = transitionFactor(l, relT);
   var box = layerBox(l, p, W, H);
@@ -1465,6 +1470,7 @@ function drawLayer(l, time, W, H){
   ctx.translate((p.x + tr.dx) * W + fxs.dx, (p.y + tr.dy) * H);
   ctx.rotate(p.rotation * Math.PI/180);
   ctx.scale(tr.zoom * fxs.sx * fxs.pulse, tr.zoom * fxs.sy * fxs.pulse);
+  ctx.translate(-(l.ax || 0) * box.w, -(l.ay || 0) * box.h);
   if (l.flipH || l.flipV) ctx.scale(l.flipH ? -1 : 1, l.flipV ? -1 : 1);
   if (fxs.skew) ctx.transform(1, 0, fxs.skew, 1, 0, 0);
   if (fxs.clip){
@@ -1597,13 +1603,13 @@ function snapLayer(l, x, y){
   var size = canvasSize(), W = size[0], H = size[1], th = 7 * W / 540, t = state.time;
   var p = propsAt(l, t - l.start);
   var box = layerBox(l, { scale: p.scale }, W, H);
-  var cx = x * W, cy = y * H, hw = box.w / 2, hh = box.h / 2;
+  var cx = x * W - (l.ax || 0) * box.w, cy = y * H - (l.ay || 0) * box.h, hw = box.w / 2, hh = box.h / 2;
   var vTargets = [W / 2], hTargets = [H / 2];
   layers().forEach(function(o){
     if (o === l || !o.visible || o.type === "audio") return;
     if (t < o.start || t > o.start + o.duration) return;
     var po = effectiveProps(o, t, W, H), bo = layerBox(o, { scale: po.scale }, W, H);
-    var ox = po.x * W, oy = po.y * H;
+    var ox = po.x * W - (o.ax || 0) * bo.w, oy = po.y * H - (o.ay || 0) * bo.h;
     vTargets.push(ox - bo.w / 2, ox, ox + bo.w / 2);
     hTargets.push(oy - bo.h / 2, oy, oy + bo.h / 2);
   });
@@ -1617,7 +1623,7 @@ function snapLayer(l, x, y){
   var guides = [];
   if (bx){ cx += bx.d; guides.push({ axis: "v", pos: bx.pos }); }
   if (by){ cy += by.d; guides.push({ axis: "h", pos: by.pos }); }
-  return { x: cx / W, y: cy / H, guides: guides };
+  return { x: (cx + (l.ax || 0) * box.w) / W, y: (cy + (l.ay || 0) * box.h) / H, guides: guides };
 }
 var maskCv = null, maskCtx = null, tgtCv = null, tgtCtx = null;
 function ensureMaskCanvases(W, H){
@@ -1671,6 +1677,7 @@ function drawFrame(time){
     var box = layerBox(sel, p, W, H);
     ctx.save();
     ctx.translate(p.x*W, p.y*H); ctx.rotate(p.rotation*Math.PI/180);
+    ctx.translate(-(sel.ax || 0) * box.w, -(sel.ay || 0) * box.h);
     ctx.strokeStyle = "#00d0b4"; ctx.lineWidth = 2.5; ctx.setLineDash([9,6]);
     ctx.strokeRect(-box.w/2-7, -box.h/2-7, box.w+14, box.h+14);
     ctx.setLineDash([]); ctx.fillStyle = "#00d0b4";
@@ -1682,6 +1689,20 @@ function drawFrame(time){
       roundRectPath(ctx, sd*(box.w/2 + 7) - 5*u, -14*u, 10*u, 28*u, 3*u); ctx.fill();
     });
     ctx.restore();
+    if (state.cat === "move" && state.mvTool === "anchor" && sel.type !== "null"){
+      var au = W / 540, ar = 13 * au;
+      ctx.save();
+      ctx.translate(p.x*W, p.y*H);
+      ctx.strokeStyle = "#FFD60A"; ctx.fillStyle = "#FFD60A"; ctx.lineWidth = 2.4 * au; ctx.lineCap = "round";
+      ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 4 * au;
+      ctx.beginPath(); ctx.arc(0, 0, ar, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -ar*1.7); ctx.lineTo(0, -ar*.55); ctx.moveTo(0, ar*.55); ctx.lineTo(0, ar*1.7);
+      ctx.moveTo(-ar*1.7, 0); ctx.lineTo(-ar*.55, 0); ctx.moveTo(ar*.55, 0); ctx.lineTo(ar*1.7, 0);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 3 * au, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
@@ -1733,7 +1754,9 @@ function markers(){
   return project().markers;
 }
 function markerAt(t){
-  return markers().filter(function(m){ return Math.abs(m - t) < .06; })[0];
+  /* amarelo só no ponto certo: meio quadro para cada lado */
+  var half = Math.max(.5 / EXPORT_FPS, 2 / state.pxPerSec);
+  return markers().filter(function(m){ return Math.abs(m - t) <= half; })[0];
 }
 /* trecho de curva do playhead: o último keyframe que já passou (ou o primeiro) */
 function graphSeg(l){
@@ -1768,7 +1791,7 @@ function updatePlayhead(){
   var addBtn = $("#addMarkerBtn");
   var onMarker = markerAt(state.time) != null;
   addBtn.classList.toggle("active", onMarker);
-  addBtn.title = onMarker ? "Apagar a marcação deste tempo" : "Colocar marcação no tempo atual";
+  addBtn.title = "Menu de camadas";
   /* ações rápidas do painel da camada acompanham o playhead */
   var sel = selected();
   if (!quickBtnCache) quickBtnCache = $$("[data-quick]");
@@ -1829,7 +1852,8 @@ function renderTimeline(){
   }
   ticks += markers().map(function(m){
     return '<button class="marker-pin" data-marker="' + m + '" style="left:' + (m*pps) +
-      'px" aria-label="Marcação em ' + fmtClock(m) + '" title="Marcação em ' + fmtClock(m) + '">' + icon("marker", 17) + '</button>';
+      'px;width:' + clamp(.1 * pps, 26, 60) + 'px" aria-label="Marcação em ' + fmtClock(m) +
+      '" title="Marcação em ' + fmtClock(m) + '">' + icon("marker", 17) + '</button>';
   }).join("");
   /* as hastes ficam dentro da régua (fixa), junto com o pino: não sobem ao rolar a lista de camadas */
   ticks += markers().map(function(m){
@@ -1875,7 +1899,7 @@ function renderTimeline(){
 }
 function selectLayer(id, openSheet){
   state.selectedId = id;
-  if (openSheet){ state.sheet = "layer"; state.cat = null; }
+  if (openSheet){ state.sheet = "layer"; state.cat = null; state.multi = []; }
   renderTimeline();
   drawFrame();
   renderSheet();
@@ -1884,6 +1908,8 @@ function selectLayer(id, openSheet){
 var suppressSheetClickUntil = 0;
 function openLayerSheet(){
   if (!selected()) return;
+  /* entrar no preview da camada desmarca tudo que estava marcado pelos olhos */
+  if (state.multi && state.multi.length){ state.multi = []; renderTimeline(); }
   state.sheet = "layer"; state.cat = null;
   /* o clique que vem logo depois de soltar o dedo cairia num botão do painel recém-aberto */
   suppressSheetClickUntil = Date.now() + 160;
@@ -2128,16 +2154,17 @@ function catCards(l){
     ["move", "move", "Movimentação e transformação"],
     ["edit", "nullPoint", editLabel]
   ] : [
-    ["cor", l.type === "audio" ? "music" : "palette", l.type === "audio" ? "Volume e som" : "Cor e preenchimento"],
+    ["cor", l.type === "audio" ? "music" : "palette", l.type === "audio" ? "Áudio" : "Cor e preenchimento"],
     ["borda", "border", "Borda e sombra"],
     ["blend", "blend", "Homogeneização e opacidade"],
     ["move", "move", "Movimentação e transformação"],
     ["edit", (l.type === "image" || l.type === "video") ? "editMedia" : TYPE_META[l.type].icon, editLabel],
     ["efeitos", "spark", "Efeitos"]
   ];
+  if (l.type === "audio") cards = cards.filter(function(c){ return c[0] !== "edit"; });
   var order = l.type === "null" ? nullCatOrder() : catOrder();
   cards.sort(function(a, b){ return order.indexOf(a[0]) - order.indexOf(b[0]); });
-  return '<div class="cat-grid' + (l.type === "null" ? " null-grid" : "") + '">' + cards.map(function(c){
+  return '<div class="cat-grid' + (l.type === "null" ? " null-grid" : l.type === "audio" ? " audio-grid" : "") + '">' + cards.map(function(c){
     return '<button class="cat-card" data-action="' + (c[3] || "cat") + '" data-cat="' + c[0] + '" aria-label="' + c[2] + '" title="' + c[2] + '"><span class="ic">' +
       icon(c[1], 30) + '</span></button>';
   }).join("") + animCard() + '</div>';
@@ -2178,7 +2205,11 @@ function colorPicker(field, value){
     '<div class="hue" data-pick="hue" data-field="' + field + '"><i class="hue-dot" style="left:' + Math.round(hsv.h/360*100) + '%"></i></div>';
 }
 function catCor(l){
-  if (l.type === "audio") return catVolume(l, true);
+  if (l.type === "audio") return catVolume(l, true) +
+    '<div class="sec-title">Tempo</div>' +
+    '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
+    '<div class="ctrl" style="flex:1"><label>Duração (s)</label><input type="number" data-kind="timing" data-field="duration" min="0.2" step="0.001" value="' + l.duration.toFixed(3) + '"></div></div>' +
+    '<div class="sec-title">Velocidade</div>' + catVelocidade(l);
   if (l.type === "text" || l.type === "shape"){
     return '<div class="field-row"><label>' + (l.type === "text" ? "Cor do texto" : "Cor") + '</label>' +
       '<input type="color" data-kind="layer" data-field="color" value="' + esc(l.color) + '">' +
@@ -2216,6 +2247,23 @@ function catBlend(l){
 
 /* ---------- Movimentação: pad, girar, zoom e opacidade + curva do keyframe ---------- */
 function zPos(s){ return clamp(Math.log(s / .1) / Math.log(30), 0, 1); }
+function anchorText(l){
+  var ax = Math.round((l.ax || 0) * 100), ay = Math.round((l.ay || 0) * 100);
+  return "Âncora X " + (ax > 0 ? "+" : "") + ax + "%  ·  Y " + (ay > 0 ? "+" : "") + ay + "%";
+}
+/* muda a âncora sem a camada pular: a posição (e os keyframes) acompanha */
+function setAnchor(l, nax, nay){
+  nax = clamp(nax, -.5, .5); nay = clamp(nay, -.5, .5);
+  var size = canvasSize(), W = size[0], H = size[1];
+  var p = currentProps(l), box = layerBox(l, p, W, H);
+  var dax = nax - (l.ax || 0), day = nay - (l.ay || 0);
+  var a = p.rotation * Math.PI / 180;
+  var dx = (dax * box.w) * Math.cos(a) - (day * box.h) * Math.sin(a);
+  var dy = (dax * box.w) * Math.sin(a) + (day * box.h) * Math.cos(a);
+  l.x += dx / W; l.y += dy / H;
+  l.keyframes.forEach(function(k){ k.x += dx / W; k.y += dy / H; });
+  l.ax = nax; l.ay = nay;
+}
 function mvText(p, tool){
   if (tool === "move") return "X " + Math.round(p.x*100) + "%  ·  Y " + Math.round(p.y*100) + "%";
   if (tool === "rot") return "Girar " + Math.round(p.rotation) + "°";
@@ -2256,11 +2304,14 @@ function graphInner(e){
 function catMove(l){
   var p = currentProps(l), tool = state.mvTool || "move", ki = mvKfIndex(l), n = l.keyframes.length;
   if (tool === "op") tool = "move";
+  if (tool === "anchor" && (l.type === "null" || l.type === "audio")) tool = "move";
   var graph = n >= 2 && state.mvMode === "graph";
   var rot = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 4v4.5H15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function tb(id, svg){ return '<button class="mv-tool' + (tool === id ? " on" : "") + '" data-action="mv-tool" data-tool="' + id + '">' + svg + '</button>'; }
   var addBtn = '<button class="mv-ico" data-action="add-kf" aria-label="Keyframe">' + icon("diamond", 20) + '</button>';
   var curveBtn = n >= 2 ? '<button class="mv-ico' + (graph ? " on" : "") + '" data-action="mv-mode" data-mode="' + (graph ? "pad" : "graph") + '" aria-label="Editar curvas">' + icon("curve", 20) + '</button>' : '';
+  var anchorBtn = (l.type === "null" || l.type === "audio") ? '' :
+    '<button class="mv-ico' + (tool === "anchor" && !graph ? " on" : "") + '" data-action="mv-anchor" aria-label="Ponto âncora">' + icon("anchor", 20) + '</button>';
   var read, left, center, right, below = "";
   if (graph){
     /* o trecho é o que contém o playhead (ordenado por tempo) */
@@ -2270,7 +2321,7 @@ function catMove(l){
     state.mvKf = l.keyframes.indexOf(sk); state.mvKfLayer = l.id;
     var gid = state.curveGroup || groupOfEase(sk.easing);
     read = '<div class="mv-read" id="mvRead">Trecho ' + (seg + 1) + ' → ' + (seg + 2) + ' · ' + fmtClock(l.start + sk.t) + ' a ' + fmtClock(l.start + skEnd.t) + '</div>';
-    left = addBtn + curveBtn + '<button class="mv-ico" data-action="curve-paste" data-cp="1" aria-label="Colar curva (segure para copiar)">' + icon("copy", 20) + '</button>';
+    left = addBtn + curveBtn + anchorBtn + '<button class="mv-ico" data-action="curve-paste" data-cp="1" aria-label="Colar curva (segure para copiar)">' + icon("copy", 20) + '</button>';
     center = '<div class="gr-stage"><svg class="gr" id="grSvg" viewBox="0 0 300 220">' + graphInner(sk.easing) + '</svg></div>';
     var eases = "";
     right = CURVE_GROUPS.map(function(g){
@@ -2282,11 +2333,12 @@ function catMove(l){
     }).join("");
   } else {
     var stage;
-    if (tool === "move") stage = '<div class="pad" data-mv="pad"><i class="pad-x"></i><i class="pad-y"></i><i class="pad-dot" style="left:' + (p.x*100) + '%;top:' + (p.y*100) + '%"></i></div>';
+    if (tool === "anchor") stage = '<div class="pad" data-mv="anchor"><i class="pad-x"></i><i class="pad-y"></i><i class="anchor-box"></i><i class="anchor-dot" style="left:' + ((.1 + ((l.ax || 0) + .5) * .8) * 100) + '%;top:' + ((.1 + ((l.ay || 0) + .5) * .8) * 100) + '%"></i></div>';
+    else if (tool === "move") stage = '<div class="pad" data-mv="pad"><i class="pad-x"></i><i class="pad-y"></i><i class="pad-dot" style="left:' + (p.x*100) + '%;top:' + (p.y*100) + '%"></i></div>';
     else if (tool === "rot") stage = '<div class="dial" data-mv="dial"><i class="dial-hand" style="transform:rotate(' + p.rotation + 'deg)"></i><i class="dial-c"></i></div>';
     else stage = '<div class="zbar" data-mv="' + (tool === "scale" ? "scale" : "op") + '"><i class="zthumb" style="left:' + ((tool === "scale" ? 1 - zPos(p.scale) : p.opacity) * 100) + '%"></i></div>';
-    read = '<div class="mv-read" id="mvRead">' + mvText(p, tool) + '</div>';
-    left = addBtn + curveBtn;
+    read = '<div class="mv-read" id="mvRead">' + (tool === "anchor" ? anchorText(l) : mvText(p, tool)) + '</div>';
+    left = addBtn + curveBtn + anchorBtn;
     center = '<div class="mv-stage">' + stage + '</div>';
     right = tb("move", icon("move", 24)) + tb("scale", icon("full", 24)) + tb("rot", rot);
   }
@@ -2480,7 +2532,7 @@ function sheetLayer(){
   if (!state.cat) return quickRow(l) + catCards(l);
   var title = state.cat === "edit"
     ? (l.type === "text" ? "Editar texto" : l.type === "shape" ? "Editar forma" : l.type === "audio" ? "Editar áudio" : l.type === "null" ? "Editar ponto nulo" : "Editar mídia")
-    : (state.cat === "cor" && l.type === "audio" ? "Volume e som" : CAT_TITLES[state.cat]);
+    : (state.cat === "cor" && l.type === "audio" ? "Áudio" : CAT_TITLES[state.cat]);
   var h = state.cat === "move" ? "" : '<div class="cat-top">' + backBtn(title) + '</div>';
   if (state.cat === "cor") h += catCor(l);
   else if (state.cat === "borda") h += catBorda(l);
@@ -3129,6 +3181,7 @@ function sanitizeLayer(raw){
   l.offset = safeNum(raw.offset, 0, 0, 3600);
   l.x = safeNum(raw.x, .5, -.5, 1.5); l.y = safeNum(raw.y, .5, -.5, 1.5);
   l.scale = safeNum(raw.scale, 1, .02, 5);
+  l.ax = safeNum(raw.ax, 0, -.5, .5); l.ay = safeNum(raw.ay, 0, -.5, .5);
   l.rotation = safeNum(raw.rotation, 0, -720, 720);
   l.opacity = safeNum(raw.opacity, 1, 0, 1);
   l.visible = raw.visible !== false; l.locked = raw.locked === true;
@@ -3739,7 +3792,7 @@ function hitLayer(pt){
     var dx = pt.x - p.x*W, dy = pt.y - p.y*H;
     var a = -p.rotation * Math.PI/180;
     var rx = dx*Math.cos(a) - dy*Math.sin(a), ry = dx*Math.sin(a) + dy*Math.cos(a);
-    if (Math.abs(rx) <= box.w/2 + 12 && Math.abs(ry) <= box.h/2 + 12) return l;
+    if (Math.abs(rx + (l.ax || 0) * box.w) <= box.w/2 + 12 && Math.abs(ry + (l.ay || 0) * box.h) <= box.h/2 + 12) return l;
   }
   return null;
 }
@@ -3751,10 +3804,11 @@ function edgeHit(pt){
   var p = effectiveProps(l, state.time, W, H), box = layerBox(l, p, W, H);
   var dx = pt.x - p.x*W, dy = pt.y - p.y*H, a = -p.rotation * Math.PI/180;
   var lx = dx*Math.cos(a) - dy*Math.sin(a), ly = dx*Math.sin(a) + dy*Math.cos(a);
-  var reach = box.w/2 + 7;
-  if (Math.abs(ly) > 26*u) return null;
-  if (Math.abs(Math.abs(lx) - reach) > 26*u) return null;
-  return { dist: reach };
+  var reach = box.w/2 + 7, hx = -(l.ax || 0) * box.w;
+  if (Math.abs(ly + (l.ay || 0) * box.h) > 26*u) return null;
+  var hd = Math.min(Math.abs(lx - (hx - reach)), Math.abs(lx - (hx + reach)));
+  if (hd > 26*u) return null;
+  return { dist: Math.max(30, Math.abs(lx)) };
 }
 var pointers = new Map(), dragState = null;
 canvas.addEventListener("dblclick", function(){
@@ -3901,14 +3955,32 @@ function timeFromScroll(){
    baixo), ou seja, ele gruda quando a linha entra na largura do marcador */
 function markerSnapHalf(){
   var pin = document.querySelector(".marker-pin");
-  return pin && pin.offsetWidth ? pin.offsetWidth / 2 : 13;
+  return pin && pin.offsetWidth ? pin.offsetWidth / 2
+    : clamp(.1 * state.pxPerSec, 26, 60) / 2;
+}
+/* ímã do marcador sem pular quadro: dentro da largura dele a linha fica
+   presa no ponto certo; puxando para fora, ela sai aos poucos (a diferença
+   vai zerando), então dá para parar no quadro logo depois do marcador
+   em vez de saltar para o seguinte. */
+function snapScrollPx(raw){
+  var pps = state.pxPerSec, half = markerSnapHalf();
+  var best = null, bd = Infinity;
+  markers().forEach(function(mk){
+    var mp = mk * pps, d = Math.abs(raw - mp);
+    if (d < bd){ bd = d; best = mp; }
+  });
+  if (best === null) return raw;
+  var d = raw - best, ad = Math.abs(d), win = Math.max(28, half * 2);
+  if (ad <= half) return best;
+  if (ad >= half + win) return raw;
+  return raw - Math.sign(d) * half * (1 - (ad - half) / win);
 }
 /* pouso: desliza até o quadro mais próximo (ou até a marcação, se estiver perto) */
 function settleTimeline(){
   cancelAnimationFrame(flingId); flingId = null;
   var pps = state.pxPerSec, from = tlScroll.scrollLeft;
   var target = Math.round(from / pps * EXPORT_FPS) / EXPORT_FPS * pps;
-  var snapHalf = markerSnapHalf();
+  var snapHalf = Math.max(2, pps / EXPORT_FPS / 2);
   markers().forEach(function(m){
     if (Math.abs(m * pps - from) <= snapHalf) target = m * pps;
   });
@@ -4252,12 +4324,7 @@ tlScroll.addEventListener("pointermove", function(e){
     g.samples.push({ x:e.clientX, y:e.clientY, t:e.timeStamp });
     while (g.samples.length > 2 && e.timeStamp - g.samples[0].t > 120) g.samples.shift();
     if (g.axis === "x"){
-      var raw = g.sl - dx, snapped = raw;
-      markers().forEach(function(mk){
-        var mp = mk * state.pxPerSec;
-        if (Math.abs(raw - mp) <= g.snapHalf) snapped = mp;
-      });
-      tlScroll.scrollLeft = snapped; timeFromScroll();
+      tlScroll.scrollLeft = snapScrollPx(g.sl - dx); timeFromScroll();
     }
     else tlScroll.scrollTop = g.st - dy;
   }
@@ -4627,6 +4694,9 @@ panelBody.addEventListener("click", function(e){
     case "cat": state.cat = btn.dataset.cat; renderSheet(); panelBody.scrollTop = 0; break;
     case "mv-tool": state.mvTool = btn.dataset.tool; renderSheet(); break;
     case "mv-mode": state.mvMode = btn.dataset.mode; renderSheet(); break;
+    case "mv-anchor":
+      state.mvTool = state.mvTool === "anchor" ? "move" : "anchor";
+      state.mvMode = "pad"; renderSheet(); drawFrame(); break;
     case "curve-reset": if (l && l.keyframes[state.mvKf]){ commit(); l.keyframes[state.mvKf].easing = "bez:0,0,1,1"; markEdited(); renderSheet(); drawFrame(); } break;
     case "curve-group": state.curveGroup = btn.dataset.group; renderSheet(); break;
     case "curve-copy": if (l && l.keyframes[state.mvKf]){
@@ -4688,7 +4758,10 @@ panelBody.addEventListener("click", function(e){
       commit();
       var cs = canvasSize(), bx = layerBox(l, currentProps(l), cs[0], cs[1]);
       var f = Math.max(cs[0] / Math.max(1, bx.w), cs[1] / Math.max(1, bx.h));
-      l.x = .5; l.y = .5; l.scale = l.scale * f; markEdited(); renderAll(); drawFrame();
+      l.scale = l.scale * f;
+      var bx2 = layerBox(l, currentProps(l), cs[0], cs[1]);
+      l.x = .5 + (l.ax || 0) * bx2.w / cs[0]; l.y = .5 + (l.ay || 0) * bx2.h / cs[1];
+      markEdited(); renderAll(); drawFrame();
     } break;
     case "delete": deleteSelected(); break;
     case "toggle-visible": if (l){ commit(); l.visible = !l.visible; markEdited(); renderAll(); } break;
@@ -4701,9 +4774,13 @@ panelBody.addEventListener("click", function(e){
     case "font-tab": state.fontTab = btn.dataset.tab; renderSheet(); break;
     case "font": if (l){ commit(); l.font = btn.dataset.font; if (document.fonts) document.fonts.load('40px "' + l.font + '"').then(function(){ drawFrame(); }).catch(function(){}); markEdited(); renderAll(); } break;
     case "shape-solid": if (l){ commit(); l.color2 = ""; markEdited(); renderAll(); } break;
-    case "center": if (l){ commit(); setProp(l, "x", .5); setProp(l, "y", .5); markEdited(); renderAll(); } break;
+    case "center": if (l){ commit();
+      var cs3 = canvasSize(), bx3 = layerBox(l, currentProps(l), cs3[0], cs3[1]);
+      setProp(l, "x", .5 + (l.ax || 0) * bx3.w / cs3[0]);
+      setProp(l, "y", .5 + (l.ay || 0) * bx3.h / cs3[1]);
+      markEdited(); renderAll(); } break;
     case "reset-transform":
-      if (l){ commit(); l.x = .5; l.y = .5; l.scale = 1; l.rotation = 0; l.opacity = 1; markEdited(); renderAll(); } break;
+      if (l){ commit(); l.x = .5; l.y = .5; l.scale = 1; l.rotation = 0; l.opacity = 1; l.ax = 0; l.ay = 0; markEdited(); renderAll(); } break;
     case "add-kf": if (kfHeld){ kfHeld = false; break; } addKeyframeHere(); break;
     case "clear-kfs": if (l){ commit(); l.keyframes = []; markEdited(); renderAll(); toast("Keyframes apagados"); } break;
     case "preset": applyPreset(btn.dataset.preset); break;
@@ -4742,7 +4819,13 @@ panelBody.addEventListener("pointerdown", function(e){
 });
 function mvMove(e){
   var d = mvDrag, l = d.l;
-  if (d.kind === "pad"){
+  if (d.kind === "anchor"){
+    var fx = clamp(((e.clientX - d.r.left) / d.r.width - .1) / .8, 0, 1);
+    var fy = clamp(((e.clientY - d.r.top) / d.r.height - .1) / .8, 0, 1);
+    var nax = fx - .5, nay = fy - .5;
+    [-.5, 0, .5].forEach(function(v){ if (Math.abs(nax - v) < .045) nax = v; if (Math.abs(nay - v) < .045) nay = v; });
+    setAnchor(l, nax, nay);
+  } else if (d.kind === "pad"){
     var sp = snapLayer(l, clamp((e.clientX - d.r.left) / d.r.width, -.2, 1.2), clamp((e.clientY - d.r.top) / d.r.height, -.2, 1.2));
     setProp(l, "x", sp.x); setProp(l, "y", sp.y);
     snapGuides = sp.guides;
@@ -4758,7 +4841,11 @@ function mvMove(e){
   }
   d.moved = true;
   var pp = currentProps(l);
-  if (d.kind === "pad"){
+  if (d.kind === "anchor"){
+    var adot = d.z.querySelector(".anchor-dot");
+    adot.style.left = ((.1 + ((l.ax || 0) + .5) * .8) * 100) + "%";
+    adot.style.top = ((.1 + ((l.ay || 0) + .5) * .8) * 100) + "%";
+  } else if (d.kind === "pad"){
     var dot = d.z.querySelector(".pad-dot"); dot.style.left = (pp.x*100) + "%"; dot.style.top = (pp.y*100) + "%";
   } else if (d.kind === "dial"){
     d.z.querySelector(".dial-hand").style.transform = "rotate(" + pp.rotation + "deg)";
@@ -4766,7 +4853,8 @@ function mvMove(e){
     d.z.querySelector(".zthumb").style.left = ((d.kind === "op" ? pp.opacity : 1 - zPos(pp.scale)) * 100) + "%";
   }
   var rd = document.getElementById("mvRead");
-  if (rd) rd.textContent = mvText(pp, d.kind === "pad" ? "move" : d.kind === "dial" ? "rot" : d.kind === "scale" ? "scale" : "op");
+  if (rd) rd.textContent = d.kind === "anchor" ? anchorText(l)
+    : mvText(pp, d.kind === "pad" ? "move" : d.kind === "dial" ? "rot" : d.kind === "scale" ? "scale" : "op");
   drawFrame(); updatePlayhead();
 }
 document.addEventListener("pointermove", function(e){ if (mvDrag) mvMove(e); });
@@ -4776,6 +4864,12 @@ function endMv(){
   if (mvDrag.moved){ markEdited(); renderTimeline(); }
   mvDrag = null;
 }
+panelBody.addEventListener("dblclick", function(e){
+  var z = e.target.closest('[data-mv="anchor"]'), l = selected();
+  if (!z || !l) return;
+  commit(); setAnchor(l, 0, 0); markEdited(); renderSheet(); drawFrame();
+  toast("Âncora de volta ao centro");
+});
 document.addEventListener("pointerup", endMv);
 document.addEventListener("pointercancel", endMv);
 
@@ -5200,7 +5294,7 @@ $("#undoBtn").innerHTML = icon("undo", 22);
 $("#redoBtn").innerHTML = icon("redo", 22);
 $("#prevMarkerBtn").innerHTML = icon("prevMark", 23);
 $("#nextMarkerBtn").innerHTML = icon("nextMark", 23);
-$("#addMarkerBtn").innerHTML = icon("tools", 23);
+$("#addMarkerBtn").innerHTML = icon("menu", 23);
 $("#fullBtn").innerHTML = icon("full", 22);
 $("#fabAdd").innerHTML = icon("plus", 21);
 $$("#addMenu [data-icon]").forEach(function(el){ el.innerHTML = icon(el.dataset.icon, 19); });
