@@ -38,6 +38,12 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 #stage{flex:none;min-height:0;display:flex;background:#000}
 #canvasWrap{flex:1;min-width:0;min-height:0;display:grid;place-items:start center;padding:6px;position:relative;overflow:hidden}
 #preview{flex:none;max-width:100%;max-height:100%;border-radius:6px;touch-action:none;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+#optPill{position:absolute;top:10px;right:10px;z-index:20;background:rgba(16,16,22,.88);color:#e8e8f0;
+  font-size:12.5px;font-weight:600;padding:7px 12px 9px;border-radius:9px;pointer-events:none;
+  opacity:0;transform:translateY(-4px);transition:.25s;max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#optPill.on{opacity:1;transform:none}
+#optPillTrack{height:3px;background:rgba(255,255,255,.18);border-radius:2px;margin-top:6px;overflow:hidden}
+#optPillBar{height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .3s}
 
 /* ---------- Transporte: desfazer, marcações, play ---------- */
 #transport{flex:none;height:46px;display:flex;align-items:center;justify-content:space-evenly;gap:2px;padding:4px 8px;background:#121218}
@@ -88,12 +94,62 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 .clip .kfmark{position:absolute;top:50%;width:9px;height:9px;background:var(--amber);transform:translate(-50%,-50%) rotate(45deg);border:1.5px solid rgba(0,0,0,.45);pointer-events:none;z-index:2}
 .clip .lockic{position:absolute;right:18px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.9}
 #playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;z-index:7;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.55)}
+#playhead.hit{background:#ffcf5c;box-shadow:0 0 8px rgba(255,207,92,.85)}
+.ico-chip{display:grid;place-items:center;padding:8px 14px}
+.kf-modal{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center;padding:4px 2px}
+.kf-ico{align-self:center;width:56px;height:56px;border-radius:18px;background:#3a2226;color:#ff9b9b;display:grid;place-items:center}
+.kf-title{margin:4px 0 0;font-size:18px;font-weight:800;color:var(--text)}
+.kf-sub{margin:0 0 6px;font-size:13px;color:var(--muted);line-height:1.5}
+.kf-del,.kf-cancel{width:100%;height:50px;border-radius:14px;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.kf-del{background:#3a2226;color:#ffb1b1;border:1px solid #6b3a40}
+.kf-cancel{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.cat-card,.quick-btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+.hold-tip{position:fixed;transform:translateX(-50%);background:#252a35;color:#fff;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;z-index:95;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.font-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.font-tabs{justify-content:center;margin-top:14px;margin-bottom:2px}
+.align-size{display:flex;align-items:center;gap:10px}
+.align-size .chip-row{flex:none}
+.align-size .ctrl{flex:1;min-width:0;margin:0}
 #tlEmpty{padding:22px 18px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
 #fabAdd{position:absolute;right:16px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   width:42px;height:42px;border-radius:50%;background:#5eead4;color:#04231e;display:grid;place-items:center;z-index:20;
   box-shadow:0 10px 26px rgba(0,0,0,.55)}
 #fabAdd:active{filter:brightness(.92)}
+#fabAdd{transition:transform .2s ease,background .2s ease}
+#fabAdd.open{transform:rotate(45deg);background:#FFD60A;color:#241a00}
 #app.sheet-open #fabAdd{display:none}
+/* menu do + : botões alinhados na vertical, encostados na direita */
+#addMenu{position:fixed;right:16px;bottom:calc(68px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  visibility:hidden;transition:visibility 0s .28s}
+#addMenu.open{visibility:visible;transition-delay:0s}
+#app.sheet-open #addMenu{display:none}
+.add-item{display:flex;align-items:center;gap:11px;height:46px;padding:0 6px 0 16px;border-radius:999px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  box-shadow:0 12px 28px rgba(0,0,0,.55);opacity:0;pointer-events:none;
+  transform:translateY(12px) scale(.96);transition:opacity .18s ease,transform .18s ease,border-color .15s ease}
+.add-item b{font-size:13.5px;font-weight:800;white-space:nowrap}
+.add-item .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#0b0b10;flex:none}
+.add-item:active{border-color:#FFD60A}
+#addMenu.open .add-item{opacity:1;pointer-events:auto;transform:none}
+#addMenu.open .add-item:nth-child(5){transition-delay:0s}
+#addMenu.open .add-item:nth-child(4){transition-delay:.04s}
+#addMenu.open .add-item:nth-child(3){transition-delay:.08s}
+#addMenu.open .add-item:nth-child(2){transition-delay:.12s}
+#addMenu.open .add-item:nth-child(1){transition-delay:.16s}
+@media (max-height:520px) and (orientation:landscape){
+  #addMenu{bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:7px}
+  .add-item{height:40px}
+  .add-item .ic{width:30px;height:30px}
+}
+.null-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;
+  background:var(--panel2);border:1px solid var(--line);margin-bottom:7px;width:100%;text-align:left;color:var(--text)}
+.null-row .nm{flex:1;min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.null-row .tp{font-size:11px;color:var(--muted);font-weight:400;display:block}
+.null-row.on{border-color:#FFD60A}
+.null-tag{flex:none;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;
+  background:var(--panel3);color:var(--muted);border:1px solid var(--line)}
+.null-row.on .null-tag{background:#FFD60A;color:#241a00;border-color:transparent}
 
 /* ---------- Painel inferior contextual ---------- */
 #sheet{display:none;position:absolute;left:0;right:0;bottom:0;z-index:40;height:min(46dvh,520px);background:var(--panel);border-top:1px solid var(--line);flex-direction:column}
@@ -126,6 +182,15 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 .add-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:var(--radius);background:var(--panel2);border:1px solid var(--line);text-align:left;font-weight:700;font-size:14px;min-height:78px;color:var(--text)}
 .add-card small{font-weight:400;color:var(--muted);font-size:11.5px;line-height:1.4}
 .add-card:active{border-color:var(--accent)}
+.shape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.shape-btn{display:grid;place-items:center;aspect-ratio:1.25;border-radius:16px;background:var(--panel3);border:1px solid var(--line);color:var(--text)}
+.shape-btn:active{border-color:var(--accent)}
+.sw-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);flex:none;padding:0}
+.sv{position:relative;height:150px;border-radius:12px;touch-action:none;border:1px solid var(--line);margin-top:6px}
+.sv-dot,.hue-dot{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;transform:translate(-50%,-50%);pointer-events:none}
+.hue{position:relative;height:26px;border-radius:13px;margin-top:10px;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.hue-dot{top:50%}
 .add-card .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#0b0b10}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
@@ -135,6 +200,7 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 .ibtns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
 .ibtn{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;background:var(--panel3);border:1px solid var(--line);color:var(--text)}
 .ibtn:disabled{opacity:.35}
+.ibtns .ibtn{touch-action:none}
 .ibtn.danger{color:#ff9a9a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .btn.danger{background:#3a1d22;color:#ff9a9a;border-color:#5a2a32}
@@ -242,8 +308,8 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
 
 /* ---------- Painel de movimentação ---------- */
 #app.sheet-big #sheet{top:var(--stage-end,50%);height:auto}
-.mv-read{font-size:14px;font-weight:800;color:var(--accent);text-align:center;margin:4px 0 8px}
-.mv-wrap{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:stretch}
+.mv-read{font-size:11px;font-weight:800;color:var(--accent);text-align:center;margin:0 0 4px}
+.mv-wrap{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:stretch}
 .mv-col{display:flex;flex-direction:column;gap:8px}
 .mv-ico,.mv-tool{width:52px;height:52px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);flex:none}
 .mv-tool.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dark)}
@@ -361,7 +427,57 @@ header{transition:height .22s ease}
 /* cards de camada só com ícone */
 .cat-card{min-height:0;padding:14px 8px}
 .cat-card .ic{margin-bottom:0}
+.exp-sec{margin:14px 0 6px;font-size:12px;font-weight:700;opacity:.7}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.exp-grid.two{grid-template-columns:1fr 1fr}
+.exp-opt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px}
+.exp-opt small{font-size:11px;font-weight:600;opacity:.8}
+#tracks::after,#gutter::after,#handles::after{content:"";display:block;height:72px;flex:none}
+#app.sheet-inline .cat-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+#app.sheet-inline .cat-card{padding:8px 4px;gap:4px;min-height:0}
+#app.sheet-inline .cat-card .ic{width:32px;height:32px}
+.anim-card{position:relative;grid-column:span 2;background:linear-gradient(135deg,rgba(139,0,255,.22),var(--panel2) 58%);border:1px solid rgba(139,0,255,.75);border-radius:16px;padding:7px;min-width:0}
+.anim-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:5px;height:100%}
+.anim-btn{min-height:27px;min-width:0;border:1px solid var(--line);background:rgba(10,10,16,.38);color:var(--text);border-radius:10px;padding:4px 2px;font-size:10px;font-weight:800;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden}
+.anim-btn:active{border-color:#FFD60A;color:#FFD60A}
+.anim-btn.empty{border-style:dashed;color:var(--muted);font-size:16px}
+.anim-gear{position:absolute;top:-7px;right:-5px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--panel3);color:var(--muted);display:grid;place-items:center;padding:0;z-index:2;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.anim-gear:active{color:#FFD60A;border-color:#FFD60A}
+.anim-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.anim-pick{position:relative;min-height:58px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:800;font-size:12px;padding:8px 4px}
+.anim-pick small{display:block;font-size:18px;margin-bottom:3px}
+.anim-pick.on{border-color:#8B00FF;background:rgba(139,0,255,.22);box-shadow:inset 0 0 0 1px #8B00FF}
+.anim-pick.on::after{content:"✓";position:absolute;top:5px;right:7px;color:#FFD60A;font-weight:900}
+.anim-pick:disabled{opacity:.35}
+.anim-count{font-weight:900;color:#FFD60A}
+.cat-card{touch-action:none}
+.cat-card.cat-dragging{opacity:.9;z-index:5;position:relative;box-shadow:0 10px 22px rgba(0,0,0,.55)}
+#app.sheet-inline #tracks::after,#app.sheet-inline #gutter::after,#app.sheet-inline #handles::after{display:none}
+.quick-btn{touch-action:none}
+#app.sheet-inline .mv-ico.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dark)}
+.ease-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px}
+.ease-btn{width:36px;height:36px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);padding:0}
+.ease-btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dark)}
+.cmini .cv-line{fill:none;stroke:currentColor;stroke-width:14;stroke-linecap:round}
+.cmini .cv-ref{stroke:currentColor;opacity:.35;stroke-width:8;stroke-dasharray:14 12;fill:none}
+#app.sheet-inline .mv-ico,#app.sheet-inline .mv-tool{width:46px;height:46px}
+#app.sheet-inline .mv-col{justify-content:center}
+#app.sheet-inline .mv-wrap-g{grid-template-columns:46px minmax(0,1fr) 36px 36px;gap:6px}
+#app.sheet-inline .mv-eases{gap:6px;justify-content:center}
+#app.sheet-inline .mv-eases .ease-btn{width:36px;height:36px}
+#app.sheet-inline .mv-grp{width:36px;height:36px;justify-self:center}
+#app.sheet-inline .mv-stage,#app.sheet-inline .gr-stage{height:min(24vh,170px);width:100%;justify-self:stretch;min-width:0}
+/* painel do ponto nulo: só vincular, movimentação e editar + animações */
+#app.sheet-inline .cat-grid.null-grid{grid-template-columns:repeat(3,1fr)}
+.cat-grid.null-grid .anim-card{grid-column:span 3}
+@media (max-height:520px) and (orientation:landscape){
+  #app.sheet-inline .cat-grid.null-grid{grid-template-columns:repeat(6,1fr)}
+}
+#app.sheet-inline .gr-stage{max-width:none;justify-self:stretch}
+#app.sheet-inline .gr-stage svg{width:100%;height:100%}
+#app.sheet-inline .mv-stage>.pad,#app.sheet-inline .mv-stage>.dial,#app.sheet-inline .mv-stage>.zbar{height:100%}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Roboto:wght@400;800&family=Montserrat:wght@400;800&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;800&family=Bebas+Neue&family=Merriweather:wght@400;800&family=Lobster&family=Pacifico&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app">
@@ -375,6 +491,7 @@ header{transition:height .22s ease}
   <section id="stage">
     <div id="canvasWrap">
       <canvas id="preview" width="540" height="960"></canvas>
+      <div id="optPill" role="status"><span id="optPillText"></span><div id="optPillTrack"><div id="optPillBar"></div></div></div>
     </div>
   </section>
 
@@ -402,7 +519,14 @@ header{transition:height .22s ease}
       </div>
       <div id="handles"></div>
     </div>
-    <button id="fabAdd" aria-label="Adicionar mídia, texto, forma ou áudio"></button>
+    <button id="fabAdd" aria-label="Adicionar camada" aria-haspopup="true" aria-expanded="false"></button>
+    <nav id="addMenu" aria-label="Adicionar camada">
+      <button class="add-item" data-add="null"><b>Ponto nulo</b><span class="ic" style="background:#FFD60A" data-icon="nullPoint"></span></button>
+      <button class="add-item" data-add="audio"><b>Áudio</b><span class="ic" style="background:#ffb020" data-icon="music"></span></button>
+      <button class="add-item" data-add="forma"><b>Forma</b><span class="ic" style="background:#00d0b4" data-icon="shapes"></span></button>
+      <button class="add-item" data-add="text"><b>Texto</b><span class="ic" style="background:#8b7cf6" data-icon="type"></span></button>
+      <button class="add-item" data-add="media"><b>Vídeo ou foto</b><span class="ic" style="background:#ff7a7a" data-icon="film"></span></button>
+    </nav>
   </section>
 
   <section id="sheet" aria-label="Opções">
@@ -451,6 +575,8 @@ var ICONS = {
   music:'<path d="M9 18V6l10-2v11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="15" r="2.5" fill="currentColor"/>',
   type:'<path d="M5 5h14M12 5v14M9 19h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
   shapes:'<circle cx="8" cy="8" r="4.5" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor" opacity=".65"/>',
+  nullPoint:'<circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
+  link:'<path d="M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.5-1.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
   layers:'<path d="m12 3 9 5-9 5-9-5z" fill="currentColor"/><path d="m3 13 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2"/>',
   eye:'<path d="M12 5C6 5 2.5 9.5 1.5 12 2.5 14.5 6 19 12 19s9.5-4.5 10.5-7C21.5 9.5 18 5 12 5z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
   eyeOff:'<path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 4.5 10.5 6a17 17 0 0 1-3 3.4M6 8.5A16.6 16.6 0 0 0 1.5 12C2.5 14.5 6 19 12 19c1.5 0 2.9-.3 4.1-.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -468,6 +594,7 @@ var ICONS = {
   spark:'<path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" fill="currentColor"/><path d="M19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z" fill="currentColor" opacity=".7"/>',
   wand:'<path d="m5 19 9.5-9.5 1.8 1.8L6.8 20.8a1.3 1.3 0 0 1-1.8-1.8z" fill="currentColor"/><path d="M17 3l.8 2.7L20.5 6.5l-2.7.8L17 10l-.8-2.7L13.5 6.5l2.7-.8zM21 11l.5 1.7L23.2 13l-1.7.5L21 15l-.5-1.5L18.8 13l1.7-.3z" fill="currentColor"/>',
   folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/>',
+  curve:'<path d="M4 18c7 0 5-12 16-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="18" r="2.2" fill="currentColor"/><circle cx="20" cy="6" r="2.2" fill="currentColor"/>',
   eraser:'<path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 18H7zM7 20h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   gear:'<path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.8 7.8 0 0 0-2.6-1.5L14 2.5h-4L9.6 5a7.8 7.8 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.8 7.8 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.8 7.8 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.8 7.8 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   share:'<path d="M12 3v12M8 6.5 12 2.5l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
@@ -475,6 +602,13 @@ var ICONS = {
   stack:'<path d="M12 3.5l8.5 4.6-8.5 4.6-8.5-4.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 12.4l8.5 4.6 8.5-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 16.9l8.5 4.6 8.5-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   selAll:'<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.2l3 3 6-6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   paste:'<rect x="5" y="5" width="14" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13h6M9 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  extendL:'<path d="M4 5v14M9 12h11M9 12l3-3M9 12l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  extendR:'<path d="M20 5v14M15 12H4M15 12l-3-3M15 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  dupPlus:'<rect x="3" y="3" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="10" width="11" height="11" rx="2.2" fill="currentColor" opacity=".3"/><path d="M15.5 13.5v6M12.5 16.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  flipH:'<path d="M12 3v18" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><path d="M10 7 4 12l6 5z" fill="currentColor"/><path d="M14 7l6 5-6 5z" fill="currentColor" opacity=".5"/>',
+  flipV:'<path d="M3 12h18" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><path d="M7 10 12 4l5 6z" fill="currentColor"/><path d="M7 14l5 6 5-6z" fill="currentColor" opacity=".5"/>',
+  cover:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="8" y="8" width="8" height="8" rx="1.5" fill="currentColor" opacity=".35"/>',
+  tools:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
   dup:'<rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   markerAdd:'<path d="M6.2 3h6.3v12.5L9.35 18 6.2 15.5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M18.5 4v6M15.5 7h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   prevMark:'<path d="M5 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 6l-8 6 8 6z" fill="currentColor"/>',
@@ -525,7 +659,8 @@ var TYPE_META = {
   shape:{label:"Forma", icon:"shapes", color:"#00c2a8", grad:"linear-gradient(135deg,#00d0b4,#00967f)"},
   image:{label:"Imagem", icon:"image", color:"#4da3ff", grad:"linear-gradient(135deg,#4da3ff,#2b6fd6)"},
   video:{label:"Vídeo", icon:"film", color:"#ff6b6b", grad:"linear-gradient(135deg,#ff7a7a,#e0483e)"},
-  audio:{label:"Áudio", icon:"music", color:"#ffb020", grad:"linear-gradient(135deg,#ffb020,#e07f00)"}
+  audio:{label:"Áudio", icon:"music", color:"#ffb020", grad:"linear-gradient(135deg,#ffb020,#e07f00)"},
+  null:{label:"Ponto nulo", icon:"nullPoint", color:"#FFD60A", grad:"linear-gradient(135deg,#454552,#26262f)"}
 };
 function baseLayer(type, props){
   var l = {
@@ -536,6 +671,7 @@ function baseLayer(type, props){
     text: "Seu texto", fontSize: 64, color: "#ffffff", color2: "", bold: true, align: "center", outline: true,
     shape: "rect", volume: 1, muted: false, fileName: "", dataUrl: "", naturalW: 0, naturalH: 0,
     speed: 1, blend: "normal", borderW: 0, borderColor: "#ffffff", shadow: 18,
+    parentId: null, parentBase: null, guideSize: 1,
     tint: "#00d0b4", tintAlpha: 0,
     effects: { brightness:100, contrast:100, saturate:100, blur:0, hue:0 },
     transIn: { type:"none", dur:.5 }, transOut: { type:"none", dur:.5 },
@@ -605,18 +741,19 @@ function canvasSize(){
 }
 function exportMb(res){
   var bits = EXPORT_BITRATE[res] + 128000;
-  return (bits * project().duration / 8 / 1e6);
+  return (bits * exportDuration() / 8 / 1e6);
 }
 function contentEnd(){
   return layers().reduce(function(m,l){ return Math.max(m, l.start + l.duration); }, 0);
 }
 function ensureDuration(){
-  project().duration = clamp(Math.max(project().duration, contentEnd()), 2, 120);
+  project().duration = clamp(Math.max(project().duration, contentEnd()), 2, 3600);
 }
 
 /* ================= Histórico ================= */
 function snapshot(){ return JSON.parse(JSON.stringify(project())); }
 function commit(){
+  if (state.noCommit) return;
   state.history.push(snapshot());
   if (state.history.length > 80) state.history.shift();
   state.future = [];
@@ -658,12 +795,26 @@ var EASINGS = {
     if (p < 2.5/d1) return n1*(p-=2.25/d1)*p + .9375;
     return n1*(p-=2.625/d1)*p + .984375;
   },
+  quique2: function(p){ return 1 - EASINGS.quique(1 - p); },
+  quique3: function(p){ return p < .5 ? (1 - EASINGS.quique(1 - 2*p)) / 2 : (1 + EASINGS.quique(2*p - 1)) / 2; },
+  vaivem1: function(p){ return p - .2 * Math.sin(2*Math.PI*p); },
+  vaivem2: function(p){ return p + .15 * Math.sin(4*Math.PI*p); },
+  vaivem3: function(p){ return p + .25 * Math.sin(3*Math.PI*p); },
+  vaivem4: function(p){ return p - .3 * Math.sin(Math.PI*p); },
   elastico: function(p){
     if (p === 0 || p === 1) return p;
     return Math.pow(2,-10*p) * Math.sin((p*10 - .75) * (2*Math.PI/3)) + 1;
   }
 };
-var EASING_LABELS = { linear:"Linear", suave:"Suave", entrada:"Entrada suave", saida:"Saída suave", quique:"Quique", elastico:"Elástico" };
+var EASING_LABELS = { linear:"Linear", suave:"Entrada e saída", entrada:"Entrada", saida:"Saída", quique:"Quique", quique2:"Quique entrada", quique3:"Quique entrada e saída", vaivem1:"Vai e vem 1", vaivem2:"Vai e vem 2", vaivem3:"Vai e vem 3", vaivem4:"Vai e vem 4", elastico:"Vibração" };
+var CURVE_GROUPS = [
+  { id:"basico", label:"Básico", icon:"suave", items:["linear","entrada","saida","suave"] },
+  { id:"quique", label:"Quique", icon:"quique", items:["quique","quique2","quique3"] },
+  { id:"vibracao", label:"Vibração", icon:"elastico", items:["elastico"] },
+  { id:"vaivem", label:"Vai e vem", icon:"vaivem1", items:["vaivem1","vaivem2","vaivem3","vaivem4"] }
+];
+function groupOfEase(e){ var g = CURVE_GROUPS.filter(function(g){ return g.items.indexOf(e) >= 0; })[0]; return g ? g.id : "basico"; }
+function curveMini(name, w, h){ return '<svg class="cmini" viewBox="0 0 200 110" width="' + w + '" height="' + h + '">' + curveSvg(name) + '</svg>'; }
 var BEZ_PRESET = { linear:"0,0,1,1", suave:"0.45,0,0.55,1", entrada:"0,0,0.58,1", saida:"0.42,0,1,1" };
 function isEase(n){ return typeof n === "string" && (!!EASINGS[n] || /^bez:-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+$/.test(n)); }
 function bezEase(x1,y1,x2,y2){
@@ -728,6 +879,45 @@ function setProp(l, prop, value){
   near[prop] = value;
 }
 function currentProps(l){ return propsAt(l, clamp(state.time - l.start, 0, l.duration)); }
+/* posição final da camada: a dela + o movimento do ponto nulo vinculado.
+   parentBase guarda onde o ponto estava quando a camada foi vinculada,
+   então vincular não faz a camada pular de lugar. */
+function effectiveProps(l, time, W, H, depth){
+  var p = propsAt(l, clamp(time - l.start, 0, l.duration));
+  if (!l.parentId || (depth || 0) > 8) return p;
+  var par = layerById(l.parentId);
+  if (!par || par.type !== "null" || par === l) return p;
+  if (!W || !H){ var sz = canvasSize(); W = sz[0]; H = sz[1]; }
+  var pp = effectiveProps(par, time, W, H, (depth || 0) + 1);
+  var base = l.parentBase || { x:.5, y:.5, scale:1, rotation:0, opacity:1 };
+  var ratio = pp.scale / Math.max(.0001, base.scale);
+  var ang = (pp.rotation - base.rotation) * Math.PI / 180;
+  var dx = (p.x - base.x) * W, dy = (p.y - base.y) * H;
+  var rx = (dx * Math.cos(ang) - dy * Math.sin(ang)) * ratio;
+  var ry = (dx * Math.sin(ang) + dy * Math.cos(ang)) * ratio;
+  return {
+    x: pp.x + rx / W, y: pp.y + ry / H,
+    scale: p.scale * ratio,
+    rotation: p.rotation + pp.rotation - base.rotation,
+    opacity: clamp(p.opacity * (base.opacity > 0 ? pp.opacity / base.opacity : 1), 0, 1)
+  };
+}
+function nullChildren(l){ return layers().filter(function(x){ return x.parentId === l.id; }); }
+function linkToNull(child, parent){
+  if (!parent){ child.parentId = null; child.parentBase = null; return; }
+  var pp = effectiveProps(parent, state.time);
+  child.parentId = parent.id;
+  child.parentBase = { x:pp.x, y:pp.y, scale:pp.scale, rotation:pp.rotation, opacity:pp.opacity };
+}
+/* vincular criaria um ciclo? (ponto nulo dentro do próprio filho) */
+function linkCreatesCycle(child, parent){
+  var cur = parent, guard = 0;
+  while (cur && guard++ < 20){
+    if (cur.id === child.id) return true;
+    cur = cur.parentId ? layerById(cur.parentId) : null;
+  }
+  return false;
+}
 
 /* ================= Mídia ================= */
 function ensureMediaElements(){
@@ -745,33 +935,338 @@ function pauseAllMedia(){
     if (m.el && m.el.pause) { try { m.el.pause(); } catch(e){} }
   });
 }
+function redrawSeeked(){ if (!state.playing && !state.exporting) drawFrame(); }
+function snapVideo(m, el){
+  if (!el.videoWidth || el.seeking) return;
+  var now = performance.now();
+  if (m.snap && Math.abs((el.currentTime || 0) - (m.snapTime || 0)) < .04) return;
+  if (now - (m.snapAt || 0) < 120) return;
+  m.snapAt = now; m.snapTime = el.currentTime || 0;
+  var sw = el.videoWidth, sh = el.videoHeight, k = Math.min(1, 720 / Math.max(sw, sh));
+  var c = m.snap || (m.snap = document.createElement("canvas"));
+  c.width = Math.max(2, Math.round(sw * k)); c.height = Math.max(2, Math.round(sh * k));
+  try { c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); } catch(e){}
+}
+function syncOne(l, el, time, playing, silent){
+  var active = l.visible && time >= l.start && time < l.start + l.duration;
+  el.volume = clamp(silent || l.muted ? 0 : l.volume, 0, 1);
+  el.muted = !!(silent || l.muted);
+  if (!active){
+    if (!el.paused) el.pause();
+    return;
+  }
+  el.playbackRate = l.speed || 1;
+  var target = (time - l.start) * (l.speed || 1) + (l.offset || 0);
+  if (isFinite(el.duration) && el.duration > 0) target = Math.min(target, Math.max(0, el.duration - .03));
+  var drift = Math.abs((el.currentTime || 0) - target);
+  var now = (typeof performance !== "undefined" ? performance.now() : Date.now());
+  /* arrastando a linha do tempo, reposicionar o vídeo é o que mais pesa:
+     tolerância maior e no máximo um seek a cada 160ms; ao soltar, exato */
+  var limit = playing ? .6 : (state.scrubbing ? .3 : .05);
+  var seekGap = playing ? 700 : (state.scrubbing ? 160 : 0);
+  if (drift > limit && !el.seeking && now - (el._lastSeek || 0) > seekGap) {
+    el._lastSeek = now;
+    try { el.currentTime = target; } catch(e){}
+    if (!playing) el.addEventListener("seeked", redrawSeeked, { once: true });
+  }
+  if (playing && el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function(){}); }
+  if (!playing && !el.paused) el.pause();
+}
 function syncMedia(time, playing){
   layers().forEach(function(l){
     if (l.type !== "video" && l.type !== "audio") return;
     var m = state.media.get(l.id);
     if (!m || !m.el || !m.el.play) return;
-    var el = m.el;
-    var active = l.visible && time >= l.start && time < l.start + l.duration;
-    el.volume = clamp(l.muted ? 0 : l.volume, 0, 1);
-    el.muted = !!l.muted;
-    if (!active){
-      if (!el.paused) el.pause();
-      return;
+    var useProxy = !state.exporting && !!m.proxyEl;
+    if (useProxy){
+      syncOne(l, m.proxyEl, time, playing, !!m.proxyNoAudio);
+      /* proxy sem som: o original toca só pelo áudio; com som, ele descansa */
+      if (m.proxyNoAudio) syncOne(l, m.el, time, playing, false);
+      else if (!m.el.paused) m.el.pause();
+    } else {
+      if (m.proxyEl && !m.proxyEl.paused) m.proxyEl.pause();
+      syncOne(l, m.el, time, playing, false);
     }
-    el.playbackRate = l.speed || 1;
-    var target = (time - l.start) * (l.speed || 1) + (l.offset || 0);
-    if (isFinite(el.duration) && el.duration > 0) target = Math.min(target, Math.max(0, el.duration - .03));
-    var drift = Math.abs((el.currentTime || 0) - target);
-    var now = (typeof performance !== "undefined" ? performance.now() : Date.now());
-    var limit = playing ? .6 : .05;
-    if (drift > limit && !el.seeking && now - (el._lastSeek || 0) > (playing ? 700 : 0)) {
-      el._lastSeek = now;
-      try { el.currentTime = target; } catch(e){}
-    }
-    if (playing && el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function(){}); }
-    if (!playing && !el.paused) el.pause();
   });
 }
+
+/* ================= Otimização da prévia (proxy em segundo plano) =================
+   Vídeo pesado ganha uma cópia leve só para a prévia (o original continua
+   sendo usado na exportação); imagem grande ganha versão reduzida; áudio e
+   vídeo ganham a onda real. A fila só anda com o editor parado: pausou o
+   dedo, o play ou a exportação, ela espera. */
+var optQueue = [], optActive = null, lastActivity = Date.now();
+["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(ev){
+  document.addEventListener(ev, function(){ lastActivity = Date.now(); }, true);
+});
+function optBusy(){
+  return state.playing || state.exporting || document.hidden ||
+    (typeof tlGes !== "undefined" && !!tlGes) ||
+    Date.now() - lastActivity < 1200;
+}
+function optPill(label, pct, queued){
+  var pill = $("#optPill");
+  if (!pill) return;
+  if (label == null){ pill.classList.remove("on"); return; }
+  pill.classList.add("on");
+  $("#optPillText").textContent = label + " · " + Math.round(clamp(pct || 0, 0, 100)) + "%" +
+    (queued > 0 ? " · +" + queued + " na fila" : "");
+  $("#optPillBar").style.width = clamp(pct || 0, 0, 100) + "%";
+}
+function optLabel(kind, type){
+  if (kind === "proxy") return "Otimizando vídeo para prévia";
+  if (kind === "image") return "Otimizando imagem para prévia";
+  return type === "video" ? "Otimizando vídeo para prévia" : "Otimizando áudio para prévia";
+}
+function queueOptimizeLayer(l){
+  var m = state.media.get(l.id);
+  if (!m || !m.el) return;
+  m.optFlags = m.optFlags || {};
+  function push(kind){
+    if (m.optFlags[kind]) return;
+    if (optActive && optActive.layerId === l.id && optActive.kind === kind) return;
+    if (optQueue.some(function(t){ return t.layerId === l.id && t.kind === kind; })) return;
+    optQueue.push({ layerId: l.id, kind: kind, type: l.type });
+  }
+  if (l.type === "image"){
+    var iw = l.naturalW || m.el.naturalWidth || 0, ih = l.naturalH || m.el.naturalHeight || 0;
+    if (Math.max(iw, ih) > 1080 && !m.proxyImg) push("image");
+  } else if (l.type === "audio"){
+    if (!m.peaks) push("peaks");
+  } else if (l.type === "video"){
+    if (!m.peaks) push("peaks");
+    var vw = l.naturalW || m.el.videoWidth || 0, vh = l.naturalH || m.el.videoHeight || 0;
+    if (Math.max(vw, vh) > 720 && !m.proxyEl) push("proxy");
+  }
+}
+function queueProjectOptimize(){
+  if ($("#home") && !$("#home").classList.contains("hidden")) return;
+  layers().forEach(queueOptimizeLayer);
+}
+setInterval(function(){
+  queueProjectOptimize();
+  if (optActive){
+    if (optBusy()){ if (optActive.pause) optActive.pause(); }
+    else if (optActive.resume) optActive.resume();
+    optPill(optLabel(optActive.kind, optActive.type), optActive.pct, optQueue.length);
+    return;
+  }
+  if (!optQueue.length){ optPill(null); return; }
+  if (optBusy()){
+    var next = optQueue[0];
+    optPill(optLabel(next.kind, next.type), 0, optQueue.length - 1);
+    return;
+  }
+  var task = optQueue.shift();
+  task.pct = 0;
+  optActive = task;
+  optPill(optLabel(task.kind, task.type), 0, optQueue.length);
+  runOptTask(task).then(function(){
+    if (optActive === task) optActive = null;
+  }, function(){
+    if (optActive === task) optActive = null;
+  });
+}, 450);
+
+function runOptTask(task){
+  var l = layerById(task.layerId);
+  var m = l && state.media.get(l.id);
+  if (!l || !m){ return Promise.resolve(); }
+  m.optFlags = m.optFlags || {};
+  var done = function(){ m.optFlags[task.kind] = true; task.pct = 100; };
+  if (task.kind === "image") return optImage(l, m, task).then(done, done);
+  if (task.kind === "peaks") return optPeaks(l, m, task).then(done, done);
+  if (task.kind === "proxy") return optVideoProxy(l, m, task).then(done, done);
+  return Promise.resolve();
+}
+
+/* imagem: versão reduzida (máx. 1080) só para a prévia */
+function optImage(l, m, task){
+  task.pct = 30;
+  var el = m.el, iw = el.naturalWidth, ih = el.naturalHeight;
+  if (!iw || !ih) return Promise.resolve();
+  var k = 1080 / Math.max(iw, ih);
+  var w = Math.max(2, Math.round(iw * k)), h = Math.max(2, Math.round(ih * k));
+  function fromCanvas(){
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").drawImage(el, 0, 0, w, h);
+    m.proxyImg = c;
+    drawFrame();
+  }
+  if (window.createImageBitmap){
+    return createImageBitmap(el, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" })
+      .then(function(bmp){ m.proxyImg = bmp; drawFrame(); })
+      .catch(function(){ fromCanvas(); });
+  }
+  fromCanvas();
+  return Promise.resolve();
+}
+
+/* áudio/vídeo: onda real calculada em pedaços, sem travar a tela */
+function optPeaks(l, m, task){
+  task.pct = 10;
+  if (!m.url) return Promise.resolve();
+  return fetch(m.url).then(function(r){ return r.arrayBuffer(); }).then(function(ab){
+    task.pct = 35;
+    var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!AC) return null;
+    var off = new AC(1, 1, 44100);
+    return off.decodeAudioData(ab);
+  }).then(function(buf){
+    if (!buf){ m.peaks = []; return; }
+    task.pct = 60;
+    var ch0 = buf.getChannelData(0);
+    var ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+    var N = 360, peaks = new Array(N).fill(0);
+    var per = Math.max(1, Math.floor(ch0.length / N));
+    var i = 0;
+    return new Promise(function(resolve){
+      (function chunk(){
+        var end = Math.min(N, i + 30);
+        for (; i < end; i++){
+          var max = 0, base = i * per;
+          for (var j = 0; j < per; j += 16){
+            var v = Math.abs(ch0[base + j] || 0);
+            if (ch1) v = Math.max(v, Math.abs(ch1[base + j] || 0));
+            if (v > max) max = v;
+          }
+          peaks[i] = Math.min(1, max);
+        }
+        task.pct = 60 + i / N * 40;
+        if (i < N) setTimeout(chunk, 0);
+        else {
+          m.peaks = peaks; m.peaksDur = buf.duration;
+          if (typeof renderTimeline === "function") renderTimeline();
+          resolve();
+        }
+      })();
+    });
+  }).catch(function(){ m.peaks = []; });
+}
+
+/* vídeo: cópia leve (máx. 720) gravada em segundo plano, pausável.
+   O arquivo original continua guardado e é ele que vai para a exportação. */
+function optVideoProxy(l, m, task){
+  return new Promise(function(resolve){
+    var probe = document.createElement("canvas");
+    if (!probe.captureStream || typeof MediaRecorder === "undefined"){ resolve(); return; }
+    var src = document.createElement("video");
+    src.preload = "auto"; src.playsInline = true; src.src = m.url;
+    var finished = false, recorder = null, chunks = [], raf = 0, actx = null;
+    function cleanup(){
+      cancelAnimationFrame(raf);
+      try { src.pause(); } catch(e){}
+      src.removeAttribute("src");
+      if (actx) { try { actx.close(); } catch(e){} }
+    }
+    function fail(){ if (!finished){ finished = true; cleanup(); resolve(); } }
+    src.onerror = fail;
+    src.onloadedmetadata = function(){
+      var dur = src.duration;
+      if (!isFinite(dur) || dur <= 0 || !src.videoWidth){ fail(); return; }
+      var k = Math.min(1, 720 / Math.max(src.videoWidth, src.videoHeight));
+      var w = Math.max(2, Math.round(src.videoWidth * k / 2) * 2);
+      var h = Math.max(2, Math.round(src.videoHeight * k / 2) * 2);
+      var cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      var cx = cv.getContext("2d");
+      cx.imageSmoothingQuality = "medium";
+      var stream = cv.captureStream(30);
+      /* som do proxy: roteado para a gravação, sem sair no alto-falante */
+      m.proxyNoAudio = true;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC){
+          actx = new AC();
+          var node = actx.createMediaElementSource(src);
+          var dest = actx.createMediaStreamDestination();
+          node.connect(dest);
+          var track = dest.stream.getAudioTracks()[0];
+          if (track){ stream.addTrack(track); m.proxyNoAudio = false; }
+        }
+      } catch(e){ m.proxyNoAudio = true; }
+      var candidates = m.proxyNoAudio
+        ? ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+        : ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+      var mime = candidates.filter(function(c){
+        try { return MediaRecorder.isTypeSupported(c); } catch(e){ return false; }
+      })[0];
+      if (!mime){ fail(); return; }
+      try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1400000 }); }
+      catch(e){ fail(); return; }
+      recorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = function(){
+        if (finished) return;
+        finished = true;
+        var blob = new Blob(chunks, { type: mime.split(";")[0] });
+        cleanup();
+        if (blob.size < 10240 || !layerById(l.id) || state.media.get(l.id) !== m){ resolve(); return; }
+        var proxyUrl = URL.createObjectURL(blob);
+        var proxyEl = document.createElement("video");
+        proxyEl.preload = "auto"; proxyEl.playsInline = true; proxyEl.src = proxyUrl;
+        var swapped = false;
+        function swap(){
+          if (swapped) return; swapped = true;
+          if (!layerById(l.id) || state.media.get(l.id) !== m){ URL.revokeObjectURL(proxyUrl); resolve(); return; }
+          m.proxyEl = proxyEl; m.proxyUrl = proxyUrl;
+          task.pct = 100;
+          syncMedia(state.time, false);
+          drawFrame();
+          toast("Prévia otimizada · " + l.name);
+          resolve();
+        }
+        proxyEl.onloadedmetadata = swap;
+        proxyEl.onerror = function(){ URL.revokeObjectURL(proxyUrl); resolve(); };
+        setTimeout(swap, 3000);
+      };
+      function loop(){
+        if (finished || task.paused) return;
+        cx.drawImage(src, 0, 0, w, h);
+        task.pct = clamp(src.currentTime / dur * 100, 0, 100);
+        if (src.ended || src.currentTime >= dur - .04){
+          if (recorder.state !== "inactive") recorder.stop();
+          return;
+        }
+        raf = requestAnimationFrame(loop);
+      }
+      task.pause = function(){
+        if (finished || task.paused) return;
+        task.paused = true;
+        cancelAnimationFrame(raf);
+        try { if (recorder.state === "recording") recorder.pause(); } catch(e){}
+        try { src.pause(); } catch(e){}
+      };
+      task.resume = function(){
+        if (finished || !task.paused) return;
+        task.paused = false;
+        try { if (recorder.state === "paused") recorder.resume(); } catch(e){}
+        var pr = src.play(); if (pr && pr.catch) pr.catch(function(){});
+        raf = requestAnimationFrame(loop);
+      };
+      src.currentTime = 0;
+      var begin = function(){
+        if (finished) return;
+        if (actx && actx.state !== "running"){ m.proxyNoAudio = true; try { actx.resume(); } catch(e){} }
+        try { recorder.start(500); } catch(e){ fail(); return; }
+        raf = requestAnimationFrame(loop);
+        if (optBusy() && task.pause) task.pause();
+      };
+      var playPromise = src.play();
+      if (playPromise && playPromise.catch){
+        playPromise.then(begin).catch(function(){
+          /* sem permissão de som: grava só a imagem e o som vem do original */
+          m.proxyNoAudio = true;
+          src.muted = true;
+          var retry = src.play();
+          if (retry && retry.catch) retry.then(begin).catch(fail);
+          else begin();
+        });
+      } else begin();
+    };
+  });
+}
+
 </script>
 <script>
 "use strict";
@@ -798,6 +1293,8 @@ function layerBox(l, p, W, H){
     var w2 = W * .88 * p.scale;
     return { w: w2, h: w2 * nh / nw };
   }
+  if (l.type === "audio") return { w: W * .6 * p.scale, h: W * .12 * p.scale };
+  if (l.type === "null"){ var ns = 46 * u * Math.min(p.scale, 2) * (l.guideSize || 1); return { w: ns, h: ns }; }
   return { w: 120*u*p.scale, h: 60*u*p.scale };
 }
 function transitionFactor(l, relT){
@@ -824,6 +1321,23 @@ function roundRectPath(c, x, y, w, h, r){
   c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r);
   c.closePath();
 }
+var FONT_GROUPS = [
+  ["serif","Serif",[["Playfair Display","Playfair"],["Merriweather","Merriweather"]]],
+  ["sans","Sans serif",[["Sora","Sora"],["Inter","Inter"],["Roboto","Roboto"],["Montserrat","Montserrat"],["Oswald","Oswald"],["Bebas Neue","Bebas Neue"]]],
+  ["writing","Escrita",[["Lobster","Lobster"],["Pacifico","Pacifico"]]]
+];
+var FONTS = [].concat.apply([], FONT_GROUPS.map(function(g){ return g[2]; }));
+function fontGroupOf(name){ var g = FONT_GROUPS.filter(function(g){ return g[2].some(function(f){ return f[0] === name; }); })[0]; return g ? g[0] : "sans"; }
+var NEW_SHAPES = ["square","diamond","hexagon","pentagon"];
+function shapePts(kind, w, h){
+  var r = w/2;
+  if (kind === "square"){ var sq = Math.min(w,h)/2; return [[-sq,-sq],[sq,-sq],[sq,sq],[-sq,sq]]; }
+  if (kind === "diamond") return [[0,-h/2],[w/2,0],[0,h/2],[-w/2,0]];
+  var n = kind === "hexagon" ? 6 : 5, pts = [];
+  for (var i = 0; i < n; i++){ var a = -Math.PI/2 + i*2*Math.PI/n; pts.push([Math.cos(a)*r, Math.sin(a)*r]); }
+  return pts;
+}
+function polyPath(c, pts){ c.beginPath(); pts.forEach(function(q,i){ if (i) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }); c.closePath(); }
 function starPath(c, r){
   c.beginPath();
   for (var i = 0; i < 10; i++){
@@ -905,8 +1419,35 @@ function fxState(l, relT, k){
 
 function drawLayer(l, time, W, H){
   var relT = time - l.start;
-  if (relT < 0 || relT > l.duration || !l.visible || l.type === "audio") return;
-  var p = propsAt(l, relT);
+  if (l.type === "null"){
+    /* ponto nulo não aparece no vídeo: só a mira na prévia, fora da exportação */
+    if (state.exporting || !l.visible || relT < 0 || relT > l.duration) return;
+    var np = effectiveProps(l, time, W, H), nu = W / 540;
+    var nr = 17 * nu * Math.min(np.scale, 2) * (l.guideSize || 1);
+    ctx.save();
+    ctx.translate(np.x * W, np.y * H);
+    ctx.rotate(np.rotation * Math.PI / 180);
+    ctx.strokeStyle = l.color || "#FFD60A"; ctx.fillStyle = l.color || "#FFD60A";
+    ctx.lineWidth = Math.max(1.6, 2.2 * nu); ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = 4 * nu;
+    ctx.beginPath(); ctx.arc(0, 0, nr, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -nr * 1.55); ctx.lineTo(0, -nr * .55);
+    ctx.moveTo(0, nr * .55); ctx.lineTo(0, nr * 1.55);
+    ctx.moveTo(-nr * 1.55, 0); ctx.lineTo(-nr * .55, 0);
+    ctx.moveTo(nr * .55, 0); ctx.lineTo(nr * 1.55, 0);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(2, 2.6 * nu), 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(-np.rotation * Math.PI / 180);
+    ctx.font = "800 " + Math.round(12 * nu) + 'px Sora, system-ui, sans-serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText(l.name, 0, -nr * 1.7);
+    ctx.restore();
+    return;
+  }
+  var audioGuide = l.type === "audio" && !state.exporting && l.id === state.selectedId;
+  if (relT < 0 || relT > l.duration || !l.visible || (l.type === "audio" && !audioGuide)) return;
+  var p = effectiveProps(l, time, W, H);
   var tr = transitionFactor(l, relT);
   var box = layerBox(l, p, W, H);
   var fxs = fxState(l, relT, W/540);
@@ -914,11 +1455,17 @@ function drawLayer(l, time, W, H){
   ctx.globalAlpha = clamp(p.opacity, 0, 1) * tr.alpha * fxs.alpha;
   ctx.globalCompositeOperation = l.blend && l.blend !== "normal" ? l.blend : "source-over";
   var ef = l.effects;
-  ctx.filter = "brightness(" + ef.brightness + "%) contrast(" + ef.contrast + "%) saturate(" + ef.saturate +
-    "%) blur(" + (ef.blur * W/540) + "px) hue-rotate(" + ef.hue + "deg)" + fxs.filter;
+  var filter = "";
+  if (ef.brightness !== 100) filter += " brightness(" + ef.brightness + "%)";
+  if (ef.contrast !== 100) filter += " contrast(" + ef.contrast + "%)";
+  if (ef.saturate !== 100) filter += " saturate(" + ef.saturate + "%)";
+  if (ef.blur) filter += " blur(" + (ef.blur * W/540) + "px)";
+  if (ef.hue) filter += " hue-rotate(" + ef.hue + "deg)";
+  ctx.filter = (filter + fxs.filter) || "none";
   ctx.translate((p.x + tr.dx) * W + fxs.dx, (p.y + tr.dy) * H);
   ctx.rotate(p.rotation * Math.PI/180);
   ctx.scale(tr.zoom * fxs.sx * fxs.pulse, tr.zoom * fxs.sy * fxs.pulse);
+  if (l.flipH || l.flipV) ctx.scale(l.flipH ? -1 : 1, l.flipV ? -1 : 1);
   if (fxs.skew) ctx.transform(1, 0, fxs.skew, 1, 0, 0);
   if (fxs.clip){
     ctx.beginPath();
@@ -926,7 +1473,9 @@ function drawLayer(l, time, W, H){
     else roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(box.w, box.h) / 2 * fxs.clip.r / 100);
     ctx.clip();
   }
-  if (fxs.shadow){
+  if (state.scrubbing && !state.exporting){
+    /* sombra é o efeito mais caro do canvas: fora durante o arrasto */
+  } else if (fxs.shadow){
     ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = fxs.shadow.blur; ctx.shadowOffsetY = fxs.shadow.dy;
   } else if (l.shadow > 0){
     ctx.shadowColor = "rgba(0,0,0,.45)";
@@ -935,7 +1484,7 @@ function drawLayer(l, time, W, H){
   }
 
   if (l.type === "text"){
-    ctx.font = (l.bold ? "800 " : "400 ") + box.fs + 'px Sora, system-ui, sans-serif';
+    ctx.font = (l.bold ? "800 " : "400 ") + box.fs + 'px "' + (l.font || "Sora") + '", Sora, system-ui, sans-serif';
     ctx.textAlign = l.align; ctx.textBaseline = "middle";
     var tx = l.align === "left" ? -box.w/2 : (l.align === "right" ? box.w/2 : 0);
     box.lines.forEach(function(line, i){
@@ -954,10 +1503,11 @@ function drawLayer(l, time, W, H){
     else if (l.shape === "triangle"){
       ctx.beginPath(); ctx.moveTo(0,-box.h/2); ctx.lineTo(box.w/2,box.h/2); ctx.lineTo(-box.w/2,box.h/2); ctx.closePath(); ctx.fill();
     } else if (l.shape === "star"){ starPath(ctx, box.w/2); ctx.fill(); }
+    else if (NEW_SHAPES.indexOf(l.shape) >= 0){ polyPath(ctx, shapePts(l.shape, box.w, box.h)); ctx.fill(); }
     else if (l.shape === "ring"){
       ctx.lineWidth = box.w * .16; ctx.strokeStyle = fillFor(l, box.w, box.h);
       ctx.beginPath(); ctx.arc(0,0,box.w/2 - ctx.lineWidth/2,0,Math.PI*2); ctx.stroke();
-    } else { roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(26*W/540, box.h/2)); ctx.fill(); }
+    } else { roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(3*W/540, box.h/2)); ctx.fill(); }
     if (l.borderW > 0 && l.shape !== "ring"){
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.lineWidth = l.borderW * W/540; ctx.strokeStyle = l.borderColor;
@@ -965,20 +1515,34 @@ function drawLayer(l, time, W, H){
       else if (l.shape === "triangle"){
         ctx.beginPath(); ctx.moveTo(0,-box.h/2); ctx.lineTo(box.w/2,box.h/2); ctx.lineTo(-box.w/2,box.h/2); ctx.closePath(); ctx.stroke();
       } else if (l.shape === "star"){ starPath(ctx, box.w/2); ctx.stroke(); }
-      else { roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(26*W/540, box.h/2)); ctx.stroke(); }
+      else { roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(3*W/540, box.h/2)); ctx.stroke(); }
+    }
+  } else if (l.type === "audio"){
+    ctx.fillStyle = "rgba(0,208,180,.16)";
+    roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 3*W/540); ctx.fill();
+    ctx.setLineDash([8,7]); ctx.strokeStyle = "rgba(0,208,180,.9)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(0,208,180,.85)";
+    for (var bi = 0; bi < 40; bi++){
+      var bw = box.w / 40, bh = box.h * (.2 + .6 * Math.abs(Math.sin(bi * 1.7 + l.start * 3)));
+      ctx.fillRect(-box.w/2 + bi * bw + bw * .2, -bh/2, bw * .6, bh);
     }
   } else if (l.type === "image" || l.type === "video"){
     var m = state.media.get(l.id);
-    var el = m && m.el;
-    var ready = el && (l.type === "image" ? el.complete && el.naturalWidth : el.readyState >= 2);
-    var waiting = !!el && !ready && !el.error;
+    var proxy = !state.exporting && m && (l.type === "video" ? m.proxyEl : m.proxyImg);
+    var el = proxy || (m && m.el);
+    var ready = el && (l.type === "image"
+      ? (el.width && (el.complete === undefined || el.complete))
+      : el.readyState >= 2);
+    if (ready && l.type === "video" && !state.playing && el.videoWidth) snapVideo(m, el);
+    var src = ready ? el : ((m && m.snap) || null);
+    var waiting = !!el && !ready && !el.error && !src;
     if (waiting){
       /* mídia carregando ou posicionando: não mostra o aviso de arquivo faltando */
-    } else if (ready){
+    } else if (src){
       ctx.save();
-      roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 14*W/540);
+      roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 3*W/540);
       ctx.clip();
-      ctx.drawImage(el, -box.w/2, -box.h/2, box.w, box.h);
+      ctx.drawImage(src, -box.w/2, -box.h/2, box.w, box.h);
       if (l.tintAlpha > 0){
         ctx.globalAlpha = clamp(l.tintAlpha, 0, 1);
         ctx.fillStyle = l.tint;
@@ -988,11 +1552,11 @@ function drawLayer(l, time, W, H){
       if (l.borderW > 0){
         ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
         ctx.lineWidth = l.borderW * W/540; ctx.strokeStyle = l.borderColor;
-        roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 14*W/540); ctx.stroke();
+        roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 3*W/540); ctx.stroke();
       }
     } else {
       ctx.fillStyle = "rgba(255,255,255,.1)";
-      roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 14*W/540); ctx.fill();
+      roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 3*W/540); ctx.fill();
       ctx.setLineDash([8,7]); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -1011,6 +1575,49 @@ function drawLayer(l, time, W, H){
     ctx.fillRect(-box.w/2, -box.h/2, box.w, box.h);
   }
   ctx.restore();
+  drawSnapGuides(W, H);
+}
+/* guias: linha do centro (+) e linhas de alinhamento com as outras camadas */
+var snapGuides = [];
+function drawSnapGuides(W, H){
+  if (!snapGuides.length || state.exporting) return;
+  var u = W / 540;
+  ctx.save();
+  ctx.strokeStyle = "#ffcf5c"; ctx.lineWidth = 1.5 * u; ctx.setLineDash([6 * u, 5 * u]);
+  snapGuides.forEach(function(g){
+    ctx.beginPath();
+    if (g.axis === "v"){ ctx.moveTo(g.pos, 0); ctx.lineTo(g.pos, H); }
+    else { ctx.moveTo(0, g.pos); ctx.lineTo(W, g.pos); }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+function snapLayer(l, x, y){
+  var size = canvasSize(), W = size[0], H = size[1], th = 7 * W / 540, t = state.time;
+  var p = propsAt(l, t - l.start);
+  var box = layerBox(l, { scale: p.scale }, W, H);
+  var cx = x * W, cy = y * H, hw = box.w / 2, hh = box.h / 2;
+  var vTargets = [W / 2], hTargets = [H / 2];
+  layers().forEach(function(o){
+    if (o === l || !o.visible || o.type === "audio") return;
+    if (t < o.start || t > o.start + o.duration) return;
+    var po = effectiveProps(o, t, W, H), bo = layerBox(o, { scale: po.scale }, W, H);
+    var ox = po.x * W, oy = po.y * H;
+    vTargets.push(ox - bo.w / 2, ox, ox + bo.w / 2);
+    hTargets.push(oy - bo.h / 2, oy, oy + bo.h / 2);
+  });
+  var bx = null, by = null;
+  [cx - hw, cx, cx + hw].forEach(function(m){
+    vTargets.forEach(function(tg){ var d = tg - m; if (Math.abs(d) < th && (!bx || Math.abs(d) < Math.abs(bx.d))) bx = { d: d, pos: tg }; });
+  });
+  [cy - hh, cy, cy + hh].forEach(function(m){
+    hTargets.forEach(function(tg){ var d = tg - m; if (Math.abs(d) < th && (!by || Math.abs(d) < Math.abs(by.d))) by = { d: d, pos: tg }; });
+  });
+  var guides = [];
+  if (bx){ cx += bx.d; guides.push({ axis: "v", pos: bx.pos }); }
+  if (by){ cy += by.d; guides.push({ axis: "h", pos: by.pos }); }
+  return { x: cx / W, y: cy / H, guides: guides };
 }
 var maskCv = null, maskCtx = null, tgtCv = null, tgtCtx = null;
 function ensureMaskCanvases(W, H){
@@ -1036,24 +1643,22 @@ function drawMasked(target, src, time, W, H){
 function drawFrame(time){
   if (time == null) time = state.time;
   var size = canvasSize(), W = size[0], H = size[1];
-  if (canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
+  var ps = state.exporting ? 1 : (state.previewScale || 1);
+  var cw = Math.round(W * ps), ch = Math.round(H * ps);
+  if (canvas.width !== cw || canvas.height !== ch){ canvas.width = cw; canvas.height = ch; }
+  ctx.setTransform(ps, 0, 0, ps, 0, 0);
   ctx.save();
   ctx.filter = "none"; ctx.globalAlpha = 1;
   ctx.fillStyle = project().bg;
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
   var ls = layers();
-  /* com uma camada selecionada no painel, a prévia mostra só ela */
-  var focus = (!state.exporting && state.sheet === "layer") ? selected() : null;
-  var around = !!focus && !!state.showAround && !state.exporting;
-  var winA = focus ? focus.start : 0, winB = focus ? focus.start + focus.duration : 0;
+  /* editando uma camada, a prévia principal continua mostrando todas */
   var maskSrc = {};
   ls.forEach(function(x){ if (x.mask) maskSrc[x.mask.src] = 1; });
   for (var i = ls.length - 1; i >= 0; i--){
     var lo = ls[i];
-    var inWin = !focus || lo === focus || (around && lo.start < winB && lo.start + lo.duration > winA);
-    if (!inWin) continue;
-    if (maskSrc[lo.id] && lo !== focus) continue;            /* a camada-máscara só recorta, não aparece */
+    if (maskSrc[lo.id]) continue;            /* a camada-máscara só recorta, não aparece */
     var msrc = lo.mask && layerById(lo.mask.src);
     if (msrc && msrc.visible) drawMasked(lo, msrc, time, W, H);
     else drawLayer(lo, time, W, H);
@@ -1062,7 +1667,7 @@ function drawFrame(time){
   var sel = selected();
   if (sel && !state.exporting && sel.visible && sel.type !== "audio" &&
       time >= sel.start && time <= sel.start + sel.duration){
-    var p = propsAt(sel, time - sel.start);
+    var p = effectiveProps(sel, time, W, H);
     var box = layerBox(sel, p, W, H);
     ctx.save();
     ctx.translate(p.x*W, p.y*H); ctx.rotate(p.rotation*Math.PI/180);
@@ -1072,14 +1677,20 @@ function drawFrame(time){
     [[-box.w/2-7,-box.h/2-7],[box.w/2+7,-box.h/2-7],[box.w/2+7,box.h/2+7],[-box.w/2-7,box.h/2+7]].forEach(function(pt){
       ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI*2); ctx.fill();
     });
+    var u = W / 540;
+    [-1, 1].forEach(function(sd){
+      roundRectPath(ctx, sd*(box.w/2 + 7) - 5*u, -14*u, 10*u, 28*u, 3*u); ctx.fill();
+    });
     ctx.restore();
   }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 /* ================= Reprodução ================= */
 var rafId = null, lastStamp = null;
 function setPlaying(on){
   if (state.exporting) return;
+  if (on && typeof flingId !== "undefined" && flingId){ cancelAnimationFrame(flingId); flingId = null; scrollLocked = false; }
   state.playing = on;
   $("#playBtn").innerHTML = icon(on ? "pause" : "play", 30);
   $("#playBtn").setAttribute("aria-label", on ? "Pausar" : "Reproduzir");
@@ -1097,7 +1708,7 @@ function setPlaying(on){
 function tick(stamp){
   if (!state.playing) return;
   if (lastStamp == null) lastStamp = stamp;
-  var dt = (stamp - lastStamp) / 1000;
+  var dt = clamp((stamp - lastStamp) / 1000, 0, .05);
   lastStamp = stamp;
   state.time += dt;
   if (state.time >= project().duration){
@@ -1109,8 +1720,9 @@ function tick(stamp){
   updatePlayhead();
   if (state.playing) rafId = requestAnimationFrame(tick);
 }
-function seek(t, keepPlaying){
-  state.time = clamp(Math.round(t * EXPORT_FPS) / EXPORT_FPS, 0, project().duration);
+function seek(t, keepPlaying, exact){
+  state.time = clamp(exact === false ? t : Math.round(t * EXPORT_FPS) / EXPORT_FPS, 0, project().duration);
+  if (state.sheet === "layer" && state.cat === "move" && state.mvMode === "graph" && !keepPlaying) { try { renderSheet(); } catch(e){} }
   drawFrame();
   syncMedia(state.time, state.playing && keepPlaying !== false);
   updatePlayhead();
@@ -1123,14 +1735,29 @@ function markers(){
 function markerAt(t){
   return markers().filter(function(m){ return Math.abs(m - t) < .06; })[0];
 }
+/* trecho de curva do playhead: o último keyframe que já passou (ou o primeiro) */
+function graphSeg(l){
+  var ordK = sortedKfs(l), relT = state.time - l.start, seg = 0;
+  for (var si = 0; si < ordK.length - 1; si++){ if (ordK[si].t <= relT) seg = si; }
+  return seg;
+}
+var quickBtnCache = null, lastBalloonText = "";
 function updatePlayhead(){
   $("#playhead").style.left = (state.time * state.pxPerSec) + "px";
+  var hitK = markerAt(state.time) != null || layers().some(function(hl){ return hl.keyframes.some(function(k){ return Math.abs(hl.start + k.t - state.time) < .04; }); });
+  $("#playhead").classList.toggle("hit", hitK);
+  /* no modo gráfico, o painel troca de trecho sozinho quando o playhead cruza um keyframe */
+  var gl = selected();
+  if (gl && state.sheet === "layer" && state.cat === "move" && state.mvMode === "graph" && gl.keyframes.length >= 2){
+    var gs = graphSeg(gl);
+    if (gs !== state.gSeg || state.gSegLayer !== gl.id){ state.gSeg = gs; state.gSegLayer = gl.id; try { renderSheet(); } catch(e){} }
+  }
   var balloon = $("#timeBalloon");
-  var innerW = $("#tlInner").offsetWidth || 0;
   balloon.classList.toggle("marked", markerAt(state.time) != null);
-  balloon.textContent = state.kfDelta != null
+  var balloonText = state.kfDelta != null
     ? (state.kfDelta < -.0005 ? "-" : "") + fmtClock(Math.abs(state.kfDelta))
     : fmtClock(state.time);
+  if (balloonText !== lastBalloonText){ lastBalloonText = balloonText; balloon.textContent = balloonText; }
   var mi = document.getElementById("miniInner");
   if (mi && state.miniMap){
     /* a janela fica parada mostrando a camada inteira; a linha branca anda no tempo */
@@ -1144,7 +1771,8 @@ function updatePlayhead(){
   addBtn.title = onMarker ? "Apagar a marcação deste tempo" : "Colocar marcação no tempo atual";
   /* ações rápidas do painel da camada acompanham o playhead */
   var sel = selected();
-  $$("[data-quick]").forEach(function(b){
+  if (!quickBtnCache) quickBtnCache = $$("[data-quick]");
+  quickBtnCache.forEach(function(b){
     var q = b.dataset.quick;
     if (!sel){ b.disabled = true; return; }
     var rel = state.time - sel.start;
@@ -1159,6 +1787,18 @@ function updatePlayhead(){
 }
 
 /* ================= Linha do tempo ================= */
+function waveHtml(l){
+  var m = state.media.get(l.id);
+  if (!m || !m.peaks || !m.peaks.length || !m.peaksDur) return waveBars(l.id + l.name);
+  var out = "", n = 42;
+  var from = (l.offset || 0) / m.peaksDur, span = l.duration * (l.speed || 1) / m.peaksDur;
+  for (var i = 0; i < n; i++){
+    var idx = Math.floor((from + span * i / n) * m.peaks.length);
+    var pk = m.peaks[clamp(idx, 0, m.peaks.length - 1)] || 0;
+    out += '<i style="height:' + Math.round(16 + pk * 84) + '%"></i>';
+  }
+  return out;
+}
 function waveBars(seed){
   var out = "", n = 42, s = 0;
   for (var i = 0; i < seed.length; i++) s += seed.charCodeAt(i) * (i+3);
@@ -1200,7 +1840,7 @@ function renderTimeline(){
   /* trilhas, pílulas de olho e alças */
   var tracks = $("#tracks"), gutter = $("#gutter"), handles = $("#handles");
   if (!layers().length){
-    tracks.innerHTML = '<div id="tlEmpty">Nenhuma camada ainda.<br>Toque no <b>+</b> verde para colocar vídeo, foto, texto ou áudio.</div>';
+    tracks.innerHTML = '<div id="tlEmpty">Nenhuma camada ainda.<br>Toque no <b>+</b> para colocar vídeo, foto, texto, áudio ou ponto nulo.</div>';
     gutter.innerHTML = '<div class="g-spacer"></div>';
     handles.innerHTML = '<div class="g-spacer"></div>';
   } else {
@@ -1210,7 +1850,7 @@ function renderTimeline(){
         return '<span class="kfmark" data-kfi="' + ki + '" style="left:' + (k.t * pps) + 'px"></span>';
       }).join("");
       var wave = (l.type === "audio" || l.type === "video")
-        ? '<span class="wave">' + waveBars(l.id + l.name) + '</span>' : "";
+        ? '<span class="wave">' + waveHtml(l) + '</span>' : "";
       return '<div class="track"><div class="clip' + (l.id === state.selectedId ? " sel" : "") +
         (!l.visible ? " hidden-layer" : "") + '" data-clip="' + esc(l.id) + '" role="button" tabindex="0" aria-label="' +
         esc(dispName(l)) + '" style="left:' + (l.start*pps) + 'px;width:' + Math.max(30, l.duration*pps) +
@@ -1254,14 +1894,26 @@ document.addEventListener("click", function(e){
     e.stopPropagation(); e.preventDefault();
   }
 }, true);
+function setAddMenu(open){
+  var menu = $("#addMenu"), fab = $("#fabAdd");
+  if (!menu || !fab) return;
+  menu.classList.toggle("open", !!open);
+  fab.classList.toggle("open", !!open);
+  fab.setAttribute("aria-expanded", open ? "true" : "false");
+}
+function closeAddMenu(){ setAddMenu(false); }
 function openSheet(name){
+  closeAddMenu();
   state.sheet = name; state.cat = null;
   renderSheet(); $("#sheetBody").scrollTop = 0; fitCanvas();
 }
 function closeSheet(deselect){
-  state.sheet = null; state.cat = null;
-  if (deselect) state.selectedId = null;
-  renderTimeline(); drawFrame(); renderSheet(); fitCanvas();
+  closeAddMenu();
+  keepTimelineX(function(){
+    state.sheet = null; state.cat = null;
+    if (deselect) state.selectedId = null;
+    renderTimeline(); drawFrame(); renderSheet(); fitCanvas();
+  });
 }
 </script>
 <script>
@@ -1282,19 +1934,33 @@ function backBtn(label){
 }
 
 /* ---------- Painel do + : adicionar ---------- */
+var SHAPE_ICONS = {
+  rect:'<rect x="6" y="11" width="28" height="18" rx="2"/>',
+  circle:'<circle cx="20" cy="20" r="13"/>',
+  triangle:'<polygon points="20,7 34,32 6,32"/>',
+  star:'<polygon points="20,4 24.5,14 35,15 27,22 29.5,33 20,27.5 10.5,33 13,22 5,15 15.5,14"/>',
+  ring:'<circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="5"/>',
+  square:'<rect x="8" y="8" width="24" height="24"/>',
+  diamond:'<polygon points="20,4 36,20 20,36 4,20"/>',
+  hexagon:'<polygon points="20,4 34,12 34,28 20,36 6,28 6,12"/>',
+  pentagon:'<polygon points="20,5 35,16 29,34 11,34 5,16"/>'
+};
+var SHAPE_NAMES = { rect:"Retângulo", circle:"Círculo", triangle:"Triângulo", star:"Estrela", ring:"Anel", square:"Quadrado", diamond:"Losango", hexagon:"Hexágono", pentagon:"Pentágono" };
+function openFormaModal(){
+  openModal('<h2>Formas</h2><div class="shape-grid">' + Object.keys(SHAPE_ICONS).map(function(k){
+    return '<button class="shape-btn" data-modal="shape-' + k + '" aria-label="' + SHAPE_NAMES[k] + '" title="' + SHAPE_NAMES[k] + '">' +
+      '<svg viewBox="0 0 40 40" width="40" height="40" fill="currentColor" aria-hidden="true">' + SHAPE_ICONS[k] + '</svg></button>';
+  }).join("") + '</div>' +
+  '<div class="row" style="margin-top:14px"><button class="btn" data-modal="cancel">Fechar</button></div>');
+}
 function sheetAdd(){
   return sheetHead("Adicionar", "Entra no tempo atual do playhead") +
   '<div class="add-grid">' +
     '<button class="add-card" data-action="add-media"><span class="ic" style="background:#ff7a7a">' + icon("film",20) + '</span>Vídeo ou foto</button>' +
     '<button class="add-card" data-action="add-audio"><span class="ic" style="background:#ffb020">' + icon("music",20) + '</span>Áudio</button>' +
     '<button class="add-card" data-action="add-text"><span class="ic" style="background:#8b7cf6">' + icon("type",20) + '</span>Texto</button>' +
-    '<button class="add-card" data-action="add-shape" data-shape="rect"><span class="ic" style="background:#00d0b4">' + icon("shapes",20) + '</span>Forma</button>' +
-  '</div>' +
-  '<div class="chip-row" style="margin-top:10px">' +
-    '<button class="chip" data-action="add-shape" data-shape="circle">● Círculo</button>' +
-    '<button class="chip" data-action="add-shape" data-shape="triangle">▲ Triângulo</button>' +
-    '<button class="chip" data-action="add-shape" data-shape="star">★ Estrela</button>' +
-    '<button class="chip" data-action="add-shape" data-shape="ring">◯ Anel</button>' +
+    '<button class="add-card" data-action="add-forma"><span class="ic" style="background:#00d0b4">' + icon("shapes",20) + '</span>Forma</button>' +
+    '<button class="add-card" data-action="add-null" style="grid-column:span 2"><span class="ic" style="background:#FFD60A">' + icon("nullPoint",20) + '</span>Ponto nulo<small>Camada invisível: vincule outras camadas e elas seguem o movimento dele</small></button>' +
   '</div>';
 }
 
@@ -1341,24 +2007,127 @@ function sheetSettings(){
 }
 
 /* ---------- Painel contextual da camada ---------- */
+var QUICK_DEFAULT = ["velocidade","trim-start","trim-end","split","duplicate","delete","volume","flip-h","flip-v","cover"];
+var savedOrders = {};
+function loadOrder(name, key, defaults){
+  if (!savedOrders[name]){
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){}
+    var out = [];
+    (Array.isArray(saved) ? saved : []).forEach(function(k){
+      if (defaults.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k);
+    });
+    defaults.forEach(function(k){ if (out.indexOf(k) < 0) out.push(k); });
+    savedOrders[name] = out;
+  }
+  return savedOrders[name].slice();
+}
+function saveOrder(name, key, order){
+  savedOrders[name] = order.slice();
+  try { localStorage.setItem(key, JSON.stringify(order)); } catch(e){}
+}
+/* troca só os lugares dos botões visíveis, sem mexer nos escondidos
+   (ex.: velocidade/volume não aparecem em camada de texto) */
+function mergeVisibleOrder(full, visible){
+  var i = 0;
+  return full.map(function(k){ return visible.indexOf(k) >= 0 ? visible[i++] : k; });
+}
+function quickOrder(){
+  return loadOrder("quick", "editor-de-video:ordem-rapida", QUICK_DEFAULT);
+}
 function quickRow(l){
   var isMedia = l.type === "video" || l.type === "audio";
-  var h = '<div class="quick-row">';
-  if (isMedia)
-    h += '<button class="quick-btn" data-action="cat" data-cat="velocidade" data-quick="velocidade" title="Velocidade" aria-label="Velocidade">' + icon("gauge",22) + '</button>';
-  h += '<button class="quick-btn" data-action="trim-start" data-quick="trim-start" title="Aparar início" aria-label="Aparar início">' + icon("trimL",22) + '</button>' +
-    '<button class="quick-btn" data-action="trim-end" data-quick="trim-end" title="Aparar fim" aria-label="Aparar fim">' + icon("trimR",22) + '</button>' +
-    '<button class="quick-btn" data-action="split" data-quick="split" title="Dividir" aria-label="Dividir">' + icon("scissors",22) + '</button>' +
-    '<button class="quick-btn" data-action="duplicate" data-quick="duplicate" title="Duplicar" aria-label="Duplicar">' + icon("copy",22) + '</button>' +
-    '<button class="quick-btn danger" data-action="delete" data-quick="delete" title="Excluir" aria-label="Excluir">' + icon("trash",22) + '</button>';
-  if (isMedia)
-    h += '<button class="quick-btn" data-action="cat" data-cat="volume" data-quick="volume">' + icon("volume",22) + 'Volume</button>';
-  return h + '</div>';
+  var items = {
+    "velocidade": '<button class="quick-btn" data-action="cat" data-cat="velocidade" data-quick="velocidade" title="Velocidade" aria-label="Velocidade">' + icon("gauge",22) + '</button>',
+    "trim-start": '<button class="quick-btn" data-action="trim-start" data-quick="trim-start" title="Aparar início" aria-label="Aparar início">' + icon("trimL",22) + '</button>',
+    "trim-end": '<button class="quick-btn" data-action="trim-end" data-quick="trim-end" title="Aparar fim" aria-label="Aparar fim">' + icon("trimR",22) + '</button>',
+    "split": '<button class="quick-btn" data-action="split" data-quick="split" title="Dividir" aria-label="Dividir">' + icon("scissors",22) + '</button>',
+    "duplicate": '<button class="quick-btn" data-action="duplicate" data-quick="duplicate" title="Duplicar" aria-label="Duplicar">' + icon("dupPlus",22) + '</button>',
+    "flip-h": '<button class="quick-btn" data-action="flip-h" data-quick="flip-h" title="Inverter horizontal" aria-label="Inverter horizontal">' + icon("flipH",22) + '</button>',
+    "flip-v": '<button class="quick-btn" data-action="flip-v" data-quick="flip-v" title="Inverter vertical" aria-label="Inverter vertical">' + icon("flipV",22) + '</button>',
+    "extend-start": '<button class="quick-btn" data-action="extend-start" data-quick="extend-start" title="Estender início até o playhead" aria-label="Estender início até o playhead">' + icon("extendL",22) + '</button>',
+    "extend-end": '<button class="quick-btn" data-action="extend-end" data-quick="extend-end" title="Estender fim até o playhead" aria-label="Estender fim até o playhead">' + icon("extendR",22) + '</button>',
+    "bulk": '<button class="quick-btn" data-action="bulk-tools" data-quick="bulk" title="Ações em várias camadas" aria-label="Ações em várias camadas">' + icon("stack",22) + '</button>',
+    "cover": '<button class="quick-btn" data-action="cover" data-quick="cover" title="Expandir até encobrir" aria-label="Expandir até encobrir">' + icon("cover",22) + '</button>',
+    "delete": '<button class="quick-btn danger" data-action="delete" data-quick="delete" title="Excluir" aria-label="Excluir">' + icon("trash",22) + '</button>',
+    "volume": '<button class="quick-btn" data-action="cat" data-cat="volume" data-quick="volume">' + icon("volume",22) + 'Volume</button>'
+  };
+  var keys = quickOrder().filter(function(k){ return k !== "velocidade" && k !== "volume" || isMedia; });
+  if (l.type === "null") keys = keys.filter(function(k){
+    return ["flip-h","flip-v","cover"].indexOf(k) < 0;
+  });
+  return '<div class="quick-row">' + keys.map(function(k){ return items[k]; }).join("") + '</div>';
+}
+var CAT_DEFAULT = ["cor","borda","blend","move","edit","efeitos"];
+function catOrder(){
+  return loadOrder("cat", "editor-de-video:ordem-cat", CAT_DEFAULT);
+}
+/* painel do ponto nulo tem ordem própria, sem bagunçar a das outras camadas */
+var CAT_NULL_DEFAULT = ["vincular","move","edit"];
+function nullCatOrder(){
+  return loadOrder("catNull", "editor-de-video:ordem-cat-nulo", CAT_NULL_DEFAULT);
+}
+var ANIM_CATALOG = [
+  ["subir","↑","Entrar"],["zoom","⊕","Zoom"],["quique","◆","Quique"],
+  ["flutuar","〜","Flutuar"],["deslizar","→","Deslizar"],["girar","↻","Girar"],
+  ["sumir","◐","Sumir"],["cair","↓","Cair"],["pulsar","◎","Pulsar"],
+  ["balancar","◠","Balançar"],["tremer","≋","Tremer"],["aparecer","✦","Aparecer"],
+  ["sair","↗","Sair"]
+];
+var ANIM_DEFAULT = ["subir","zoom","quique","flutuar","deslizar","girar"];
+var animSelectedCache = null;
+function animSelected(){
+  if (animSelectedCache) return animSelectedCache.slice();
+  var out = [];
+  try {
+    var saved = JSON.parse(localStorage.getItem("editor-de-video:animacoes-rapidas") || "null");
+    if (Array.isArray(saved)) saved.forEach(function(k){
+      if (ANIM_CATALOG.some(function(a){ return a[0] === k; }) && out.indexOf(k) < 0 && out.length < 6) out.push(k);
+    });
+    if (Array.isArray(saved)){ animSelectedCache = out; return out.slice(); }
+  } catch(e){}
+  animSelectedCache = ANIM_DEFAULT.slice();
+  return animSelectedCache.slice();
+}
+function saveAnimSelected(list){
+  animSelectedCache = list.slice(0,6);
+  try { localStorage.setItem("editor-de-video:animacoes-rapidas", JSON.stringify(animSelectedCache)); } catch(e){}
+}
+function animCard(){
+  var chosen = animSelected();
+  var cells = chosen.map(function(k){
+    var a = ANIM_CATALOG.filter(function(x){ return x[0] === k; })[0];
+    return '<button class="anim-btn" data-action="preset" data-preset="' + a[0] + '" title="' + a[2] + '"><span>' + a[1] + '</span>' + a[2] + '</button>';
+  });
+  while (cells.length < 6) cells.push('<button class="anim-btn empty" data-action="anim-edit" aria-label="Adicionar animação">+</button>');
+  return '<div class="anim-card" aria-label="Animação em 1 toque"><button class="anim-gear" data-action="anim-edit" aria-label="Editar animações" title="Editar animações">' +
+    icon("gear",14) + '</button><div class="anim-grid">' + cells.join("") + '</div></div>';
+}
+function openAnimEditor(){
+  var chosen = animSelected();
+  openModal('<h2>Animação em 1 toque</h2><p>Escolha as animações que ficam no painel. Toque numa selecionada para remover. <span class="anim-count">' +
+    chosen.length + '/6</span></p><div class="anim-pick-grid">' + ANIM_CATALOG.map(function(a){
+      var on = chosen.indexOf(a[0]) >= 0;
+      return '<button class="anim-pick' + (on ? ' on' : '') + '" data-modal="anim-toggle" data-preset="' + a[0] + '"' +
+        (!on && chosen.length >= 6 ? ' disabled' : '') + '><small>' + a[1] + '</small>' + a[2] + '</button>';
+    }).join("") + '</div><div class="row" style="margin-top:16px"><button class="btn" data-modal="anim-reset">Restaurar padrão</button>' +
+    '<button class="btn primary" data-modal="close">Pronto</button></div>');
+}
+function toggleAnimChoice(k){
+  var chosen = animSelected(), i = chosen.indexOf(k);
+  if (i >= 0) chosen.splice(i,1);
+  else if (chosen.length < 6) chosen.push(k);
+  else { toast("Limite de 6 animações"); return; }
+  saveAnimSelected(chosen); renderSheet(); openAnimEditor();
 }
 function catCards(l){
   var editLabel = l.type === "text" ? "Editar texto" : l.type === "shape" ? "Editar forma" :
-    l.type === "audio" ? "Editar áudio" : "Editar mídia";
-  var cards = [
+    l.type === "audio" ? "Editar áudio" : l.type === "null" ? "Editar ponto nulo" : "Editar mídia";
+  var cards = l.type === "null" ? [
+    ["vincular", "link", "Vincular camadas"],
+    ["move", "move", "Movimentação e transformação"],
+    ["edit", "nullPoint", editLabel]
+  ] : [
     ["cor", l.type === "audio" ? "music" : "palette", l.type === "audio" ? "Volume e som" : "Cor e preenchimento"],
     ["borda", "border", "Borda e sombra"],
     ["blend", "blend", "Homogeneização e opacidade"],
@@ -1366,10 +2135,47 @@ function catCards(l){
     ["edit", (l.type === "image" || l.type === "video") ? "editMedia" : TYPE_META[l.type].icon, editLabel],
     ["efeitos", "spark", "Efeitos"]
   ];
-  return '<div class="cat-grid">' + cards.map(function(c){
-    return '<button class="cat-card" data-action="cat" data-cat="' + c[0] + '" aria-label="' + c[2] + '" title="' + c[2] + '"><span class="ic">' +
+  var order = l.type === "null" ? nullCatOrder() : catOrder();
+  cards.sort(function(a, b){ return order.indexOf(a[0]) - order.indexOf(b[0]); });
+  return '<div class="cat-grid' + (l.type === "null" ? " null-grid" : "") + '">' + cards.map(function(c){
+    return '<button class="cat-card" data-action="' + (c[3] || "cat") + '" data-cat="' + c[0] + '" aria-label="' + c[2] + '" title="' + c[2] + '"><span class="ic">' +
       icon(c[1], 30) + '</span></button>';
-  }).join("") + '</div>';
+  }).join("") + animCard() + '</div>';
+}
+var COLOR_SWATCHES = [["#000000","Preto"],["#ffffff","Branco"],["#808080","Cinza"],["#c0c0c0","Prata"],["transparent","Transparente"],
+  ["#ff4d4d","Vermelho"],["#ff8c1a","Laranja"],["#ffd23f","Amarelo"],["#3ddc84","Verde"],["#2ec5ff","Azul"],["#8b5cf6","Roxo"],["#ff6fb5","Rosa"],["#7a4a24","Marrom"]];
+function hsvToHex(h,s,v){
+  var c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c, r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  function t(n){ var q=Math.round((n+m)*255).toString(16); return q.length<2?"0"+q:q; }
+  return "#"+t(r)+t(g)+t(b);
+}
+function hexToHsv(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex||"")) return {h:0,s:1,v:1};
+  var r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
+  var mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, h=0;
+  if(d){ if(mx===r) h=60*(((g-b)/d)%6); else if(mx===g) h=60*((b-r)/d+2); else h=60*((r-g)/d+4); }
+  if(h<0) h+=360;
+  return {h:h, s:mx?d/mx:0, v:mx};
+}
+function applyColor(l, field, hex){
+  if(field === "tint"){
+    if(hex === "transparent"){ l.tintAlpha = 0; }
+    else { l.tint = hex; if(!l.tintAlpha) l.tintAlpha = .5; }
+  } else { l[field] = hex; }
+}
+function colorPicker(field, value){
+  var hsv = hexToHsv(value); state.pick = hsv;
+  var sw = COLOR_SWATCHES.map(function(c){
+    var bg = c[0] === "transparent" ? "repeating-conic-gradient(#8a8a94 0 25%,#2a2a33 0 50%) 0 0/12px 12px" : c[0];
+    return '<button class="sw" data-action="set-color" data-field="' + field + '" data-value="' + c[0] + '" aria-label="' + c[1] + '" title="' + c[1] + '" style="background:' + bg + '"></button>';
+  }).join("");
+  return '<div class="sec-title">Cores fixas</div><div class="sw-row">' + sw + '</div>' +
+    '<div class="sec-title">Gráfico de cor</div>' +
+    '<div class="sv" data-pick="sv" data-field="' + field + '" style="background:linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,hsl(' + Math.round(hsv.h) + ',100%,50%))">' +
+      '<i class="sv-dot" style="left:' + Math.round(hsv.s*100) + '%;top:' + Math.round((1-hsv.v)*100) + '%"></i></div>' +
+    '<div class="hue" data-pick="hue" data-field="' + field + '"><i class="hue-dot" style="left:' + Math.round(hsv.h/360*100) + '%"></i></div>';
 }
 function catCor(l){
   if (l.type === "audio") return catVolume(l, true);
@@ -1378,10 +2184,12 @@ function catCor(l){
       '<input type="color" data-kind="layer" data-field="color" value="' + esc(l.color) + '">' +
       '<label style="flex:none">Degradê</label>' +
       '<input type="color" data-kind="layer" data-field="color2" value="' + esc(l.color2 || "#6a4fe0") + '"></div>' +
+      colorPicker("color", l.color) +
       '<div class="chip-row"><button class="chip" data-action="shape-solid">Cor sólida</button></div>';
   }
   return '<div class="field-row"><label>Cor da tinta</label>' +
     '<input type="color" data-kind="layer" data-field="tint" value="' + esc(l.tint) + '"></div>' +
+    colorPicker("tint", l.tintAlpha ? l.tint : "transparent") +
     slider("Força da tinta", "tintAlphaPct", 0, 80, 1, Math.round(l.tintAlpha*100), "%", "layerNum") +
     '<div class="chip-row"><button class="chip" data-action="tint-off">Sem tinta</button></div>';
 }
@@ -1429,6 +2237,13 @@ function curveSvg(name){
   return '<line x1="0" y1="100" x2="200" y2="10" class="cv-ref"/><polyline class="cv-line" points="' + pts.join(" ") + '"/>';
 }
 function graphInner(e){
+  if (typeof e === "string" && EASINGS[e] && !BEZ_PRESET[e]){
+    var pts = []; for (var i = 0; i <= 60; i++){ var t = i / 60; pts.push((20 + t*260).toFixed(1) + "," + (200 - EASINGS[e](t)*180).toFixed(1)); }
+    return '<rect x="20" y="20" width="260" height="180" class="gr-box"/>' +
+      '<line x1="20" y1="110" x2="280" y2="110" class="gr-grid"/><line x1="150" y1="20" x2="150" y2="200" class="gr-grid"/>' +
+      '<line x1="20" y1="200" x2="280" y2="20" class="gr-ref"/>' +
+      '<polyline class="gr-curve" fill="none" points="' + pts.join(" ") + '"/>';
+  }
   var v = bezOf(e), a = [20,200], b = [280,20], c1 = [20 + v[0]*260, 200 - v[1]*180], c2 = [20 + v[2]*260, 200 - v[3]*180];
   return '<rect x="20" y="20" width="260" height="180" class="gr-box"/>' +
     '<line x1="20" y1="110" x2="280" y2="110" class="gr-grid"/><line x1="150" y1="20" x2="150" y2="200" class="gr-grid"/>' +
@@ -1440,73 +2255,91 @@ function graphInner(e){
 }
 function catMove(l){
   var p = currentProps(l), tool = state.mvTool || "move", ki = mvKfIndex(l), n = l.keyframes.length;
+  if (tool === "op") tool = "move";
   var graph = n >= 2 && state.mvMode === "graph";
   var rot = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 4v4.5H15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function tb(id, svg){ return '<button class="mv-tool' + (tool === id ? " on" : "") + '" data-action="mv-tool" data-tool="' + id + '">' + svg + '</button>'; }
-  var read, left, center, right;
+  var addBtn = '<button class="mv-ico" data-action="add-kf" aria-label="Keyframe">' + icon("diamond", 20) + '</button>';
+  var curveBtn = n >= 2 ? '<button class="mv-ico' + (graph ? " on" : "") + '" data-action="mv-mode" data-mode="' + (graph ? "pad" : "graph") + '" aria-label="Editar curvas">' + icon("curve", 20) + '</button>' : '';
+  var read, left, center, right, below = "";
   if (graph){
-    var sk = l.keyframes[ki];
-    read = '<div class="mv-read" id="mvRead">Curva · ' + fmtClock(l.start + sk.t) + '</div>';
-    left = '<button class="mv-ico" data-action="curve-reset" aria-label="Linear">' + icon("eraser", 20) + '</button>' +
-           '<button class="mv-ico" data-action="curve-next" aria-label="Próxima curva">' + icon("diamond", 20) + '</button>';
+    /* o trecho é o que contém o playhead (ordenado por tempo) */
+    var ordK = sortedKfs(l), seg = graphSeg(l);
+    state.gSeg = seg; state.gSegLayer = l.id;
+    var sk = ordK[seg], skEnd = ordK[seg + 1];
+    state.mvKf = l.keyframes.indexOf(sk); state.mvKfLayer = l.id;
+    var gid = state.curveGroup || groupOfEase(sk.easing);
+    read = '<div class="mv-read" id="mvRead">Trecho ' + (seg + 1) + ' → ' + (seg + 2) + ' · ' + fmtClock(l.start + sk.t) + ' a ' + fmtClock(l.start + skEnd.t) + '</div>';
+    left = addBtn + curveBtn + '<button class="mv-ico" data-action="curve-paste" data-cp="1" aria-label="Colar curva (segure para copiar)">' + icon("copy", 20) + '</button>';
     center = '<div class="gr-stage"><svg class="gr" id="grSvg" viewBox="0 0 300 220">' + graphInner(sk.easing) + '</svg></div>';
-    right = '<button class="mv-tool" data-action="mv-mode" data-mode="pad" aria-label="Voltar ao quadro">' + icon("move", 24) + '</button>';
+    var eases = "";
+    right = CURVE_GROUPS.map(function(g){
+      return '<button class="mv-tool mv-grp' + (g.id === gid ? " on" : "") + '" data-action="curve-group" data-group="' + g.id + '" aria-label="' + g.label + '">' + curveMini(g.icon, 22, 13) + '</button>';
+    }).join("");
+    var grp = CURVE_GROUPS.filter(function(g){ return g.id === gid; })[0] || CURVE_GROUPS[0];
+    eases = grp.items.map(function(e){
+      return '<button class="ease-btn' + (sk.easing === e ? " on" : "") + '" data-action="easing" data-easing="' + e + '" aria-label="' + EASING_LABELS[e] + '" title="' + EASING_LABELS[e] + '">' + curveMini(e, 26, 15) + '</button>';
+    }).join("");
   } else {
     var stage;
     if (tool === "move") stage = '<div class="pad" data-mv="pad"><i class="pad-x"></i><i class="pad-y"></i><i class="pad-dot" style="left:' + (p.x*100) + '%;top:' + (p.y*100) + '%"></i></div>';
     else if (tool === "rot") stage = '<div class="dial" data-mv="dial"><i class="dial-hand" style="transform:rotate(' + p.rotation + 'deg)"></i><i class="dial-c"></i></div>';
-    else stage = '<div class="zbar" data-mv="' + (tool === "scale" ? "scale" : "op") + '"><i class="zthumb" style="left:' + ((tool === "scale" ? zPos(p.scale) : p.opacity) * 100) + '%"></i></div>';
+    else stage = '<div class="zbar" data-mv="' + (tool === "scale" ? "scale" : "op") + '"><i class="zthumb" style="left:' + ((tool === "scale" ? 1 - zPos(p.scale) : p.opacity) * 100) + '%"></i></div>';
     read = '<div class="mv-read" id="mvRead">' + mvText(p, tool) + '</div>';
-    left = '<button class="mv-ico" data-action="add-kf">' + icon("diamond", 20) + '</button>' +
-           '<button class="mv-ico" data-action="reset-transform">' + icon("eraser", 20) + '</button>';
+    left = addBtn + curveBtn;
     center = '<div class="mv-stage">' + stage + '</div>';
-    right = tb("move", icon("move", 24)) + tb("rot", rot) + tb("scale", icon("full", 24)) + tb("op", icon("blend", 24));
+    right = tb("move", icon("move", 24)) + tb("scale", icon("full", 24)) + tb("rot", rot);
   }
-  var h = read + '<div class="mv-wrap"><div class="mv-col">' + left + '</div>' + center + '<div class="mv-col">' + right + '</div></div>';
-  if (n){
-    var order = l.keyframes.map(function(k, i){ return i; }).sort(function(a, b){ return l.keyframes[a].t - l.keyframes[b].t; });
-    h += '<div class="chip-row mv-kfs">' + order.map(function(i){
-      return '<button class="chip' + (i === ki ? " on" : "") + '" data-action="kf-sel" data-kf="' + i + '">' + fmtClock(l.start + l.keyframes[i].t) + '</button>';
-    }).join("") + '</div>';
-    if (graph){
-      var sk2 = l.keyframes[ki];
-      h += '<div class="chip-row" style="margin-top:8px">' + Object.keys(EASING_LABELS).map(function(e){
-        return '<button class="chip' + (sk2.easing === e ? " on" : "") + '" data-action="easing" data-easing="' + e + '">' + EASING_LABELS[e] + '</button>';
-      }).join("") + '</div>';
-    } else if (n >= 2){
-      h += '<div class="row" style="margin-top:8px"><button class="btn small" data-action="mv-mode" data-mode="graph">Editar curva</button></div>';
-    }
-    h += '<div class="row" style="margin-top:8px"><button class="btn small danger" data-action="clear-kfs">Apagar keyframes</button></div>';
-  }
-  return h;
+  return read + '<div class="' + (graph ? "mv-wrap mv-wrap-g" : "mv-wrap") + '"><div class="mv-col">' + left + '</div>' + center + (graph ? '<div class="mv-col mv-eases">' + eases + '</div>' : '') + '<div class="mv-col">' + right + '</div>' + '</div>' + below;
 }
 function presetChips(){
-  return '<div class="sec-title">Movimento</div><div class="chip-row">' +
-    '<button class="chip" data-action="preset" data-preset="subir">Entrar subindo</button>' +
-    '<button class="chip" data-action="preset" data-preset="zoom">Zoom de entrada</button>' +
-    '<button class="chip" data-action="preset" data-preset="quique">Quique</button>' +
-    '<button class="chip" data-action="preset" data-preset="girar">Girar</button>' +
-    '<button class="chip" data-action="preset" data-preset="flutuar">Flutuar</button>' +
-    '<button class="chip" data-action="preset" data-preset="deslizar">Deslizar</button>' +
-    '<button class="chip" data-action="preset" data-preset="sumir">Aparecer e sumir</button></div>';
+  return '<div class="sec-title">Movimento</div><div class="chip-row">' + ANIM_CATALOG.map(function(a){
+    return '<button class="chip" data-action="preset" data-preset="' + a[0] + '">' + a[1] + ' ' + a[2] + '</button>';
+  }).join("") + '</div>';
 }
 
+function catVincular(l){
+  var others = layers().filter(function(x){ return x.id !== l.id && x.type !== "audio"; });
+  var h = '<p class="hint">Camada <b>vinculada</b> segue a posição, a rotação, o zoom e a opacidade deste ponto nulo — anime só o ponto e todas vão junto.</p>';
+  if (!others.length)
+    return h + '<div class="empty">Nenhuma outra camada ainda.<br>Adicione vídeo, foto, texto ou forma e volte aqui para vincular.</div>';
+  return h + others.map(function(x){
+    var on = x.parentId === l.id;
+    return '<button class="null-row' + (on ? " on" : "") + '" data-action="toggle-link" data-id="' + esc(x.id) + '">' +
+      '<span class="type-dot" style="background:' + TYPE_META[x.type].color + '">' + icon(TYPE_META[x.type].icon, 16) + '</span>' +
+      '<span class="nm">' + esc(dispName(x)) + '<span class="tp">' + TYPE_META[x.type].label + '</span></span>' +
+      '<span class="null-tag">' + (on ? "Vinculada" : "Vincular") + '</span></button>';
+  }).join("");
+}
 function catEdit(l){
-  var h = '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
+  var h = l.type === "text" ? "" : '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
     '<div class="ctrl" style="flex:1"><label>Duração (s)</label><input type="number" data-kind="timing" data-field="duration" min="0.2" step="0.001" value="' + l.duration.toFixed(3) + '"></div></div>';
   if (l.type === "text"){
-    h += '<div class="ctrl"><label>Texto</label><textarea rows="2" data-kind="layer" data-field="text">' + esc(l.text) + '</textarea></div>' +
-      slider("Tamanho da fonte", "fontSize", 18, 160, 1, l.fontSize, "px", "layer") +
-      '<div class="chip-row">' +
-      '<button class="chip' + (l.bold ? " on" : "") + '" data-action="toggle-bold">Negrito</button>' +
+    var alignIco = {
+      left: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg>',
+      center: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M4 18h16"/></svg>',
+      right: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M10 12h10M4 18h16"/></svg>'
+    };
+    h += '<div class="ctrl"><textarea rows="3" data-kind="layer" data-field="text" aria-label="Texto">' + esc(l.text) + '</textarea></div>' +
+      '<div class="align-size"><div class="chip-row">' +
       ["left","center","right"].map(function(a){
-        return '<button class="chip' + (l.align === a ? " on" : "") + '" data-action="align" data-align="' + a + '">' +
-          (a === "left" ? "Esquerda" : a === "center" ? "Centro" : "Direita") + '</button>';
-      }).join("") + '</div>';
+        return '<button class="chip ico-chip' + (l.align === a ? " on" : "") + '" data-action="align" data-align="' + a + '" aria-label="Alinhar ' + (a === "left" ? "à esquerda" : a === "center" ? "ao centro" : "à direita") + '">' + alignIco[a] + '</button>';
+      }).join("") + '</div>' +
+      slider("Tamanho da fonte", "fontSize", 4, 160, 1, l.fontSize, "px", "layer") + '</div>' +
+      (function(){
+        var tab = state.fontTab || fontGroupOf(l.font);
+        var g = FONT_GROUPS.filter(function(g){ return g[0] === tab; })[0] || FONT_GROUPS[1];
+        return '<div class="chip-row font-tabs">' + FONT_GROUPS.map(function(t){
+          return '<button class="chip' + (t[0] === g[0] ? " on" : "") + '" data-action="font-tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
+        }).join("") + '</div>' +
+        '<div class="font-grid">' + g[2].map(function(f){
+          return '<button class="chip' + (l.font === f[0] ? " on" : "") + '" data-action="font" data-font="' + f[0] + '" style="font-family:\'' + f[0] + '\',sans-serif">' + f[1] + '</button>';
+        }).join("") + '</div>';
+      })();
   }
   if (l.type === "shape"){
     h += '<div class="ctrl"><label>Forma</label><div class="chip-row">' +
-      [["rect","Retângulo"],["circle","Círculo"],["triangle","Triângulo"],["star","Estrela"],["ring","Anel"]].map(function(sh){
+      [["rect","Retângulo"],["circle","Círculo"],["triangle","Triângulo"],["star","Estrela"],["ring","Anel"],["square","Quadrado"],["diamond","Losango"],["hexagon","Hexágono"],["pentagon","Pentágono"]].map(function(sh){
         return '<button class="chip' + (l.shape === sh[0] ? " on" : "") + '" data-action="shape" data-shape="' + sh[0] + '">' + sh[1] + '</button>';
       }).join("") + '</div></div>';
   }
@@ -1514,13 +2347,27 @@ function catEdit(l){
     h += '<div class="row" style="margin:10px 0"><button class="btn small" data-action="cat" data-cat="velocidade">' + icon("gauge",15) + 'Velocidade ' + (l.speed || 1).toFixed(2).replace(".",",") + 'x</button>' +
       '<button class="btn small" data-action="cat" data-cat="volume">' + icon("volume",15) + 'Volume</button></div>';
   }
-  var idx = layers().indexOf(l);
-  h += '<div class="sec-title">Camada</div><div class="row">' +
-    '<button class="btn small" data-action="layer-up" ' + (idx === 0 ? "disabled" : "") + '>' + icon("up",15) + 'Trazer p/ frente</button>' +
-    '<button class="btn small" data-action="layer-down" ' + (idx === layers().length-1 ? "disabled" : "") + '>' + icon("down",15) + 'Enviar p/ trás</button></div>' +
-    '<div class="row" style="margin-top:8px">' +
-    '<button class="btn small" data-action="toggle-visible">' + icon(l.visible ? "eye" : "eyeOff",15) + (l.visible ? "Ocultar" : "Mostrar") + '</button>' +
-    '<button class="btn small" data-action="toggle-lock">' + icon(l.locked ? "lock" : "unlock",15) + (l.locked ? "Destravar" : "Travar") + '</button></div>';
+  if (l.type === "null"){
+    var nKids = nullChildren(l).length;
+    h += '<div class="ctrl"><label>Nome</label><input type="text" data-kind="layer" data-field="name" maxlength="50" value="' + esc(l.name) + '"></div>' +
+      '<p class="hint">' + (nKids
+        ? "<b>" + nKids + "</b> camada(s) vinculada(s) seguindo este ponto."
+        : "Nenhuma camada vinculada ainda.") + '</p>' +
+      '<div class="row"><button class="btn primary" data-action="cat" data-cat="vincular">' + icon("link",16) + 'Vincular camadas</button></div>';
+  } else if (l.type !== "audio"){
+    var nulls = layers().filter(function(x){
+      return x.type === "null" && x.id !== l.id && !linkCreatesCycle(l, x);
+    });
+    if (nulls.length){
+      h += '<div class="sec-title">Ponto nulo</div>' +
+        '<div class="ctrl"><label>Seguir o movimento de</label>' +
+        '<select data-kind="parent" data-field="parentId" aria-label="Ponto nulo vinculado">' +
+        '<option value=""' + (!l.parentId ? " selected" : "") + '>Nenhum</option>' +
+        nulls.map(function(x){
+          return '<option value="' + esc(x.id) + '"' + (l.parentId === x.id ? " selected" : "") + '>' + esc(x.name) + '</option>';
+        }).join("") + '</select></div>';
+    }
+  }
   return h;
 }
 function transSelect(field, value){
@@ -1582,7 +2429,8 @@ function catVolume(l, embedded){
     (l.muted ? "Som desligado" : "Desligar som") + '</button></div>';
 }
 var CAT_TITLES = { cor:"Cor e preenchimento", borda:"Borda e sombra", blend:"Homogeneização e opacidade",
-  move:"Movimentação e transformação", edit:"Editar", efeitos:"Efeitos", velocidade:"Velocidade", volume:"Volume" };
+  move:"Movimentação e transformação", edit:"Editar", efeitos:"Efeitos", velocidade:"Velocidade", volume:"Volume",
+  vincular:"Vincular camadas" };
 function fmtRuler(t, step){
   if (t >= 60) return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
   if (step < 1) return t.toFixed(step < .1 ? 2 : 1) + "s";
@@ -1624,18 +2472,16 @@ function miniBlock(l){
         '<i class="mini-edge start" data-edge="start" style="left:' + miniPct(m, l.start) + '%"></i>' +
         '<i class="mini-edge end" data-edge="end" style="left:' + miniPct(m, l.start + l.duration) + '%"></i>' +
         kfs +
-      '</div><i class="mini-center"></i>' +
-      '<button class="mini-around' + (state.showAround ? ' on' : '') + '" data-action="toggle-around" aria-label="Ver outras camadas" title="Ver outras camadas">' +
-        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M11 7h2a2 2 0 0 1 2 2v2"/></svg></button></div></div>';
+      '</div><i class="mini-center"></i></div></div>';
 }
 function sheetLayer(){
   var l = selected();
   if (!l) return sheetHead("Nenhuma camada", "Toque num clipe da linha do tempo");
   if (!state.cat) return quickRow(l) + catCards(l);
   var title = state.cat === "edit"
-    ? (l.type === "text" ? "Editar texto" : l.type === "shape" ? "Editar forma" : l.type === "audio" ? "Editar áudio" : "Editar mídia")
+    ? (l.type === "text" ? "Editar texto" : l.type === "shape" ? "Editar forma" : l.type === "audio" ? "Editar áudio" : l.type === "null" ? "Editar ponto nulo" : "Editar mídia")
     : (state.cat === "cor" && l.type === "audio" ? "Volume e som" : CAT_TITLES[state.cat]);
-  var h = '<div class="cat-top">' + backBtn(title) + '</div>';
+  var h = state.cat === "move" ? "" : '<div class="cat-top">' + backBtn(title) + '</div>';
   if (state.cat === "cor") h += catCor(l);
   else if (state.cat === "borda") h += catBorda(l);
   else if (state.cat === "blend") h += catBlend(l);
@@ -1643,22 +2489,34 @@ function sheetLayer(){
   else if (state.cat === "edit") h += catEdit(l);
   else if (state.cat === "efeitos") h += catEfeitos(l);
   else if (state.cat && state.cat.indexOf("fxc-") === 0) h += catFxCat(l, state.cat.slice(4));
+  else if (state.cat === "vincular") h += catVincular(l);
   else if (state.cat === "velocidade") h += catVelocidade(l);
   else if (state.cat === "volume") h += catVolume(l);
   return h;
 }
-function renderSheet(){
+/* abrir ou fechar o painel não pode mexer na posição horizontal da linha do tempo */
+function keepTimelineX(fn){
+  var t = document.getElementById("timelineScroll"), sl = t ? t.scrollLeft : 0;
+  fn();
+  var t2 = document.getElementById("timelineScroll");
+  if (t2 && Math.abs(t2.scrollLeft - sl) > 1) t2.scrollLeft = sl;
+}
+function renderSheet(){ keepTimelineX(renderSheetRaw); }
+function renderSheetRaw(){
   var app = $("#app"), body = $("#sheetBody");
 
   app.classList.toggle("sheet-open", !!state.sheet);
-  app.classList.toggle("sheet-inline", state.sheet === "layer" && !state.cat && !!selected());
+  /* Movimentação e transformação também fica na prévia da camada, com a linha do tempo visível */
+  var inlineView = state.sheet === "layer" && (!state.cat || state.cat === "move") && !!selected();
+  app.classList.toggle("sheet-inline", inlineView);
   if (!state.sheet){ body.innerHTML = ""; return; }
   var scroll = body.scrollTop;
   body.innerHTML =
     state.sheet === "add" ? sheetAdd() :
     state.sheet === "settings" ? sheetSettings() : sheetLayer();
-  body.classList.toggle("fit", state.sheet === "layer" && !state.cat && !!selected());
-  app.classList.toggle("sheet-big", state.sheet === "layer" && state.cat === "move");
+  quickBtnCache = null;
+  body.classList.toggle("fit", inlineView);
+  app.classList.toggle("sheet-big", state.sheet === "layer" && state.cat === "move" && !inlineView);
   body.scrollTop = state.cat ? scroll : 0;
   updatePlayhead();
 }
@@ -1670,8 +2528,13 @@ function fitCanvas(){
   var app = $("#app").getBoundingClientRect();
   var size = canvasSize();
   /* a prévia usa 80% da área que sobra depois do transporte e de uma linha do tempo de 264px */
-  var gap = Math.round(.12 * ($("#transport").offsetHeight + 264));
-  var room = app.height - $("header").offsetHeight - $("#transport").offsetHeight - 264 - 14 - gap;
+  /* na prévia da camada, a linha do tempo tem a altura real e os botões de edição também precisam caber */
+  var inSheet = $("#app").classList.contains("sheet-inline");
+  var tlH = inSheet ? $("#timeline").offsetHeight : 264;
+  /* em Movimentação, o painel rola abaixo da linha do tempo: a prévia não encolhe por causa dele */
+  var sheetH = inSheet ? $("#sheet").offsetHeight : 0;
+  var gap = Math.round(.12 * ($("#transport").offsetHeight + tlH));
+  var room = app.height - $("header").offsetHeight - $("#transport").offsetHeight - tlH - 14 - gap - sheetH;
   var availW = Math.max(60, app.width - 12), availH = Math.max(60, (room + gap) * .93);
   var stageEnd = $("header").offsetHeight + Math.round(size[1] * Math.min(availW / size[0], availH / size[1])) + 14;
   $("#app").style.setProperty("--stage-end", stageEnd + "px");
@@ -1721,6 +2584,7 @@ function renderHome(){
 function renderAll(){
   ensureDuration();
   if (!$("#home").classList.contains("hidden")) return;
+  if (typeof queueProjectOptimize === "function") queueProjectOptimize();
   saveProject();
   renderHeader();
   renderTimeline();
@@ -1749,22 +2613,33 @@ function addText(){
   var colors = ["#ffffff","#ffcf5c","#00d0b4","#ff8fab"];
   var n = layers().filter(function(l){ return l.type === "text"; }).length;
   addLayer(baseLayer("text", { name:"Texto " + (n+1), text:"Seu texto", fontSize:64,
-    color: colors[n % colors.length], y:.5, duration:3 }));
+    color: "#ffffff", y:.5, duration:3 }));
   toast("Texto adicionado — edite em Editar texto");
 }
 function addShape(shape){
   var palette = { rect:"#ff6b6b", circle:"#00d0b4", triangle:"#ffb020", star:"#ffcf5c", ring:"#8b7cf6" };
-  var names = { rect:"Retângulo", circle:"Círculo", triangle:"Triângulo", star:"Estrela", ring:"Anel" };
+  var names = { rect:"Retângulo", circle:"Círculo", triangle:"Triângulo", star:"Estrela", ring:"Anel", square:"Quadrado", diamond:"Losango", hexagon:"Hexágono", pentagon:"Pentágono" };
   addLayer(baseLayer("shape", { name:names[shape] || "Forma", shape:shape,
     color: palette[shape] || "#00d0b4", scale: shape === "rect" ? .7 : .9, duration:3 }));
   toast("Forma adicionada — arraste na prévia");
 }
+function addNull(){
+  var n = layers().filter(function(l){ return l.type === "null"; }).length;
+  var dur = clamp(project().duration - state.time, 3, 90);
+  addLayer(baseLayer("null", { name:"Ponto nulo " + (n + 1), color:"#FFD60A",
+    shadow:0, duration: Math.round(dur * 10) / 10 }));
+  openLayerSheet();
+  toast("Ponto nulo adicionado — vincule as camadas que vão seguir ele");
+}
 function deleteSelected(){
   var l = selected(); if (!l) return;
   commit();
+  var kids = l.type === "null" ? nullChildren(l) : [];
+  kids.forEach(function(x){ x.parentId = null; x.parentBase = null; });
   state.project.layers = layers().filter(function(x){ return x.id !== l.id; });
   state.selectedId = null; state.sheet = null; state.cat = null;
-  markEdited(); renderAll(); toast("Camada excluída");
+  markEdited(); renderAll();
+  toast(kids.length ? "Ponto nulo excluído — camadas desvinculadas" : "Camada excluída");
 }
 /* nome exibido: na camada de texto, o próprio texto (primeira linha) */
 function dispName(l){
@@ -1779,29 +2654,36 @@ function targetLayers(){
 function dupLayer(l){
   var copy = JSON.parse(JSON.stringify(l));
   copy.id = uid(); copy.name = l.name + " cópia"; copy.start = clamp(l.start + .4, 0, 110);
-  copy.groupId = null; copy.mask = null;
+  copy.groupId = null; copy.mask = null; copy.parentId = null; copy.parentBase = null;
   cloneMediaFor(l, copy);
   layers().splice(layers().indexOf(l), 0, copy);
   return copy;
+}
+var BULK_DEFAULT = ["bulk-all","bulk-copy","bulk-paste","bulk-dup","bulk-del","bulk-trim-l","bulk-trim-r","bulk-ext-start","bulk-ext-end","bulk-clear","cancel"];
+function bulkOrder(){
+  return loadOrder("bulk", "editor-de-video:ordem-ferramentas", BULK_DEFAULT);
 }
 function openBulk(){
   var n = targetLayers().length;
   function b(act, name, label, dis, cls){
     return '<button class="ibtn' + (cls ? ' ' + cls : '') + '" data-modal="' + act + '" aria-label="' + label + '" title="' + label + '"' + (dis ? ' disabled' : '') + '>' + icon(name, 26) + '</button>';
   }
+  var defs = {
+    "bulk-all": b("bulk-all", "selAll", "Selecionar tudo"),
+    "bulk-copy": b("bulk-copy", "copy", "Copiar", !n),
+    "bulk-paste": b("bulk-paste", "paste", "Colar", !getClip()),
+    "bulk-dup": b("bulk-dup", "dup", "Duplicar", !n),
+    "bulk-del": b("bulk-del", "trash", "Excluir", !n, "danger"),
+    "bulk-trim-l": b("bulk-trim-l", "trimL", "Aparar lateral esquerda", !n),
+    "bulk-trim-r": b("bulk-trim-r", "trimR", "Aparar lateral direita", !n),
+    "bulk-ext-start": b("bulk-ext-start", "extendL", "Estender início até o playhead", !n),
+    "bulk-ext-end": b("bulk-ext-end", "extendR", "Estender fim até o playhead", !n),
+    "bulk-clear": b("bulk-clear", "eraser", "Limpar seleção"),
+    "cancel": b("cancel", "close", "Fechar")
+  };
   openModal('<h2 class="sr">Camadas</h2><p class="sr">' + (multiIds().length ? multiIds().length + ' selecionada(s)' :
     'Nenhuma selecionada: as ações valem para a camada aberta') + '.</p>' +
-    '<div class="ibtns">' +
-    b("bulk-all", "selAll", "Selecionar tudo") +
-    b("bulk-copy", "copy", "Copiar", !n) +
-    b("bulk-paste", "paste", "Colar", !getClip()) +
-    b("bulk-dup", "dup", "Duplicar", !n) +
-    b("bulk-del", "trash", "Excluir", !n, "danger") +
-    b("bulk-trim-l", "trimL", "Aparar lateral esquerda", !n) +
-    b("bulk-trim-r", "trimR", "Aparar lateral direita", !n) +
-    b("bulk-clear", "eraser", "Limpar seleção") +
-    b("cancel", "close", "Fechar") +
-    '</div>');
+    '<div class="ibtns">' + bulkOrder().map(function(k){ return defs[k]; }).join("") + '</div>');
 }
 function openGroupMenu(){
   var t = targetLayers(), hasG = t.some(function(l){ return l.groupId; });
@@ -1816,10 +2698,24 @@ function openGroupMenu(){
 function runListAction(name){
   var t = targetLayers();
   if (name === "bulk-all"){ state.multi = layers().map(function(l){ return l.id; }); renderTimeline(); return; }
+  if (name === "bulk-ext-start" || name === "bulk-ext-end"){
+    /* estende todas as camadas marcadas até o playhead, numa única ação de desfazer */
+    var keepE = state.selectedId, sideE = name === "bulk-ext-start" ? "start" : "end";
+    commit(); state.noCommit = true;
+    try { t.forEach(function(l){ state.selectedId = l.id; extendSelected(sideE); }); }
+    finally { state.noCommit = false; }
+    state.selectedId = keepE; renderAll(); return;
+  }
   if (name === "bulk-trim-l" || name === "bulk-trim-r"){
     /* apara todas as camadas marcadas (ou a aberta), uma a uma, no playhead */
     var keep = state.selectedId, side = name === "bulk-trim-l" ? "start" : "end", done = 0;
-    t.forEach(function(l){ state.selectedId = l.id; var before = l.duration + l.start; trimSelected(side); if (l.duration + l.start !== before) done++; });
+    /* uma única ação para o desfazer: um só registro no histórico para todas as camadas */
+    var hBefore = state.history.length;
+    commit(); state.noCommit = true;
+    try {
+      t.forEach(function(l){ state.selectedId = l.id; var before = l.start + "|" + l.duration; trimSelected(side); if (l.start + "|" + l.duration !== before) done++; });
+    } finally { state.noCommit = false; }
+    if (!done && state.history.length > hBefore){ state.history.pop(); updateUndoBtns(); }
     state.selectedId = keep;
     toast(done ? "Aparado em " + done + " camada(s)" : "Coloque o playhead dentro das camadas selecionadas");
     renderAll(); return;
@@ -1912,14 +2808,23 @@ function cloneMediaFor(src, dst){
   var el = document.createElement(dst.type);
   el.src = m.url; el.preload = "auto"; el.playsInline = true;
   bufferMedia(el, dst.name);
-  state.media.set(dst.id, { el: el, url: m.url });
+  var entry = { el: el, url: m.url, peaks: m.peaks, peaksDur: m.peaksDur,
+    proxyNoAudio: m.proxyNoAudio, optFlags: {} };
+  if (m.peaks) entry.optFlags.peaks = true;
+  if (m.proxyUrl){
+    var proxyEl = document.createElement("video");
+    proxyEl.preload = "auto"; proxyEl.playsInline = true; proxyEl.src = m.proxyUrl;
+    entry.proxyEl = proxyEl; entry.proxyUrl = m.proxyUrl; entry.optFlags.proxy = true;
+  }
+  state.media.set(dst.id, entry);
 }
 function duplicateSelected(){
   var l = selected(); if (!l) return;
   commit();
   var copy = JSON.parse(JSON.stringify(l));
   copy.id = uid(); copy.name = l.name + " cópia";
-  copy.start = clamp(l.start + .4, 0, 110);
+  copy.parentId = null; copy.parentBase = null;
+  copy.start = clamp(Math.round(state.time * 10) / 10, 0, 110);   /* a cópia entra no risco do playhead */
   cloneMediaFor(l, copy);
   layers().splice(layers().indexOf(l), 0, copy);
   state.selectedId = copy.id;
@@ -1950,6 +2855,26 @@ function splitSelected(){
   state.selectedId = second.id;
   markEdited(); renderAll();
   toast("Clipe dividido em " + fmt(state.time));
+}
+/* estende a camada até o playhead (o oposto de aparar) */
+function extendSelected(side){
+  var l = selected(); if (!l) return;
+  var media = l.type === "video" || l.type === "audio", sp = l.speed || 1;
+  if (side === "start"){
+    var d = l.start - state.time;
+    if (media) d = Math.min(d, (l.offset || 0) / sp);
+    if (d <= .01){ toast(media && l.start > state.time ? "Sem mídia antes do início desta camada" : "Coloque o playhead antes do início da camada"); return; }
+    commit();
+    l.keyframes.forEach(function(k){ k.t += d; });
+    l.start -= d; l.duration += d;
+    if (media) l.offset = (l.offset || 0) - d * sp;
+  } else {
+    var d2 = state.time - (l.start + l.duration);
+    if (d2 <= .01){ toast("Coloque o playhead depois do fim da camada"); return; }
+    commit();
+    l.duration += d2;
+  }
+  ensureDuration(); markEdited(); renderAll(); drawFrame();
 }
 function trimSelected(side){
   var l = selected(); if (!l) return;
@@ -2047,7 +2972,7 @@ function addKeyframeHere(){
   var rel = clamp(state.time - l.start, 0, l.duration);
   var p = propsAt(l, rel);
   var existing = l.keyframes.filter(function(k){ return Math.abs(k.t - rel) < .06; })[0];
-  if (existing){ Object.assign(existing, p); toast("Keyframe atualizado em " + fmt(state.time)); }
+  if (existing){ l.keyframes = l.keyframes.filter(function(k){ return k !== existing; }); toast("Keyframe apagado"); }
   else {
     l.keyframes.push(kf(rel, p.x, p.y, p.scale, p.rotation, p.opacity, "suave"));
     toast("Keyframe marcado em " + fmt(state.time) + " ◆");
@@ -2072,6 +2997,21 @@ function applyPreset(name){
   }
   else if (name === "deslizar") K = [kf(0,p.x-.65,p.y,p.scale,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(Math.max(e,d-e),p.x,p.y,p.scale,p.rotation,p.opacity,"saida"), kf(d,p.x+.65,p.y,p.scale,p.rotation,0,"linear")];
   else if (name === "sumir") K = [kf(0,p.x,p.y,p.scale,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(Math.max(e,d-e),p.x,p.y,p.scale,p.rotation,p.opacity,"saida"), kf(d,p.x,p.y,p.scale,p.rotation,0,"linear")];
+  else if (name === "cair") K = [kf(0,p.x,p.y-.38,p.scale,p.rotation,0,"quique"), kf(Math.min(1,d*.45),p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
+  else if (name === "aparecer") K = [kf(0,p.x,p.y,p.scale,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
+  else if (name === "sair") K = [kf(0,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(Math.max(0,d-e),p.x,p.y,p.scale,p.rotation,p.opacity,"saida"), kf(d,p.x,p.y+.3,p.scale,p.rotation,0,"linear")];
+  else if (name === "pulsar"){
+    K = []; var ps = Math.max(2, Math.round(d / .7));
+    for (var pi = 0; pi <= ps; pi++) K.push(kf(d*pi/ps,p.x,p.y,p.scale*(pi%2?1.14:.94),p.rotation,p.opacity,"suave"));
+  }
+  else if (name === "balancar"){
+    K = []; var bs = Math.max(2, Math.round(d / .8));
+    for (var bi = 0; bi <= bs; bi++) K.push(kf(d*bi/bs,p.x,p.y,p.scale,p.rotation+(bi%2?8:-8),p.opacity,"suave"));
+  }
+  else if (name === "tremer"){
+    K = []; var ts = Math.max(4, Math.round(d / .18));
+    for (var ti = 0; ti <= ts; ti++) K.push(kf(d*ti/ts,p.x+(ti%2?.012:-.012),p.y+(ti%3?.008:-.008),p.scale,p.rotation,p.opacity,"linear"));
+  }
   l.keyframes = K;
   markEdited(); renderAll();
   seek(l.start + .01);
@@ -2086,6 +3026,21 @@ function importFiles(files, forceAudio){
   list.forEach(function(file){ chain = chain.then(function(){ return importOne(file, forceAudio); }); });
   chain.then(function(){ renderAll(); });
 }
+/* duração real do arquivo; alguns vídeos só informam depois de um pulo no tempo */
+function mediaDur(el, cb){
+  if (isFinite(el.duration) && el.duration > 0){ cb(el.duration); return; }
+  var done = false;
+  function onDc(){ if (isFinite(el.duration) && el.duration > 0) fin(); }
+  function fin(){
+    if (done) return; done = true;
+    el.removeEventListener("durationchange", onDc);
+    try { el.currentTime = 0; } catch(e){}
+    cb(isFinite(el.duration) && el.duration > 0 ? el.duration : 0);
+  }
+  el.addEventListener("durationchange", onDc);
+  try { el.currentTime = 1e101; } catch(e){}
+  setTimeout(fin, 5000);
+}
 function importOne(file, forceAudio){
   return new Promise(function(resolve){
     var isAudio = forceAudio || file.type.indexOf("audio") === 0;
@@ -2097,7 +3052,7 @@ function importOne(file, forceAudio){
     var l = baseLayer(type, { name: file.name.replace(/\.[^.]+$/, "").slice(0, 34) || TYPE_META[type].label,
       fileName: file.name, duration: isImage ? 3.5 : 5 });
     function finish(dur){
-      if (dur && isFinite(dur)) l.duration = clamp(dur, .4, 60);
+      if (dur && isFinite(dur)) l.duration = clamp(dur, .4, 3600);
       commit();
       l.start = clamp(Math.round(state.time * 10) / 10, 0, 110);
       layers().unshift(l);
@@ -2130,7 +3085,7 @@ function importOne(file, forceAudio){
         l.naturalW = el.videoWidth || 0; l.naturalH = el.videoHeight || 0;
         state.media.set(l.id, { el: el, url: url });
         bufferMedia(el, file.name);
-        finish(el.duration);
+        mediaDur(el, finish);
       };
       el.onerror = function(){ toast("Não consegui abrir: " + file.name); resolve(); };
     }
@@ -2163,7 +3118,7 @@ function safeStr(v, max){
   return typeof v === "string" ? v.slice(0, max) : "";
 }
 function sanitizeLayer(raw){
-  var types = ["text","shape","image","video","audio"];
+  var types = ["text","shape","image","video","audio","null"];
   var type = types.indexOf(raw && raw.type) >= 0 ? raw.type : "text";
   var l = baseLayer(type);
   if (!raw || typeof raw !== "object") return l;
@@ -2183,7 +3138,8 @@ function sanitizeLayer(raw){
   l.color2 = safeColor(raw.color2, "");
   l.bold = raw.bold !== false; l.outline = raw.outline !== false;
   l.align = ["left","center","right"].indexOf(raw.align) >= 0 ? raw.align : "center";
-  l.shape = ["rect","circle","triangle","star","ring"].indexOf(raw.shape) >= 0 ? raw.shape : "rect";
+  l.shape = ["rect","circle","triangle","star","ring"].concat(NEW_SHAPES).indexOf(raw.shape) >= 0 ? raw.shape : "rect";
+  l.font = FONTS.some(function(f){ return f[0] === raw.font; }) ? raw.font : "Sora";
   l.volume = safeNum(raw.volume, 1, 0, 1); l.muted = raw.muted === true;
   l.speed = safeNum(raw.speed, 1, .25, 2);
   l.blend = ["normal","multiply","screen","overlay","darken","lighten","difference"].indexOf(raw.blend) >= 0 ? raw.blend : "normal";
@@ -2193,6 +3149,13 @@ function sanitizeLayer(raw){
   l.tint = safeColor(raw.tint, "#00d0b4");
   l.tintAlpha = safeNum(raw.tintAlpha, 0, 0, .8);
   l.fileName = safeStr(raw.fileName, 120);
+  l.guideSize = safeNum(raw.guideSize, 1, .4, 2.5);
+  l._rawId = safeStr(raw.id, 80);
+  l._rawParentId = safeStr(raw.parentId, 80);
+  var pb = (raw.parentBase && typeof raw.parentBase === "object") ? raw.parentBase : null;
+  l.parentBase = pb ? { x:safeNum(pb.x,.5,-.5,1.5), y:safeNum(pb.y,.5,-.5,1.5),
+    scale:safeNum(pb.scale,1,.02,5), rotation:safeNum(pb.rotation,0,-720,720),
+    opacity:safeNum(pb.opacity,1,0,1) } : null;
   l.dataUrl = (typeof raw.dataUrl === "string" && raw.dataUrl.indexOf("data:image/") === 0 &&
     raw.dataUrl.length < 12000000) ? raw.dataUrl : "";
   l.naturalW = safeNum(raw.naturalW, 0, 0, 20000);
@@ -2239,6 +3202,15 @@ function sanitizeProject(raw){
     seen[l.id] = true;
     return l;
   });
+  /* ids são refeitos na importação: traduz o vínculo com o ponto nulo */
+  var idMap = {};
+  p.layers.forEach(function(l){ if (l._rawId) idMap[l._rawId] = l; });
+  p.layers.forEach(function(l){
+    var par = l._rawParentId ? idMap[l._rawParentId] : null;
+    l.parentId = (par && par.type === "null" && par !== l) ? par.id : null;
+    if (!l.parentId) l.parentBase = null;
+    delete l._rawId; delete l._rawParentId;
+  });
   return p;
 }
 function openProjectFile(file){
@@ -2276,8 +3248,11 @@ $("#modalBack").addEventListener("click", function(e){
   var b = e.target.closest("[data-modal]");
   if (!b) return;
   if (b.dataset.modal === "cancel") closeModal();
+  if (/^shape-/.test(b.dataset.modal || "")){ var shp = b.dataset.modal.slice(6); closeModal(); addShape(shp); }
   if (b.dataset.modal === "ok" && modalCallback){ var cb = modalCallback; closeModal(); cb(); }
   if (b.dataset.modal === "close") closeModal();
+  if (b.dataset.modal === "anim-toggle") toggleAnimChoice(b.dataset.preset);
+  if (b.dataset.modal === "anim-reset"){ saveAnimSelected(ANIM_DEFAULT); renderSheet(); openAnimEditor(); }
   if (b.dataset.modal === "export-video"){ var rr = parseInt(b.dataset.res, 10) || 0; closeModal(); exportOffline(rr); }
   if (b.dataset.modal === "export-video-old"){ var ro = parseInt(b.dataset.res, 10) || 0; closeModal(); exportVideo(false, ro); }
   if (b.dataset.modal === "export-project"){ closeModal(); downloadProjectJson(); }
@@ -2337,6 +3312,7 @@ function exportVideo(forceWebm, res){
   if (!chosen){ toast("Nenhum formato de vídeo suportado neste aparelho"); return; }
 
   setPlaying(false);
+  state.scrubbing = false; state.previewScale = 1;
   state.exporting = true; state.exportCancel = false;
   exportRes = res || null;
   var size = canvasSize();
@@ -2391,7 +3367,7 @@ function exportVideo(forceWebm, res){
   syncMedia(0, false);
   recorder.start(250);
   var startedAt = performance.now();
-  var dur = project().duration;
+  var dur = exportDuration();
   var videoTrack = stream.getVideoTracks && stream.getVideoTracks()[0];
   /* cada quadro só começa quando o anterior termina: o celular não é sobrecarregado e a tela não trava */
   var lastUi = 0, timerId = null;
@@ -2557,6 +3533,10 @@ async function seekMediaExact(t){
   await Promise.all(jobs);
 }
 
+/* duração do arquivo exportado: termina na última camada, sem espaço vazio no fim */
+function exportDuration(){
+  return Math.min(project().duration, Math.max(contentEnd(), 0.1));
+}
 /* ---- áudio do exportador offline: mixa as camadas e codifica em AAC ---- */
 var AUDIO_CFG = { codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
 function needsAudio(){
@@ -2638,6 +3618,7 @@ async function exportOffline(res){
   if (needsAudio() && !(await audioSupported())){ toast("Este aparelho não codifica áudio aqui; usando o modo em tempo real"); exportVideo(false, res); return; }
 
   setPlaying(false);
+  state.scrubbing = false; state.previewScale = 1;
   state.exporting = true; state.exportCancel = false; exportRes = res || null;
   openModal('<h2>Renderizando vídeo</h2><p>Quadro a quadro, ' + W + '×' + H + ', ' + EXPORT_FPS + ' fps. O progresso é o mesmo, mesmo que o aparelho esteja lento. Não feche esta tela.</p>' +
     '<div class="progress"><i id="exportBar"></i></div>' +
@@ -2654,7 +3635,7 @@ async function exportOffline(res){
     error: function(e){ failure = e; }
   });
   var frameDur = Math.round(1e6 / EXPORT_FPS);
-  var total = Math.max(1, Math.ceil(project().duration * EXPORT_FPS));
+  var total = Math.max(1, Math.ceil(exportDuration() * EXPORT_FPS));
   try {
     enc.configure({ codec: codec, width: W, height: H, bitrate: br, framerate: EXPORT_FPS, avc: { format: "avc" } });
     for (var i = 0; i < total; i++){
@@ -2671,7 +3652,7 @@ async function exportOffline(res){
         var pct = Math.round(i / total * 100);
         var bar = $("#exportBar"), pe = $("#exportPct");
         if (bar) bar.style.width = pct + "%";
-        if (pe) pe.textContent = pct + "% · " + fmt(t) + " de " + fmt(project().duration);
+        if (pe) pe.textContent = pct + "% · " + fmt(t) + " de " + fmt(exportDuration());
       }
     }
     if (!state.exportCancel && !failure){ await enc.flush(); ok = true; }
@@ -2693,7 +3674,7 @@ async function exportOffline(res){
   var audio = null, audioNote = "";
   if (needsAudio()){
     var pe0 = $("#exportPct"); if (pe0) pe0.textContent = "Montando o som…";
-    try { var mix = await renderAudioMix(project().duration); if (mix) audio = await encodeAudio(mix); } catch(e){ audio = null; }
+    try { var mix = await renderAudioMix(exportDuration()); if (mix) audio = await encodeAudio(mix); } catch(e){ audio = null; }
     if (!audio) audioNote = "Não consegui montar o som deste projeto, então este vídeo saiu sem áudio.";
   }
   var blob = buildMp4(samples, desc, W, H, audio);
@@ -2709,17 +3690,20 @@ async function exportOffline(res){
 
 function exportMenu(){
   if (state.exporting) return;
-  var dur = project().duration;
-  /* padrão: modo com áudio; o rápido sem áudio fica abaixo até ganhar som */
-  var res = [480, 720, 1080].map(function(r){
-    return '<button class="btn primary" data-modal="export-video" data-res="' + r + '">' + r + 'p · rápido, com áudio</button>';
-  }).join("");
-  openModal('<h2>Exportar</h2><p>Vídeo de ' + fmtClock(dur) + '. Tamanho estimado:</p>' +
-    '<div class="row" style="margin-top:12px;flex-direction:column">' + res +
-    '<div class="row" style="margin-top:4px">' + [480, 720, 1080].map(function(r){ return '<button class="btn" data-modal="export-video-old" data-res="' + r + '">Modo antigo ' + r + 'p</button>'; }).join("") + '</div>' +
-    '<button class="btn" data-modal="export-project">Projeto para compartilhar (.json)</button>' +
-    '<button class="btn" data-modal="export-photo">Foto do ponto atual (PNG)</button>' +
-    '<button class="btn" data-modal="cancel">Cancelar</button></div>');
+  var dur = exportDuration();
+  function opt(modal, r, cls){
+    return '<button class="btn ' + cls + ' exp-opt" data-modal="' + modal + '" data-res="' + r + '"><span>' + r + 'p</span><small>~' +
+      exportMb(r).toFixed(1).replace(".", ",") + ' MB</small></button>';
+  }
+  var fast = [480, 720, 1080].map(function(r){ return opt("export-video", r, "primary"); }).join("");
+  var slow = [480, 720, 1080].map(function(r){ return opt("export-video-old", r, ""); }).join("");
+  openModal('<h2>Exportar</h2><p>Vídeo de ' + fmtClock(dur) + '. Escolha a resolução:</p>' +
+    '<p class="exp-sec">Com áudio · rápido</p><div class="exp-grid">' + fast + '</div>' +
+    '<p class="exp-sec">Modo antigo · tempo real, mais lento</p><div class="exp-grid">' + slow + '</div>' +
+    '<p class="exp-sec">Outros</p>' +
+    '<div class="exp-grid two"><button class="btn" data-modal="export-project">Projeto (.json)</button>' +
+    '<button class="btn" data-modal="export-photo">Foto do ponto (PNG)</button></div>' +
+    '<button class="btn" data-modal="cancel" style="margin-top:12px;width:100%">Cancelar</button>');
 }
 function exportPhoto(){
   setPlaying(false);
@@ -2750,7 +3734,7 @@ function hitLayer(pt){
     var l = layers()[i];
     if (!l.visible || l.type === "audio") continue;
     if (state.time < l.start || state.time > l.start + l.duration) continue;
-    var p = propsAt(l, state.time - l.start);
+    var p = effectiveProps(l, state.time, W, H);
     var box = layerBox(l, p, W, H);
     var dx = pt.x - p.x*W, dy = pt.y - p.y*H;
     var a = -p.rotation * Math.PI/180;
@@ -2759,7 +3743,26 @@ function hitLayer(pt){
   }
   return null;
 }
+/* alças das bordas esquerda/direita da camada selecionada: redimensionam (zoom) */
+function edgeHit(pt){
+  var l = selected();
+  if (!l || l.locked || !l.visible || l.type === "audio") return null;
+  var size = canvasSize(), W = size[0], H = size[1], u = W / 540;
+  var p = effectiveProps(l, state.time, W, H), box = layerBox(l, p, W, H);
+  var dx = pt.x - p.x*W, dy = pt.y - p.y*H, a = -p.rotation * Math.PI/180;
+  var lx = dx*Math.cos(a) - dy*Math.sin(a), ly = dx*Math.sin(a) + dy*Math.cos(a);
+  var reach = box.w/2 + 7;
+  if (Math.abs(ly) > 26*u) return null;
+  if (Math.abs(Math.abs(lx) - reach) > 26*u) return null;
+  return { dist: reach };
+}
 var pointers = new Map(), dragState = null;
+canvas.addEventListener("dblclick", function(){
+  var l = selected(); if (!l || l.type !== "text") return;
+  selectLayer(l.id, true);
+  state.cat = "edit"; renderSheet();
+  requestAnimationFrame(function(){ var ta = document.querySelector('textarea[data-field="text"]'); if (ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } });
+});
 canvas.addEventListener("pointerdown", function(e){
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
@@ -2770,6 +3773,12 @@ canvas.addEventListener("pointerdown", function(e){
     dragState = { mode:"pinch", dist: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y),
       angle: Math.atan2(pts[1].y-pts[0].y, pts[1].x-pts[0].x),
       scale: p.scale, rotation: p.rotation, committed:false };
+    return;
+  }
+  var eh = edgeHit(pt);
+  if (eh){
+    var sl = selected(), spp = currentProps(sl);
+    dragState = { mode:"edge", startDist: eh.dist, origScale: spp.scale, committed:false, moved:false };
     return;
   }
   var hit = hitLayer(pt);
@@ -2800,16 +3809,42 @@ canvas.addEventListener("pointermove", function(e){
     setProp(l, "scale", clamp(dragState.scale * dist / Math.max(10, dragState.dist), .05, 4));
     setProp(l, "rotation", dragState.rotation + (angle - dragState.angle) * 180/Math.PI);
     drawFrame();
+  } else if (dragState.mode === "edge"){
+    var ep = canvasPoint(e), es = canvasSize(), ew = es[0], eh2 = es[1];
+    var epp = currentProps(l), ea = -epp.rotation * Math.PI/180;
+    var ex = ep.x - epp.x*ew, ey = ep.y - epp.y*eh2;
+    var elx = ex*Math.cos(ea) - ey*Math.sin(ea);
+    setProp(l, "scale", clamp(dragState.origScale * Math.max(10, Math.abs(elx)) / dragState.startDist, .05, 4));
+    drawFrame();
   } else if (dragState.mode === "move"){
     var pt = canvasPoint(e);
-    setProp(l, "x", clamp(dragState.origX + (pt.nx - dragState.startNx), -.2, 1.2));
-    setProp(l, "y", clamp(dragState.origY + (pt.ny - dragState.startNy), -.2, 1.2));
+    var dnx = pt.nx - dragState.startNx, dny = pt.ny - dragState.startNy;
+    var par = l.parentId ? layerById(l.parentId) : null;
+    if (par && par.type === "null"){
+      /* camada vinculada: converte o arrasto para o espaço do ponto nulo */
+      var cs2 = canvasSize(), pp2 = effectiveProps(par, state.time, cs2[0], cs2[1]);
+      var base2 = l.parentBase || { scale:1, rotation:0 };
+      var ang2 = -(pp2.rotation - base2.rotation) * Math.PI / 180;
+      var ratio2 = Math.max(.0001, base2.scale) / Math.max(.0001, pp2.scale);
+      var pdx = dnx * cs2[0], pdy = dny * cs2[1];
+      dnx = (pdx * Math.cos(ang2) - pdy * Math.sin(ang2)) * ratio2 / cs2[0];
+      dny = (pdx * Math.sin(ang2) + pdy * Math.cos(ang2)) * ratio2 / cs2[1];
+      setProp(l, "x", clamp(dragState.origX + dnx, -.6, 1.6));
+      setProp(l, "y", clamp(dragState.origY + dny, -.6, 1.6));
+      snapGuides = [];
+    } else {
+      var sn = snapLayer(l, clamp(dragState.origX + dnx, -.2, 1.2),
+                            clamp(dragState.origY + dny, -.2, 1.2));
+      setProp(l, "x", sn.x); setProp(l, "y", sn.y);
+      snapGuides = sn.guides;
+    }
     drawFrame();
   }
 });
 function endPointer(e){
   pointers.delete(e.pointerId);
   if (pointers.size > 0) return;
+  snapGuides = [];
   if (dragState){
     if (dragState.committed) markEdited();
     if (dragState.mode === "empty"){
@@ -2836,9 +3871,90 @@ canvas.addEventListener("wheel", function(e){
 var tlScroll = $("#timelineScroll");
 /* a linha branca fica fixa no centro: o tempo é a posição da rolagem */
 var scrollLocked = false;
-function timeFromScroll(){
-  state.time = clamp(Math.round(tlScroll.scrollLeft / state.pxPerSec * EXPORT_FPS) / EXPORT_FPS, 0, project().duration);
+var scrubRaf = 0, lastScrubSync = 0;
+/* redesenha a prévia no máximo uma vez por quadro da tela, por mais
+   eventos de dedo que cheguem; o vídeo/áudio reposiciona no máximo
+   a cada 90ms durante o arrasto, em vez de a cada evento */
+function scheduleScrubRender(){
+  if (scrubRaf) return;
+  scrubRaf = requestAnimationFrame(function(){
+    scrubRaf = 0;
+    drawFrame();
+    var now = performance.now();
+    if (now - lastScrubSync > 90){ lastScrubSync = now; syncMedia(state.time, false); }
+    updatePlayhead();
+  });
+}
+function finishScrubRender(){
+  if (scrubRaf){ cancelAnimationFrame(scrubRaf); scrubRaf = 0; }
+  state.scrubbing = false; state.previewScale = 1;
   drawFrame(); syncMedia(state.time, false); updatePlayhead();
+}
+function timeFromScroll(){
+  /* tempo contínuo durante o movimento: nada de pular de quadro em quadro.
+     O encaixe no quadro (ou na marcação) acontece só no pouso, deslizando. */
+  state.time = clamp(tlScroll.scrollLeft / state.pxPerSec, 0, project().duration);
+  $("#playhead").style.left = (state.time * state.pxPerSec) + "px";
+  scheduleScrubRender();
+}
+/* alcance do ímã: metade da largura do marcador (o pino com a seta para
+   baixo), ou seja, ele gruda quando a linha entra na largura do marcador */
+function markerSnapHalf(){
+  var pin = document.querySelector(".marker-pin");
+  return pin && pin.offsetWidth ? pin.offsetWidth / 2 : 13;
+}
+/* pouso: desliza até o quadro mais próximo (ou até a marcação, se estiver perto) */
+function settleTimeline(){
+  cancelAnimationFrame(flingId); flingId = null;
+  var pps = state.pxPerSec, from = tlScroll.scrollLeft;
+  var target = Math.round(from / pps * EXPORT_FPS) / EXPORT_FPS * pps;
+  var snapHalf = markerSnapHalf();
+  markers().forEach(function(m){
+    if (Math.abs(m * pps - from) <= snapHalf) target = m * pps;
+  });
+  target = clamp(target, 0, project().duration * pps);
+  if (Math.abs(target - from) < .6){
+    scrollLocked = false;
+    state.time = clamp(target / pps, 0, project().duration);
+    tlScroll.scrollLeft = target;
+    finishScrubRender();
+    return;
+  }
+  scrollLocked = true;
+  var start = performance.now(), durMs = 150;
+  flingId = requestAnimationFrame(function step(now){
+    var k = clamp((now - start) / durMs, 0, 1), e = 1 - Math.pow(1 - k, 3);
+    tlScroll.scrollLeft = from + (target - from) * e;
+    timeFromScroll();
+    if (k < 1) flingId = requestAnimationFrame(step);
+    else {
+      flingId = null; scrollLocked = false;
+      state.time = clamp(target / pps, 0, project().duration);
+      finishScrubRender();
+    }
+  });
+}
+/* tocar num ponto da régua desliza até lá, em vez de teleportar */
+function smoothSeek(t){
+  pauseForGesture();
+  state.scrubbing = true; state.previewScale = .55;
+  var target = clamp(Math.round(t * EXPORT_FPS) / EXPORT_FPS, 0, project().duration);
+  var pps = state.pxPerSec, from = tlScroll.scrollLeft, to = target * pps;
+  if (Math.abs(to - from) < 2){ state.scrubbing = false; state.previewScale = 1; seek(target); return; }
+  cancelAnimationFrame(flingId);
+  scrollLocked = true;
+  var start = performance.now(), durMs = clamp(170 + Math.abs(to - from) * .12, 170, 340);
+  flingId = requestAnimationFrame(function step(now){
+    var k = clamp((now - start) / durMs, 0, 1), e = 1 - Math.pow(1 - k, 3);
+    tlScroll.scrollLeft = from + (to - from) * e;
+    timeFromScroll();
+    if (k < 1) flingId = requestAnimationFrame(step);
+    else {
+      flingId = null; scrollLocked = false;
+      state.time = target;
+      finishScrubRender();
+    }
+  });
 }
 /* ímã: perto de uma marcação (≈7px) a linha do tempo "gruda" nela */
 function snapPx(px){
@@ -2882,7 +3998,7 @@ tlScroll.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 
 tlScroll.addEventListener("pointerdown", function(e){
   if (e.button > 0) return;
-  cancelAnimationFrame(flingId); scrollLocked = false;
+  cancelAnimationFrame(flingId); flingId = null; scrollLocked = false;
   tlPts.set(e.pointerId, { x:e.clientX, y:e.clientY });
   try { tlScroll.setPointerCapture(e.pointerId); } catch(err){}
   e.preventDefault();
@@ -2933,8 +4049,10 @@ tlScroll.addEventListener("click", function(e){
   /* um arrasto que começou na régua ou num clipe não conta como toque no vazio */
   if (tlDownTarget && tlDownTarget.closest && tlDownTarget.closest("[data-clip],[data-kfi],#ruler,.marker-pin,[data-handle]")) return;
   if (!state.selectedId && !state.multi.length) return;
-  state.selectedId = null; state.multi = []; state.sheet = null; state.cat = null;
-  renderAll();
+  keepTimelineX(function(){
+    state.selectedId = null; state.multi = []; state.sheet = null; state.cat = null;
+    renderAll();
+  });
 });
 
 /* segurou uma marcação: ela passa a seguir o dedo */
@@ -2997,7 +4115,8 @@ function startPinch(){
   var left = tlScroll.getBoundingClientRect().left;
   var mid = (p[0].x + p[1].x) / 2 - left;
   tlGes = { mode:"pinch", dist: Math.max(20, Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y)),
-    pps: state.pxPerSec, time: (tlScroll.scrollLeft + mid) / state.pxPerSec, raf:0 };
+    pps: state.pxPerSec, smoothPps: state.pxPerSec, targetPps: state.pxPerSec,
+    time: (tlScroll.scrollLeft + mid) / state.pxPerSec, raf:0 };
 }
 
 function applyPinch(){
@@ -3007,7 +4126,9 @@ function applyPinch(){
   var p = Array.from(tlPts.values());
   var mid = (p[0].x + p[1].x) / 2 - tlScroll.getBoundingClientRect().left;
   var dist = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
-  setZoom(g.pps * dist / g.dist);
+  g.targetPps = clamp(g.pps * dist / g.dist, MIN_PPS, MAX_PPS);
+  g.smoothPps += (g.targetPps - g.smoothPps) * .45;
+  if (Math.abs(g.smoothPps - state.pxPerSec) / state.pxPerSec > .002) setZoom(g.smoothPps);
 
 }
 
@@ -3063,7 +4184,9 @@ function dragEdit(g, x){
     ensureDuration();
     if (el){ el.style.left = (l.start * pps) + "px"; el.style.width = Math.max(30, l.duration * pps) + "px"; }
     var need = project().duration * pps + 90 + tlScroll.clientWidth / 2;
-    if (need > $("#tlInner").offsetWidth){ $("#tlInner").style.width = need + "px"; $("#ruler").style.width = need + "px"; }
+    if (need > $("#tlInner").offsetWidth){ $("#tlInner").style.width = need + "px"; }
+    /* a régua termina junto com a última camada, sem vazio depois dos riscos */
+    $("#ruler").style.width = Math.max(60, contentEnd() * pps + 40) + "px";
   }
   drawFrame(); updatePlayhead();
 }
@@ -3073,11 +4196,15 @@ function isEditing(g){ return !!g && (g.mode === "move" || g.mode === "kf" || g.
 /* rola sozinho quando o dedo chega na borda enquanto arrasta */
 function edgeLoop(){
   cancelAnimationFrame(edgeId);
-  edgeId = requestAnimationFrame(function step(){
+  var last = performance.now();
+  edgeId = requestAnimationFrame(function step(now){
     var g = tlGes;
     if (!isEditing(g)) return;
+    var dt = Math.min(40, now - last); last = now;
     var r = tlScroll.getBoundingClientRect();
-    var v = g.lx > r.right - 28 ? 6 : (g.lx < r.left + 28 ? -6 : 0);
+    var over = g.lx > r.right - 28 ? (g.lx - (r.right - 28)) / 28
+             : (g.lx < r.left + 28 ? -((r.left + 28) - g.lx) / 28 : 0);
+    var v = clamp(over, -1, 1) * .55 * dt;
     if (v && Math.abs(g.lx - g.x) > SLOP){
       var before = tlScroll.scrollLeft;
       tlScroll.scrollLeft += v;
@@ -3105,18 +4232,46 @@ tlScroll.addEventListener("pointermove", function(e){
       g.origStart = l.start; g.origDur = l.duration; g.origOffset = l.offset || 0;
       g.startTime = (g.x - $("#tlInner").getBoundingClientRect().left) / state.pxPerSec;
       edgeLoop();
-    } else { g.mode = "pan"; scrollLocked = true; }               /* arrastar rápido: move a linha do tempo */
+    } else {
+      /* arrastar: move a linha do tempo. A origem recomeça aqui, para a
+         linha não dar o salto dos primeiros pixels; e o eixo trava no
+         sentido dominante, para o dedo não arrastar as trilhas junto. */
+      g.mode = "pan"; scrollLocked = true;
+      g.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+      g.snapHalf = markerSnapHalf();
+      if (g.axis === "x"){ state.scrubbing = true; state.previewScale = .55; }
+      g.x = e.clientX; g.y = e.clientY;
+      g.sl = tlScroll.scrollLeft; g.st = tlScroll.scrollTop;
+      g.samples = [{ x:e.clientX, y:e.clientY, t:e.timeStamp }];
+      dx = 0; dy = 0;
+    }
   }
 
-  var dtm = Math.max(1, e.timeStamp - g.stamp);
-  g.vx = (e.clientX - g.lx) / dtm; g.vy = (e.clientY - g.ly) / dtm;
   g.lx = e.clientX; g.ly = e.clientY; g.stamp = e.timeStamp;
-
-  if (g.mode === "pan"){ tlScroll.scrollLeft = snapPx(g.sl - dx); tlScroll.scrollTop = g.st - dy; timeFromScroll(); }
-  else if (g.mode === "scrub") seek(snapPx(timeFromX(e.clientX) * state.pxPerSec) / state.pxPerSec);
+  if (g.mode === "pan"){
+    g.samples.push({ x:e.clientX, y:e.clientY, t:e.timeStamp });
+    while (g.samples.length > 2 && e.timeStamp - g.samples[0].t > 120) g.samples.shift();
+    if (g.axis === "x"){
+      var raw = g.sl - dx, snapped = raw;
+      markers().forEach(function(mk){
+        var mp = mk * state.pxPerSec;
+        if (Math.abs(raw - mp) <= g.snapHalf) snapped = mp;
+      });
+      tlScroll.scrollLeft = snapped; timeFromScroll();
+    }
+    else tlScroll.scrollTop = g.st - dy;
+  }
   else if (g.mode === "marker") moveMarker(g, e.clientX);
   else dragEdit(g, e.clientX);
 });
+/* velocidade do dedo nos últimos ~100ms (um evento só é ruído) */
+function gestureVelocity(g, endStamp){
+  var s = (g.samples || []).filter(function(p){ return endStamp - p.t <= 100; });
+  if (s.length < 2) return { vx:0, vy:0 };
+  var a = s[0], b = s[s.length - 1], dt = b.t - a.t;
+  if (dt < 16 || endStamp - b.t > 60) return { vx:0, vy:0 };
+  return { vx: clamp((b.x - a.x) / dt, -3.2, 3.2), vy: clamp((b.y - a.y) / dt, -3.2, 3.2) };
+}
 
 function finishEdit(g){
   $("#timeBalloon").classList.remove("moving");
@@ -3126,13 +4281,20 @@ function finishEdit(g){
   renderAll();
 }
 
-function fling(vx, vy){
+function fling(vx, vy, horizontal){
+  scrollLocked = true;
   var last = performance.now();
   flingId = requestAnimationFrame(function step(now){
     var dt = Math.min(40, now - last); last = now;
-    tlScroll.scrollLeft -= vx * dt; tlScroll.scrollTop -= vy * dt; timeFromScroll();
-    var k = Math.pow(.995, dt); vx *= k; vy *= k;
-    if (Math.abs(vx) + Math.abs(vy) > .04) flingId = requestAnimationFrame(step); else scrollLocked = false;
+    var beforeL = tlScroll.scrollLeft, beforeT = tlScroll.scrollTop;
+    if (vx) tlScroll.scrollLeft -= vx * dt;
+    if (vy) tlScroll.scrollTop -= vy * dt;
+    if (vx && tlScroll.scrollLeft === beforeL) vx = 0;   /* bateu na ponta */
+    if (vy && tlScroll.scrollTop === beforeT) vy = 0;
+    if (horizontal) timeFromScroll();
+    var k = Math.exp(-dt / 240); vx *= k; vy *= k;
+    if (Math.hypot(vx, vy) > .025) flingId = requestAnimationFrame(step);
+    else { flingId = null; if (horizontal) settleTimeline(); else scrollLocked = false; }
   });
 }
 
@@ -3144,6 +4306,7 @@ function endTl(e){
   if (!g) return;
   if (g.mode === "pinch"){
     cancelAnimationFrame(g.raf);
+    if (g.targetPps) setZoom(g.targetPps);
     tlGes = null;                        /* o dedo que sobrar não faz nada */
     if (state.sheet === "settings") renderSheet();
     return;
@@ -3154,7 +4317,12 @@ function endTl(e){
   var cancelled = e.type === "pointercancel";
 
   if (g.mode === "pan"){
-    if (!cancelled && e.timeStamp - g.stamp < 60) fling(g.vx, g.vy); else scrollLocked = false;
+    var vel = cancelled ? { vx:0, vy:0 } : gestureVelocity(g, e.timeStamp);
+    if (g.axis === "x"){
+      if (Math.abs(vel.vx) >= .08) fling(vel.vx, 0, true);
+      else settleTimeline();
+    } else if (Math.abs(vel.vy) >= .08) fling(0, vel.vy, false);
+    else scrollLocked = false;
   } else if (isEditing(g)){
     finishEdit(g);
   } else if (g.mode === "marker"){
@@ -3163,16 +4331,17 @@ function endTl(e){
   } else if (g.mode === "pending" && !cancelled){   /* toque simples */
     if (g.ruler){
       /* no preview da camada o toque só sai do preview (feito em rulerTap) */
-      if (!rulerExited && !$("#app").classList.contains("sheet-inline")){ var rt = snapTick(timeFromX(e.clientX)); pauseForGesture(); seek(rt); }
+      if (!rulerExited && !state.sheet){ /* com painel aberto, tocar na régua só sai do painel e não move a linha */ smoothSeek(snapTick(timeFromX(e.clientX))); }
     }
-    else if (g.marker != null) seek(g.marker);
+    else if (g.marker != null){ if (state.sheet) keepTimelineX(function(){ seek(g.marker); }); else seek(g.marker); }
     else if (g.layer){
       if (g.layer.id !== state.selectedId) selectLayer(g.layer.id, false);
       if (g.kfi >= 0){ pauseForGesture(); seek(g.layer.start + g.layer.keyframes[g.kfi].t); }
       /* já no preview da camada: tocar noutro clipe sai do preview e mantém a seleção */
       if ($("#app").classList.contains("sheet-inline")) closeSheet(false);
       else openLayerSheet();
-    } else seek(timeFromX(e.clientX));
+    } else if (state.sheet){ /* no painel, toque no vazio não move o playhead: a linha continua centralizada */ }
+    else smoothSeek(timeFromX(e.clientX));
   }
 }
 tlScroll.addEventListener("pointerup", endTl);
@@ -3311,7 +4480,7 @@ function flushPending(){
 }
 panelBody.addEventListener("input", function(e){
   var el = e.target, kind = el.dataset.kind, field = el.dataset.field;
-  if (!kind || !field) return;
+  if (!kind || !field || kind === "parent") return;
   var l = selected();
   var out = el.closest(".ctrl") && el.closest(".ctrl").querySelector("output");
   if (out) out.textContent = el.value + (el.dataset.unit || "");
@@ -3342,6 +4511,7 @@ panelBody.addEventListener("input", function(e){
   } else if (kind === "layerNum"){
     var nv = parseFloat(el.value);
     if (field === "tintAlphaPct") l.tintAlpha = nv/100;
+    else if (field === "guideSizePct") l.guideSize = nv/100;
     else l[field] = nv;
     drawFrame();
   } else if (kind === "effect"){
@@ -3377,6 +4547,15 @@ panelBody.addEventListener("change", function(e){
   if (el.dataset.kind === "speed" && selected()){
     state.pendingSnap = null;
     setSpeed(selected(), parseFloat(el.value)/100);
+    return;
+  }
+  if (el.dataset.kind === "parent" && selected()){
+    flushPending();
+    var par = el.value ? layerById(el.value) : null;
+    if (par && linkCreatesCycle(selected(), par)){ toast("Esse vínculo criaria um ciclo"); renderSheet(); return; }
+    linkToNull(selected(), par);
+    markEdited(); renderAll(); drawFrame();
+    toast(par ? "Vinculada a " + par.name : "Desvinculada do ponto nulo");
     return;
   }
   if (el.dataset.kind === "transition" && selected()){
@@ -3417,6 +4596,18 @@ panelBody.addEventListener("click", function(e){
     case "add-audio": $("#audioInput").click(); break;
     case "add-text": addText(); break;
     case "add-shape": addShape(btn.dataset.shape || "rect"); break;
+    case "add-forma": openFormaModal(); break;
+    case "add-null": addNull(); break;
+    case "toggle-link": {
+      var target = layerById(btn.dataset.id);
+      if (!l || !target) break;
+      if (target.parentId !== l.id && linkCreatesCycle(target, l)){ toast("Esse vínculo criaria um ciclo"); break; }
+      commit();
+      if (target.parentId === l.id){ linkToNull(target, null); toast(dispName(target) + " desvinculada"); }
+      else { linkToNull(target, l); toast(dispName(target) + " vinculada a " + l.name); }
+      markEdited(); renderAll(); drawFrame();
+      break;
+    }
     case "close-sheet": closeSheet(state.sheet === "layer"); break;
     case "back-cat": state.cat = (state.cat && state.cat.indexOf("fxc-") === 0) ? "efeitos" : null; renderSheet(); panelBody.scrollTop = 0; break;
     case "fx-toggle": {
@@ -3436,8 +4627,20 @@ panelBody.addEventListener("click", function(e){
     case "cat": state.cat = btn.dataset.cat; renderSheet(); panelBody.scrollTop = 0; break;
     case "mv-tool": state.mvTool = btn.dataset.tool; renderSheet(); break;
     case "mv-mode": state.mvMode = btn.dataset.mode; renderSheet(); break;
-    case "toggle-around": state.showAround = !state.showAround; renderSheet(); drawFrame(); break;
     case "curve-reset": if (l && l.keyframes[state.mvKf]){ commit(); l.keyframes[state.mvKf].easing = "bez:0,0,1,1"; markEdited(); renderSheet(); drawFrame(); } break;
+    case "curve-group": state.curveGroup = btn.dataset.group; renderSheet(); break;
+    case "curve-copy": if (l && l.keyframes[state.mvKf]){
+      state.curvaCopiada = l.keyframes[state.mvKf].easing;
+      try { localStorage.setItem("editor-de-video:curva", state.curvaCopiada); } catch(e){}
+      toast("Curva copiada");
+    } break;
+    case "curve-paste": {
+      if (cpHeld){ cpHeld = false; break; }   /* segurou: já copiou, não cola */
+      var cvp = state.curvaCopiada;
+      try { cvp = cvp || localStorage.getItem("editor-de-video:curva"); } catch(e){}
+      if (!cvp){ toast("Copie uma curva primeiro"); break; }
+      if (l && l.keyframes[state.mvKf]){ commit(); l.keyframes[state.mvKf].easing = cvp; markEdited(); renderSheet(); drawFrame(); toast("Curva colada"); }
+    } break;
     case "curve-next": if (l && l.keyframes[state.mvKf]){
       var seq = ["suave","entrada","saida","linear"], cur = l.keyframes[state.mvKf].easing;
       commit(); l.keyframes[state.mvKf].easing = seq[(seq.indexOf(cur) + 1) % seq.length]; markEdited(); renderSheet(); drawFrame();
@@ -3446,9 +4649,13 @@ panelBody.addEventListener("click", function(e){
     case "easing": if (l && l.keyframes[state.mvKf]){ commit(); l.keyframes[state.mvKf].easing = btn.dataset.easing; markEdited(); renderSheet(); drawFrame(); } break;
     case "trim-start": trimSelected("start"); break;
     case "trim-end": trimSelected("end"); break;
+    case "bulk-tools": openBulk(); break;
+    case "extend-start": extendSelected("start"); break;
+    case "extend-end": extendSelected("end"); break;
     case "speed-preset": setSpeed(l, parseFloat(btn.dataset.speed)); break;
     case "blend": if (l){ commit(); l.blend = btn.dataset.blend; markEdited(); renderAll(); } break;
     case "tint-off": if (l){ commit(); l.tintAlpha = 0; markEdited(); renderAll(); } break;
+    case "set-color": if (l){ commit(); applyColor(l, btn.dataset.field, btn.dataset.value); markEdited(); renderAll(); } break;
     case "layer-up": if (l) moveLayer(l.id, -1); break;
     case "layer-down": if (l) moveLayer(l.id, 1); break;
     case "loop-toggle": state.loop = !state.loop; renderSheet(); toast(state.loop ? "Repetição ligada" : "Repetição desligada"); break;
@@ -3469,11 +4676,20 @@ panelBody.addEventListener("click", function(e){
         commit(); pauseAllMedia();
         var fmtKeep = project().format;
         state.project = blankProject(); state.project.format = fmtKeep;
-        state.selectedId = null; state.time = 0; state.sheet = "add"; state.cat = null; renderAll();
+        state.selectedId = null; state.time = 0; state.sheet = null; state.cat = null; renderAll();
+        setAddMenu(true);
         toast("Projeto limpo — adicione sua primeira camada");
       }); break;
     case "split": splitSelected(); break;
     case "duplicate": duplicateSelected(); break;
+    case "flip-h": if (l){ commit(); l.flipH = !l.flipH; markEdited(); renderAll(); drawFrame(); } break;
+    case "flip-v": if (l){ commit(); l.flipV = !l.flipV; markEdited(); renderAll(); drawFrame(); } break;
+    case "cover": if (l){
+      commit();
+      var cs = canvasSize(), bx = layerBox(l, currentProps(l), cs[0], cs[1]);
+      var f = Math.max(cs[0] / Math.max(1, bx.w), cs[1] / Math.max(1, bx.h));
+      l.x = .5; l.y = .5; l.scale = l.scale * f; markEdited(); renderAll(); drawFrame();
+    } break;
     case "delete": deleteSelected(); break;
     case "toggle-visible": if (l){ commit(); l.visible = !l.visible; markEdited(); renderAll(); } break;
     case "toggle-lock": if (l){ commit(); l.locked = !l.locked; markEdited(); renderAll(); } break;
@@ -3482,13 +4698,16 @@ panelBody.addEventListener("click", function(e){
     case "toggle-mute": if (l){ commit(); l.muted = !l.muted; markEdited(); renderAll(); syncMedia(state.time, state.playing); } break;
     case "align": if (l){ commit(); l.align = btn.dataset.align; markEdited(); renderAll(); } break;
     case "shape": if (l){ commit(); l.shape = btn.dataset.shape; markEdited(); renderAll(); } break;
+    case "font-tab": state.fontTab = btn.dataset.tab; renderSheet(); break;
+    case "font": if (l){ commit(); l.font = btn.dataset.font; if (document.fonts) document.fonts.load('40px "' + l.font + '"').then(function(){ drawFrame(); }).catch(function(){}); markEdited(); renderAll(); } break;
     case "shape-solid": if (l){ commit(); l.color2 = ""; markEdited(); renderAll(); } break;
     case "center": if (l){ commit(); setProp(l, "x", .5); setProp(l, "y", .5); markEdited(); renderAll(); } break;
     case "reset-transform":
       if (l){ commit(); l.x = .5; l.y = .5; l.scale = 1; l.rotation = 0; l.opacity = 1; markEdited(); renderAll(); } break;
-    case "add-kf": addKeyframeHere(); break;
+    case "add-kf": if (kfHeld){ kfHeld = false; break; } addKeyframeHere(); break;
     case "clear-kfs": if (l){ commit(); l.keyframes = []; markEdited(); renderAll(); toast("Keyframes apagados"); } break;
     case "preset": applyPreset(btn.dataset.preset); break;
+    case "anim-edit": openAnimEditor(); break;
     case "fx-preset": {
       if (!l) break;
       commit();
@@ -3524,15 +4743,16 @@ panelBody.addEventListener("pointerdown", function(e){
 function mvMove(e){
   var d = mvDrag, l = d.l;
   if (d.kind === "pad"){
-    setProp(l, "x", clamp((e.clientX - d.r.left) / d.r.width, -.2, 1.2));
-    setProp(l, "y", clamp((e.clientY - d.r.top) / d.r.height, -.2, 1.2));
+    var sp = snapLayer(l, clamp((e.clientX - d.r.left) / d.r.width, -.2, 1.2), clamp((e.clientY - d.r.top) / d.r.height, -.2, 1.2));
+    setProp(l, "x", sp.x); setProp(l, "y", sp.y);
+    snapGuides = sp.guides;
   } else if (d.kind === "dial"){
     var ang = Math.atan2(e.clientY - d.cy, e.clientX - d.cx) * 180 / Math.PI;
     if (d.lastAng != null){ var dl = ang - d.lastAng; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; d.rot += dl; }
     d.lastAng = ang;
     setProp(l, "rotation", d.rot);
   } else if (d.kind === "scale"){
-    setProp(l, "scale", clamp(d.p.scale * Math.exp((e.clientX - d.sx) / 160), .1, 3));
+    setProp(l, "scale", clamp(d.p.scale * Math.exp(-(e.clientX - d.sx) / 160), .1, 3));
   } else {
     setProp(l, "opacity", clamp((e.clientX - d.r.left) / d.r.width, 0, 1));
   }
@@ -3543,7 +4763,7 @@ function mvMove(e){
   } else if (d.kind === "dial"){
     d.z.querySelector(".dial-hand").style.transform = "rotate(" + pp.rotation + "deg)";
   } else {
-    d.z.querySelector(".zthumb").style.left = ((d.kind === "op" ? pp.opacity : zPos(pp.scale)) * 100) + "%";
+    d.z.querySelector(".zthumb").style.left = ((d.kind === "op" ? pp.opacity : 1 - zPos(pp.scale)) * 100) + "%";
   }
   var rd = document.getElementById("mvRead");
   if (rd) rd.textContent = mvText(pp, d.kind === "pad" ? "move" : d.kind === "dial" ? "rot" : d.kind === "scale" ? "scale" : "op");
@@ -3551,6 +4771,7 @@ function mvMove(e){
 }
 document.addEventListener("pointermove", function(e){ if (mvDrag) mvMove(e); });
 function endMv(){
+  snapGuides = [];
   if (!mvDrag) return;
   if (mvDrag.moved){ markEdited(); renderTimeline(); }
   mvDrag = null;
@@ -3622,17 +4843,134 @@ document.addEventListener("pointerup", function(){
 /* segurar um ícone mostra o título dele; não abre o botão */
 var iconHoldTimer = null, iconHeld = false;
 document.addEventListener("pointerdown", function(e){
-  var b = e.target.closest(".cat-card, .quick-btn");
+  var b = e.target.closest(".cat-card, .quick-btn, .ibtns .ibtn[data-modal], .anim-btn[data-preset]");
   iconHeld = false; clearTimeout(iconHoldTimer);
   if (!b) return;
+  var hx = e.clientX, hy = e.clientY;
   iconHoldTimer = setTimeout(function(){
     iconHeld = true; vibrate();
-    toast(b.getAttribute("aria-label") || b.title || "");
+    showHoldTip(b);
+    catDrag = { el: b, sx: hx, sy: hy, on: false };
   }, 450);
 }, true);
 ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-  document.addEventListener(ev, function(){ clearTimeout(iconHoldTimer); }, true);
+  document.addEventListener(ev, function(){ clearTimeout(iconHoldTimer); removeHoldTip(); }, true);
 });
+function showHoldTip(b){
+  removeHoldTip();
+  var r = b.getBoundingClientRect(), t = document.createElement("div");
+  t.className = "hold-tip"; t.id = "holdTip";
+  t.textContent = b.getAttribute("aria-label") || b.title || "";
+  t.style.left = (r.left + r.width / 2) + "px"; t.style.top = Math.max(8, r.top - 42) + "px";
+  document.body.appendChild(t);
+}
+function removeHoldTip(){ var t = document.getElementById("holdTip"); if (t) t.remove(); }
+document.addEventListener("contextmenu", function(e){
+  if (e.target.closest && e.target.closest(".cat-card, .quick-btn, .ibtns .ibtn[data-modal], .anim-btn[data-preset]")) e.preventDefault();
+}, true);
+/* botão de keyframe: toque marca/apaga o do playhead; segurar abre a lixeira da camada */
+var kfHeld = false, kfTimer = null;
+document.addEventListener("pointerdown", function(e){
+  kfHeld = false; clearTimeout(kfTimer);
+  if (!(e.target.closest && e.target.closest('[data-action="add-kf"]'))) return;
+  var l0 = selected(); if (!l0) return;
+  kfTimer = setTimeout(function(){
+    kfHeld = true; vibrate();
+    openModal('<div class="kf-modal"><div class="kf-ico">' + icon("trash",26) + '</div>' +
+      '<h2 class="kf-title">Apagar keyframes</h2>' +
+      '<p class="kf-sub">Esta camada tem ' + l0.keyframes.length + ' keyframe(s). Todos serão apagados.</p>' +
+      '<button class="kf-del" data-modal="kf-clear-all">' + icon("trash",18) + '<span>Apagar todos</span></button>' +
+      '<button class="kf-cancel" data-modal="cancel">Cancelar</button></div>');
+  }, 450);
+}, true);
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  document.addEventListener(ev, function(){ clearTimeout(kfTimer); }, true);
+});
+$("#modal").addEventListener("click", function(e){
+  var m = e.target.closest && e.target.closest('[data-modal="kf-clear-all"]');
+  if (!m) return;
+  var l1 = selected();
+  if (l1){ commit(); l1.keyframes = []; markEdited(); renderAll(); toast("Keyframes apagados"); }
+  $("#modalBack").classList.remove("open");
+});
+/* botão de copiar/colar: toque cola, segurar copia */
+var cpHeld = false, cpTimer = null;
+function copyCurveNow(){
+  var l = selected(); if (!l || !l.keyframes.length) return;
+  var k = l.keyframes[mvKfIndex(l)]; if (!k) return;
+  state.curvaCopiada = k.easing;
+  try { localStorage.setItem("editor-de-video:curva", k.easing); } catch(e){}
+  toast("Curva copiada");
+}
+document.addEventListener("pointerdown", function(e){
+  cpHeld = false; clearTimeout(cpTimer);
+  if (!(e.target.closest && e.target.closest("[data-cp]"))) return;
+  cpTimer = setTimeout(function(){ cpHeld = true; vibrate(); copyCurveNow(); }, 450);
+}, true);
+["pointerup","pointercancel"].forEach(function(ev){ document.addEventListener(ev, function(){ clearTimeout(cpTimer); }, true); });
+/* gráfico de cor: arrastar no quadrado (saturação/brilho) e na barra (matiz) */
+var pickDrag = null;
+function movePick(e){
+  var l = selected(); if (!l || !pickDrag) return;
+  var z = pickDrag.el, r = z.getBoundingClientRect();
+  var x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
+  var P = state.pick || {h:0,s:1,v:1};
+  if (z.dataset.pick === "sv"){ P.s = x; P.v = 1 - y; } else { P.h = x * 360; }
+  state.pick = P;
+  applyColor(l, z.dataset.field, hsvToHex(P.h, P.s, P.v));
+  drawFrame();
+}
+document.addEventListener("pointerdown", function(e){
+  var z = e.target.closest && e.target.closest("[data-pick]");
+  if (!z || !selected()) return;
+  commit(); pickDrag = { el: z }; movePick(e); e.stopPropagation(); e.preventDefault();
+}, true);
+document.addEventListener("pointermove", function(e){ if (pickDrag){ movePick(e); e.preventDefault(); } }, { passive: false });
+["pointerup","pointercancel"].forEach(function(ev){
+  document.addEventListener(ev, function(){ if (pickDrag){ pickDrag = null; markEdited(); renderSheet(); } }, true);
+});
+/* ícone segurado pode ser arrastado para trocar de lugar com outro */
+var catDrag = null;
+document.addEventListener("pointermove", function(e){
+  if (!catDrag) return;
+  var el = catDrag.el, dx = e.clientX - catDrag.sx, dy = e.clientY - catDrag.sy;
+  if (!catDrag.on){
+    if (Math.hypot(dx, dy) < 6) return;
+    catDrag.on = true; el.classList.add("cat-dragging");
+    el.style.pointerEvents = "none"; /* o botão não pode ficar debaixo do dedo, senão nunca acha o outro */
+  }
+  el.style.transform = "translate(" + dx + "px," + dy + "px)";
+  var t = document.elementFromPoint(e.clientX, e.clientY);
+  var tgt = t && t.closest ? t.closest(".cat-card, .quick-btn, .ibtns .ibtn[data-modal], .anim-btn[data-preset]") : null;
+  if (tgt && tgt !== el && tgt.parentNode === el.parentNode){
+    var grid = el.parentNode, kids = Array.from(grid.children);
+    if (kids.indexOf(el) < kids.indexOf(tgt)) grid.insertBefore(el, tgt.nextSibling); else grid.insertBefore(el, tgt);
+    el.style.transform = ""; catDrag.sx = e.clientX; catDrag.sy = e.clientY;
+  }
+  e.preventDefault();
+}, { passive: false });
+function finishCatDrag(){
+  if (!catDrag) return;
+  var d = catDrag; catDrag = null;
+  d.el.style.transform = ""; d.el.style.pointerEvents = ""; d.el.classList.remove("cat-dragging");
+  if (d.on){
+    var isQuick = d.el.classList.contains("quick-btn"), isBulk = d.el.classList.contains("ibtn"),
+        isAnim = d.el.classList.contains("anim-btn"),
+        isNullGrid = d.el.parentNode.classList.contains("null-grid");
+    var visible = Array.from(d.el.parentNode.children).map(function(c){
+      return isQuick ? c.dataset.quick : isBulk ? c.dataset.modal : isAnim ? c.dataset.preset : c.dataset.cat;
+    }).filter(Boolean);
+    if (isAnim) saveAnimSelected(visible);
+    else if (isQuick) saveOrder("quick", "editor-de-video:ordem-rapida", mergeVisibleOrder(quickOrder(), visible));
+    else if (isBulk) saveOrder("bulk", "editor-de-video:ordem-ferramentas", mergeVisibleOrder(bulkOrder(), visible));
+    else if (isNullGrid) saveOrder("catNull", "editor-de-video:ordem-cat-nulo", mergeVisibleOrder(nullCatOrder(), visible));
+    else saveOrder("cat", "editor-de-video:ordem-cat", mergeVisibleOrder(catOrder(), visible));
+    var anim = d.el.parentNode.querySelector(".anim-card"); if (anim) d.el.parentNode.appendChild(anim);
+    setTimeout(function(){ iconHeld = false; }, 350);
+  }
+}
+document.addEventListener("pointerup", finishCatDrag, true);
+document.addEventListener("pointercancel", finishCatDrag, true);
 document.addEventListener("click", function(e){
   if (!iconHeld) return;
   iconHeld = false; e.stopPropagation(); e.preventDefault();
@@ -3720,12 +5058,15 @@ document.addEventListener("pointermove", function(e){
     drawFrame();
     return;
   }
-  seek(d.t0 - (e.clientX - d.sx) / d.w * d.map.span);
+  state.scrubbing = true; state.previewScale = .55;
+  seek(d.t0 - (e.clientX - d.sx) / d.w * d.map.span, false, false);
 });
 document.addEventListener("pointerup", function(e){
   var d = miniDrag; miniDrag = null;
   if (!d) return;
   if (d.edge){ renderSheet(); return; }
+  state.scrubbing = false; state.previewScale = 1;
+  if (Math.abs(e.clientX - d.sx) >= 6) seek(state.time); else drawFrame();
   /* toque (sem arrastar) no risco do tempo sai da prévia da camada */
   if (d.ruler && Math.abs(e.clientX - d.sx) < 6) closeSheet(false);
 });
@@ -3771,7 +5112,25 @@ function startEditor(){
   state.history = []; state.future = []; state.selectedId = null; state.sheet = null; state.cat = null; state.time = 0;
   renderAll(); updateUndoBtns();
 }
-$("#fabAdd").addEventListener("click", function(){ openSheet("add"); });
+$("#fabAdd").addEventListener("click", function(e){
+  e.stopPropagation();
+  setAddMenu(!$("#addMenu").classList.contains("open"));
+});
+$("#addMenu").addEventListener("click", function(e){
+  var b = e.target.closest("[data-add]");
+  if (!b) return;
+  closeAddMenu();
+  if (b.dataset.add === "media") $("#mediaInput").click();
+  else if (b.dataset.add === "audio") $("#audioInput").click();
+  else if (b.dataset.add === "text") addText();
+  else if (b.dataset.add === "forma") openFormaModal();
+  else if (b.dataset.add === "null") addNull();
+});
+document.addEventListener("click", function(e){
+  if (!$("#addMenu").classList.contains("open")) return;
+  if (e.target.closest && (e.target.closest("#addMenu") || e.target.closest("#fabAdd"))) return;
+  closeAddMenu();
+});
 $("#homeBtn").innerHTML = icon("back", 23);
 $("#homeBtn").addEventListener("click", function(){
   setPlaying(false); saveProject();
@@ -3830,7 +5189,7 @@ document.addEventListener("keydown", function(e){
   else if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey){ toggleMarkerHere(); }
   else if (e.key === "["){ gotoMarker(-1); }
   else if (e.key === "]"){ gotoMarker(1); }
-  else if (e.key === "Escape"){ closeSheet(state.sheet === "layer"); }
+  else if (e.key === "Escape"){ closeAddMenu(); closeSheet(state.sheet === "layer"); }
 });
 window.addEventListener("resize", function(){ fitCanvas(); renderTimeline(); drawFrame(); });
 
@@ -3841,9 +5200,10 @@ $("#undoBtn").innerHTML = icon("undo", 22);
 $("#redoBtn").innerHTML = icon("redo", 22);
 $("#prevMarkerBtn").innerHTML = icon("prevMark", 23);
 $("#nextMarkerBtn").innerHTML = icon("nextMark", 23);
-$("#addMarkerBtn").innerHTML = icon("stack", 23);
+$("#addMarkerBtn").innerHTML = icon("tools", 23);
 $("#fullBtn").innerHTML = icon("full", 22);
 $("#fabAdd").innerHTML = icon("plus", 21);
+$$("#addMenu [data-icon]").forEach(function(el){ el.innerHTML = icon(el.dataset.icon, 19); });
 $("#playBtn").innerHTML = icon("play", 30);
 renderAll();
 requestAnimationFrame(function(){ fitCanvas(); drawFrame(); });
