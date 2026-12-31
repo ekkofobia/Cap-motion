@@ -72,7 +72,7 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 .g-row.multi .eye-pill{box-shadow:inset 0 0 0 2px #ffcf5c;color:#ffcf5c}
 .g-row.sel .eye-pill{background:var(--accent-dark);box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
 .eye-pill.off{color:var(--faint)}
-.eye-pill.solo{box-shadow:inset 0 0 0 2px #ffd60a;background:rgba(255,214,10,.16);transform:translateX(12px)}
+.eye-pill.solo{width:30px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);background:rgba(255,255,255,.08);transform:translateX(14px)}
 .h-row{height:28px;display:grid;place-items:center;color:var(--faint);cursor:grab;touch-action:none}
 .h-row:active{cursor:grabbing;color:var(--text)}
 #timelineScroll{flex:1;overflow:auto;position:relative;overscroll-behavior:contain;scrollbar-width:none}
@@ -322,7 +322,7 @@ input[type=color]{width:52px;height:42px;padding:3px;background:var(--panel2);bo
 #sheetBody.fit .sheet-head{padding:6px 0 2px}
 #sheetBody.fit .quick-row{margin:6px 0 8px}
 #sheetBody.fit .quick-btn{min-height:50px;padding:6px 1px;gap:3px;line-height:1.2;min-width:0;overflow:hidden}
-#sheetBody.fit .cat-grid{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+#sheetBody.fit .cat-grid{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(74px,1fr));gap:10px}
 #sheetBody.fit .cat-card{min-height:0;min-width:0;overflow:hidden;padding:4px;gap:5px;font-size:11px;line-height:1.25;border-radius:13px;hyphens:auto}
 #sheetBody.fit .cat-card svg{width:22px;height:22px}
 @media (max-height:520px) and (orientation:landscape){
@@ -868,6 +868,9 @@ header{transition:height .22s ease}
 .ruler-lbl .rl-sec{font-size:10.5px;font-weight:700}
 .ruler-lbl .rl-min{align-self:flex-start;margin:0 0 1px -3px;font-size:7.5px;font-weight:800;color:#7dd3fc}
 .ruler-lbl.min-start .rl-sec{color:#e8e8f2}
+/* régua passa pra esquerda do 0: fundo e riscos preenchem a metade vazia */
+#ruler .ruler-ext{position:absolute;top:0;bottom:0;background:#14141b;border-bottom:1px solid #23232f;pointer-events:none}
+#ruler .tick.neg{opacity:.45}
 
 /* pp + pdc sempre à mostra: no painel da camada quem rola é só o painel,
    embaixo da prévia/transporte/linha do tempo (nunca cobrindo os dois).
@@ -878,7 +881,12 @@ header{transition:height .22s ease}
 #app.sheet-inline:not(.kb-open) #timeline{flex:none}
 #app.sheet-inline:not(.kb-open) #sheet{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #app.sheet-inline:not(.kb-open) #sheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-#app.sheet-inline:not(.kb-open) #sheetBody.fit{overflow:hidden}
+/* fit só rola se a tela for baixa demais pros botões inteiros (nunca corta) */
+#app.sheet-inline:not(.kb-open) #sheetBody.fit{overflow-y:auto}
+/* Mover: só pad/dial/gráfico (animação em 1 toque fica no painel
+   principal da camada). O Mover não usa o modo fit (sem rolagem e
+   respiro de 78px) — o painel rola por dentro e pp/pdc ficam à mostra. */
+#sheetBody.mv-open{padding-top:10px}
 /* cards de efeito: sem subtítulo, menores, em 2 colunas; aberto ocupa a largura
    toda pra mostrar os parâmetros (também em 2 colunas, bem mais baixos) */
 .fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
@@ -898,6 +906,55 @@ header{transition:height .22s ease}
 .fx-add-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .fx-add{margin:0;padding:9px 10px;min-height:44px;font-size:13px;min-width:0}
 .fx-add .fx-add-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* régua por cima do olho (2026-12-30): a faixa da régua atravessa a coluna
+   dos olhos até a borda esquerda. Sem tampa: a coluna fica transparente nos
+   68px da régua (riscos/fundo da régua aparecem por cima da área do olho) e
+   clipada nessa faixa, então olho rolando pra cima some atrás da régua;
+   abaixo dela a coluna continua opaca e o clipe some atrás dela. */
+#timeline::before{display:none}
+#gutter{background:linear-gradient(to bottom,transparent 0,transparent 68px,#101016 68px);clip-path:inset(68px 0 0 0)}
+#handles{clip-path:inset(68px 0 0 0)}
+/* formatos com menos altura (largura >= altura): botões grandes do pdc em
+   5:4 (largura:altura), sem esticar até o fim do painel. Formato alto
+   mantém as fileiras flexíveis atuais. */
+#app.fmt-baixo #sheetBody.fit .cat-grid{flex:none;align-content:start;grid-template-rows:repeat(2,auto)}
+#app.fmt-baixo #sheetBody.fit .cat-card{aspect-ratio:5/4;align-self:start}
+#app.fmt-baixo #sheetBody.fit .anim-card{padding:5px;align-self:stretch}
+#app.fmt-baixo #sheetBody.fit .anim-grid{gap:4px}
+#app.fmt-baixo #sheetBody.fit .anim-btn{min-height:22px;font-size:9.5px;padding:2px 1px}
+/* solo sem amarelo (2026-12-30): olho mais puxado pra direita (14px, pílula
+   de 30px: 2+14+30=46px, inteiro na coluna de 48px) com leve contorno
+   branco. Amarelo só pra camada marcada; solo+marked mantém o amarelo da
+   marcação, e selecionado não apaga o contorno branco do solo. */
+.g-row.sel .eye-pill.solo{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);background:rgba(255,255,255,.08);color:var(--text)}
+.g-row.multi .eye-pill{box-shadow:inset 0 0 0 2px #ffcf5c;color:#ffcf5c}
+.g-row.multi .eye-pill.solo{box-shadow:inset 0 0 0 2px #ffcf5c;color:#ffcf5c}
+/* margem arredondada entre olho e camada (2026-12-30): cada linha tem uma
+   cobertura opaca com canto arredondado acompanhando o card do olho, então
+   o clipe (e o ícone dele) some atrás com margem e curva, sem encostar reto
+   no olho. Margem pela metade a pedido dele: respiro de 4px (antes 8px) e
+   curva de 7px (antes 14px). A régua continua passando por cima
+   (clip-path dos 68px) e abaixo dela a coluna segue opaca.
+   Card do olho completa pra esquerda: encosta na borda esquerda da tela
+   (sem vão, sem sair do canto), lado esquerdo sem arredondar e direito em
+   pílula. Em solo o canto esquerdo fica parado e o card estica pra
+   direita (ver regra abaixo). */
+/* coluna mais larga só como overlay transparente (pointer-events:none):
+   o fundo opaco continua nos 46px do card normal, mas cabe o card do solo
+   esticado pra direita sem cortar nem empurrar a linha do tempo. */
+#gutter{width:68px;z-index:4;background:linear-gradient(to bottom,transparent 0,transparent 68px,#101016 68px) left top/46px 100% no-repeat}
+.g-row{position:relative}
+.g-row::before{content:"";position:absolute;left:0;top:0;width:50px;height:100%;background:#101016;border-radius:0 7px 7px 0;pointer-events:none}
+.g-row .eye-pill{position:relative;z-index:1;width:46px;margin-left:0;border-radius:0 999px 999px 0}
+/* solo estica pra direita (2026-12-30): canto esquerdo PARADO encostado na
+   borda (x=0, lado esquerdo reto), card mais largo que o normal (62px) com
+   a ponta direita em pílula mais à direita e o desenho do olho junto dela
+   (justify flex-end), bem visível que foi puxado. Sem encolher nem
+   deslocar o canto esquerdo. Cobertura da linha acompanha a nova ponta
+   mantendo a margem de 4px e a curva de 7px. */
+.g-row.solo::before{width:66px}
+.g-row .eye-pill.solo{width:62px;transform:none;margin-left:0;border-radius:0 999px 999px 0;justify-content:flex-end;padding-right:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);background:rgba(255,255,255,.08)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Roboto:wght@400;800&family=Montserrat:wght@400;800&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;800&family=Bebas+Neue&family=Merriweather:wght@400;800&family=Lobster&family=Pacifico&display=swap" rel="stylesheet">
 </head>
@@ -1600,6 +1657,33 @@ function effectiveProps(l, time, W, H, depth){
     rotation: p.rotation + pp.rotation - base.rotation,
     opacity: clamp(p.opacity * (base.opacity > 0 ? pp.opacity / base.opacity : 1), 0, 1)
   };
+}
+/* valor que o pad/dial/barra do Mover mostra: o efetivo no tempo atual,
+   interpolado entre keyframes e com o movimento do grupo/ponto nulo —
+   e' o processo da animacao (keyframe de menos zoom -> mais zoom) */
+function mvDisplayProps(l){ return effectiveProps(l, state.time); }
+/* converte um valor mostrado (efetivo) de volta pro valor proprio da
+   camada, pra editar pelo pad sem a camada pular quando tem pai */
+function displayToOwn(l, d){
+  var own = currentProps(l), out = { x:own.x, y:own.y, scale:own.scale, rotation:own.rotation, opacity:own.opacity };
+  if (!l.parentId) return Object.assign(out, d);
+  var par = layerById(l.parentId);
+  if (!par || (par.type !== "null" && par.type !== "group") || par === l) return Object.assign(out, d);
+  var sz = canvasSize(), W = sz[0], H = sz[1];
+  var pp = effectiveProps(par, state.time, W, H, 1);
+  var base = l.parentBase || { x:.5, y:.5, scale:1, rotation:0, opacity:1 };
+  var ratio = pp.scale / Math.max(.0001, base.scale);
+  var ang = (pp.rotation - base.rotation) * Math.PI / 180;
+  if (d.x != null || d.y != null){
+    var rx = ((d.x != null ? d.x : mvDisplayProps(l).x) - pp.x) * W;
+    var ry = ((d.y != null ? d.y : mvDisplayProps(l).y) - pp.y) * H;
+    out.x = base.x + (rx * Math.cos(ang) + ry * Math.sin(ang)) / ratio / W;
+    out.y = base.y + (-rx * Math.sin(ang) + ry * Math.cos(ang)) / ratio / H;
+  }
+  if (d.scale != null) out.scale = d.scale / ratio;
+  if (d.rotation != null) out.rotation = d.rotation - pp.rotation + base.rotation;
+  if (d.opacity != null) out.opacity = clamp(d.opacity / (base.opacity > 0 ? pp.opacity / base.opacity : 1), 0, 1);
+  return out;
 }
 function nullChildren(l){ return layers().filter(function(x){ return x.parentId === l.id; }); }
 function linkToNull(child, parent){
@@ -3172,6 +3256,7 @@ function updatePlayhead(){
   var kfBtn = $("#addKfBtn");
   if (kfBtn) kfBtn.innerHTML = icon("diamond",16) + "Keyframe em " + fmtClock(state.time);
   if (!scrollLocked) tlScroll.scrollLeft = state.time * state.pxPerSec;
+  syncMvControl();
 }
 
 /* ================= Linha do tempo ================= */
@@ -3341,16 +3426,17 @@ function renderTimeline(){
   /* régua com tempos e marcações */
   var ruler = $("#ruler");
   ruler.style.width = width + "px";
-  var ticks = "";
+  var ticks = '<span class="ruler-ext" style="left:' + (-half) + 'px;width:' + half + 'px"></span>';
   var step = tickStep();
   /* os riscos param no fim da última camada */
   var lastEnd = layers().reduce(function(a, l){ return Math.max(a, l.start + l.duration); }, 0);
   var n = Math.ceil(Math.min(project().duration, lastEnd) / step - 1e-6);
   var lblStep = rulerLabelStep(pps);
-  for (var i = 0; i <= n; i++){
+  var iMin = -Math.ceil(half / (step * pps));
+  for (var i = iMin; i <= n; i++){
     var tt = i * step;
     var isLbl = Math.abs(tt / lblStep - Math.round(tt / lblStep)) < 1e-6;
-    ticks += '<span class="tick' + (i % 10 === 0 || isLbl ? ' major' : '') + '" data-t="' + tt + '" style="left:' + (tt*pps) + 'px"></span>';
+    ticks += '<span class="tick' + (i % 10 === 0 || isLbl ? ' major' : '') + (tt < 0 ? ' neg' : '') + '" data-t="' + tt + '" style="left:' + (tt*pps) + 'px"></span>';
   }
   /* número do segundo em cima do risco maior; de 1 min em diante o minuto
      vai pequeno no canto superior esquerdo e o segundo embaixo, até 59 */
@@ -3398,7 +3484,7 @@ function renderTimeline(){
         var op = .6;
         if (state.fxParamSel && state.fxParamLayer === l.id){
           if (state.fxParamSel.indexOf("mv~") === 0)
-            op = (k.mv === state.fxParamSel.slice(3)) ? 1 : .6;
+            op = (k.mv === state.fxParamSel.slice(3) || (!k.mv && !k.fx)) ? 1 : .6;
           else
             op = (k.fx && typeof k.fx[state.fxParamSel] === "number") ? 1 : .6;
         }
@@ -3419,7 +3505,7 @@ function renderTimeline(){
         var tk = Math.round(o.k.t * 1000);
         if (inParam){
           if (o.op !== 1 && selAt[tk]) return "";
-          return '<span class="kfmark" data-kfi="' + o.ki + '" style="left:' + (o.k.t * pps) +
+          return '<span class="kfmark" data-kfi="' + o.ki + '" style="left:' + clamp(o.k.t * pps, 6, Math.max(6, Math.max(30, l.duration * pps) - 6)) +
             'px;top:50%;opacity:' + o.op + '"></span>';
         }
         var si = stackSeen[tk] = (stackSeen[tk] || 0) + 1;
@@ -3427,7 +3513,7 @@ function renderTimeline(){
         var total = Math.min(2, stackCount[tk]);
         var off = (si - 1 - (total - 1) / 2) * 5;
         var sc = total > 1 ? ';transform:translate(-50%,-50%) scale(.68)' : '';
-        return '<span class="kfmark" data-kfi="' + o.ki + '" style="left:' + (o.k.t * pps) +
+        return '<span class="kfmark" data-kfi="' + o.ki + '" style="left:' + clamp(o.k.t * pps, 6, Math.max(6, Math.max(30, l.duration * pps) - 6)) +
           'px;top:calc(50% + ' + off + 'px);opacity:' + o.op + sc + '"></span>';
       }).join("");
       var wave = (l.type === "audio" || l.type === "video")
@@ -3450,7 +3536,7 @@ function renderTimeline(){
         (membersOf[l.id] || []).map(clipHtml).join("") + '</div>';
     }).join("");
     gutter.innerHTML = '<div class="g-spacer"></div>' + disp.map(function(l, li){
-      return '<div class="g-row' + (l.id === state.selectedId ? " sel" : "") + (multiIds().indexOf(l.id) >= 0 ? " multi" : "") + '" style="height:' + rowH(l) + 'px" data-gutter="' + esc(l.id) + '">' +
+      return '<div class="g-row' + (l.id === state.selectedId ? " sel" : "") + (multiIds().indexOf(l.id) >= 0 ? " multi" : "") + (state.soloId === l.id ? " solo" : "") + '" style="height:' + rowH(l) + 'px" data-gutter="' + esc(l.id) + '">' +
         (l.rowWith ? '' : '<button class="eye-pill' + (l.visible ? "" : " off") + (state.soloId === l.id ? " solo" : "") + '" data-eye="' + esc(l.id) + '" aria-label="' +
         (isLoadingLayer(l) ? "Carregando " : (l.visible ? "Ocultar " : "Mostrar ")) + esc(l.name) + '">' +
         (isLoadingLayer(l) ? loadIconSvg(state.media.get(l.id).el._pct) : icon(l.visible ? (li % 2 ? "eyeR" : "eye") : "eyeOff", 31)) + '</button>') + '</div>';
@@ -4029,7 +4115,7 @@ function graphInner(e){
     '<circle class="gr-h" cx="' + c1[0] + '" cy="' + c1[1] + '" r="10"/><circle class="gr-h" cx="' + c2[0] + '" cy="' + c2[1] + '" r="10"/>';
 }
 function catMove(l){
-  var p = currentProps(l), tool = state.mvTool || "move", ki = mvKfIndex(l), n = l.keyframes.length;
+  var p = mvDisplayProps(l), tool = state.mvTool || "move", ki = mvKfIndex(l), n = l.keyframes.length;
   if (tool === "op") tool = "move";
   if (tool === "anchor" && (l.type === "null" || l.type === "audio")) tool = "move";
   if (tool !== "anchor" && (state.fxParamSel !== "mv~" + tool || state.fxParamLayer !== l.id)){
@@ -4043,7 +4129,7 @@ function catMove(l){
   var curveBtn = n >= 2 ? '<button class="mv-ico' + (graph ? " on" : "") + '" data-action="mv-mode" data-mode="' + (graph ? "pad" : "graph") + '" aria-label="Editar curvas">' + icon("curve", 20) + '</button>' : '';
   var anchorBtn = (l.type === "null" || l.type === "audio") ? '' :
     '<button class="mv-ico' + (tool === "anchor" && !graph ? " on" : "") + '" data-action="mv-anchor" aria-label="Ponto âncora">' + icon("anchor", 20) + '</button>';
-  var read, left, center, right, below = "";
+  var read, left, center, right;
   if (graph){
     /* o trecho é o que contém o playhead (ordenado por tempo) */
     var ordK = sortedKfs(l), seg = graphSeg(l);
@@ -4073,7 +4159,38 @@ function catMove(l){
     center = '<div class="mv-stage">' + stage + '</div>';
     right = tb("move", icon("move", 24)) + tb("scale", icon("full", 24)) + tb("rot", rot);
   }
-  return read + '<div class="' + (graph ? "mv-wrap mv-wrap-g" : "mv-wrap") + '"><div class="mv-col">' + left + '</div>' + center + (graph ? '<div class="mv-col mv-eases">' + eases + '</div>' : '') + '<div class="mv-col">' + right + '</div>' + '</div>' + below;
+  return read + '<div class="' + (graph ? "mv-wrap mv-wrap-g" : "mv-wrap") + '"><div class="mv-col">' + left + '</div>' + center + (graph ? '<div class="mv-col mv-eases">' + eases + '</div>' : '') + '<div class="mv-col">' + right + '</div>' + '</div>';
+}
+/* mantem pad/dial/barra seguindo o tempo: play, arrastar a linha,
+   setas entre keyframes e aplicar atalho atualizam so o controle,
+   sem remontar o painel a cada quadro */
+var mvSyncEl = null;
+function syncMvControl(){
+  if (state.sheet !== "layer" || state.cat !== "move" || state.mvMode === "graph") return;
+  if (typeof mvDrag !== "undefined" && mvDrag) return; /* arrastando, quem atualiza e o gesto */
+  var l = selected(); if (!l) return;
+  if (!mvSyncEl || !mvSyncEl.isConnected) mvSyncEl = document.querySelector('#sheetBody [data-mv]');
+  var z = mvSyncEl; if (!z) return;
+  var kind = z.dataset.mv;
+  if (kind === "anchor") return;
+  var p = mvDisplayProps(l), tool, val;
+  if (kind === "pad"){
+    tool = "move"; val = p.x.toFixed(4) + "," + p.y.toFixed(4);
+    var dot = z.querySelector(".pad-dot");
+    if (dot){ dot.style.left = (p.x*100) + "%"; dot.style.top = (p.y*100) + "%"; }
+  } else if (kind === "dial"){
+    tool = "rot"; val = String(Math.round(p.rotation*10)/10);
+    var hand = z.querySelector(".dial-hand");
+    if (hand) hand.style.transform = "rotate(" + p.rotation + "deg)";
+  } else {
+    tool = kind === "scale" ? "scale" : "op";
+    val = String(Math.round((kind === "scale" ? p.scale : p.opacity)*1000)/1000);
+    var th = z.querySelector(".zthumb");
+    if (th) th.style.left = ((kind === "op" ? p.opacity : 1 - zPos(p.scale)) * 100) + "%";
+  }
+  z.dataset.mvValue = val;
+  var rd = document.getElementById("mvRead"), txt = mvText(p, tool);
+  if (rd && rd.textContent !== txt) rd.textContent = txt;
 }
 function presetChips(){
   return '<div class="sec-title">Movimento</div><div class="chip-row">' + ANIM_CATALOG.map(function(a){
@@ -4586,13 +4703,15 @@ function renderSheetRaw(){
      com régua, transporte e só a camada selecionada, painel embaixo */
   var inlineView = state.sheet === "layer" && !!selected();
   app.classList.toggle("sheet-inline", inlineView);
-  if (!state.sheet){ body.innerHTML = ""; animatePdc(tl, wasInline, false, tlH0); renderSheetRaw._cat = null; return; }
+  if (!state.sheet){ body.innerHTML = ""; animatePdc(tl, wasInline, false, tlH0); renderSheetRaw._cat = null;
+    if (wasInline) try { fitCanvas(); } catch(e){} return; }
   var scroll = body.scrollTop;
   body.innerHTML =
     state.sheet === "add" ? sheetAdd() :
     state.sheet === "settings" ? sheetSettings() : sheetLayer();
   quickBtnCache = null;
-  body.classList.toggle("fit", inlineView && (!state.cat || state.cat === "move"));
+  body.classList.toggle("fit", inlineView && !state.cat);
+  body.classList.toggle("mv-open", inlineView && state.cat === "move");
   app.classList.toggle("sheet-big", false);
   body.scrollTop = state.cat ? scroll : 0;
   updatePlayhead();
@@ -4601,6 +4720,10 @@ function renderSheetRaw(){
     body.classList.remove("pdc-in", "pdc-cat-in"); void body.offsetWidth; body.classList.add("pdc-cat-in");
   }
   renderSheetRaw._cat = state.cat;
+  /* abrir/fechar/trocar de categoria muda a altura que o painel precisa:
+     recalcula a prévia aqui pra nenhum caminho esquecer (transição suave
+     do palco cuida do resto, sem salto) */
+  if (inlineView || wasInline) try { fitCanvas(); } catch(e){}
 }
 function renderHeader(){
   $("#projName").value = project().name;
@@ -4616,13 +4739,39 @@ function fitCanvas(){
      sobraria vai pra linha do tempo (flex), que sobe junto com o transporte
      (ex.: quando o cabeçalho some). Área vazia só dos lados, quando a
      altura limita (9:16); é o fundo do palco (cor nas configurações). */
+  $("#app").classList.toggle("fmt-baixo", size[0] >= size[1]);
   var inSheet = $("#app").classList.contains("sheet-inline");
   /* na prévia da camada, a linha do tempo tem a altura real e os botões de edição também precisam caber */
   var tlReserve = Math.min(264, Math.max(152, Math.round(app.height * .38)));
   var tlH = inSheet ? (Number($("#timeline").dataset.pdcTargetH) || $("#timeline").offsetHeight) : tlReserve;
-  /* em Movimentação, o painel rola abaixo da linha do tempo: a prévia não encolhe por causa dele */
-  var sheetH = inSheet ? Math.min($("#sheet").offsetHeight, Math.round(app.height * .40)) : 0;
   var kb = $("#app").classList.contains("kb-open");
+  /* Reserva do painel do pdc: tem que ser a altura que os botões PRECISAM,
+     não a altura atual do painel. Medir o painel já espremido pela prévia
+     alta (9:16 e afins) criava um ciclo: painel pequeno -> prévia não
+     encolhe -> botões cortados embaixo. Grade principal (ações rápidas +
+     categorias + atalhos) precisa de ~211px; categoria pede a altura do
+     conteúdo (rola por dentro acima de 40% da tela). */
+  var sheetH = 0;
+  if (inSheet && !kb){
+    if (!state.cat){
+      var selL = selected();
+      sheetH = selL && selL.type === "fxlayer" ? 152 : 224;
+      if (size[0] >= size[1]){
+        /* botões grandes 5:4: reserva é a altura real das fileiras */
+        var cols = selL && selL.type === "null" ? 3 : 4;
+        var cardW = (Math.min(app.width, 880) - 28 - (cols - 1) * 6) / cols;
+        var rows = selL && selL.type === "fxlayer" ? 1 : 2;
+        sheetH = Math.ceil(6 + 54 + rows * cardW * 4 / 5 + (rows - 1) * 6 + 10);
+        if (selL && selL.type === "fxlayer") sheetH = Math.max(sheetH, 152);
+      }
+    } else {
+      var wantH = $("#sheetBody") ? $("#sheetBody").scrollHeight : 0;
+      sheetH = Math.min(Math.max(wantH, 200), Math.max(200, Math.round(app.height * .40)));
+    }
+    /* tela muito baixa: garante um mínimo de prévia e o painel rola por dentro */
+    var maxSheet = app.height - $("header").offsetHeight - $("#transport").offsetHeight - tlH - 110;
+    sheetH = Math.max(120, Math.min(sheetH, maxSheet));
+  }
   var availW = Math.max(60, app.width);
   var availH = Math.max(60, app.height - $("header").offsetHeight - $("#transport").offsetHeight - tlH - sheetH);
   /* teclado aberto: a previa principal fica por cima, com altura garantida */
@@ -5514,7 +5663,22 @@ function applyPreset(name){
     K = []; var ts = Math.max(4, Math.round(d / .18));
     for (var ti = 0; ti <= ts; ti++) K.push(kf(d*ti/ts,p.x+(ti%2?.012:-.012),p.y+(ti%3?.008:-.008),p.scale,p.rotation,p.opacity,"linear"));
   }
+  /* marca o parâmetro que o atalho anima: sem a marca o keyframe ficava
+     apagadinho no Mover e o botão de keyframe não reconhecia pra apagar */
+  var mvTool = { zoom:"scale", pulsar:"scale", girar:"rot", balancar:"rot" }[name] || "move";
+  K.forEach(function(k){ k.mv = mvTool; });
+  /* keyframes de efeito/cor que já existiam não somem: os valores vão
+     pro keyframe do atalho mais perto no tempo */
+  l.keyframes.forEach(function(ok){
+    if (!ok.fx && !ok.fxEase) return;
+    var best = K[0];
+    K.forEach(function(k){ if (Math.abs(k.t - ok.t) < Math.abs(best.t - ok.t)) best = k; });
+    if (ok.fx){ best.fx = best.fx || {}; for (var key in ok.fx) if (!(key in best.fx)) best.fx[key] = ok.fx[key]; }
+    if (ok.fxEase){ best.fxEase = best.fxEase || {}; for (var key2 in ok.fxEase) if (!(key2 in best.fxEase)) best.fxEase[key2] = ok.fxEase[key2]; }
+  });
   l.keyframes = K;
+  state.mvTool = mvTool;
+  state.fxParamSel = "mv~" + mvTool; state.fxParamLayer = l.id;
   markEdited(); renderAll();
   seek(l.start + .01);
   toast("Movimento aplicado — aperte o play");
@@ -7292,7 +7456,16 @@ $("#gutter").addEventListener("pointermove", function(e){
   /* puxar o olho pra direita liga/desliga o solo da camada */
   if (!eyeDragging && dx > 14 && dx > Math.abs(dy) * 1.4){
     var btn = document.querySelector('[data-eye="' + eyeDown.id + '"]');
-    if (btn) btn.style.transform = "translateX(" + Math.min(dx, 44) + "px)";
+    if (btn){
+      /* canto esquerdo parado na borda: o card ESTICA pra direita a partir
+         dele (46px -> 62px) e o olho vai junto com a ponta; já em solo,
+         fica esticado até soltar/desligar */
+      var pull = state.soloId === eyeDown.id ? 16 : Math.max(0, Math.min(16, (dx - 14) / 26 * 16));
+      btn.style.transform = "none";
+      btn.style.width = (46 + pull) + "px";
+      btn.style.justifyContent = "flex-end";
+      btn.style.paddingRight = "8px";
+    }
     if (dx >= 40){
       clearTimeout(eyeTimer);
       var sl = layerById(eyeDown.id);
@@ -7315,6 +7488,7 @@ $("#gutter").addEventListener("pointermove", function(e){
 });
 ["pointerup","pointercancel"].forEach(function(ev){
   $("#gutter").addEventListener(ev, function(){
+    document.querySelectorAll(".eye-pill").forEach(function(b){ b.style.transform = ""; b.style.width = ""; b.style.justifyContent = ""; b.style.paddingRight = ""; });
     clearTimeout(eyeTimer);
     eyeHandled = eyeLong || eyeDragging;
     eyeDown = null; eyeDragging = false;
@@ -7770,7 +7944,7 @@ panelBody.addEventListener("pointerdown", function(e){
   e.preventDefault();
   try { z.setPointerCapture(e.pointerId); } catch(err){}
   commit();
-  var p = currentProps(l), r = z.getBoundingClientRect();
+  var p = mvDisplayProps(l), r = z.getBoundingClientRect();
   state.fxParamSel = "mv~" + (z.dataset.mv === "pad" ? "move" : z.dataset.mv === "dial" ? "rot" : z.dataset.mv);
   state.fxParamLayer = l.id;
   mvDrag = { kind: z.dataset.mv, l: l, z: z, r: r, p: p, sx: e.clientX,
@@ -7788,20 +7962,21 @@ function mvMove(e){
     l.anchors[state.anchorTool || "move"] = [l.ax, l.ay];
   } else if (d.kind === "pad"){
     var sp = snapLayer(l, clamp((e.clientX - d.r.left) / d.r.width, -.2, 1.2), clamp((e.clientY - d.r.top) / d.r.height, -.2, 1.2));
-    setProp(l, "x", sp.x); setProp(l, "y", sp.y);
+    var ownXY = displayToOwn(l, { x:sp.x, y:sp.y });
+    setProp(l, "x", ownXY.x); setProp(l, "y", ownXY.y);
     snapGuides = sp.guides;
   } else if (d.kind === "dial"){
     var ang = Math.atan2(e.clientY - d.cy, e.clientX - d.cx) * 180 / Math.PI;
     if (d.lastAng != null){ var dl = ang - d.lastAng; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; d.rot += dl; }
     d.lastAng = ang;
-    setProp(l, "rotation", d.rot);
+    setProp(l, "rotation", displayToOwn(l, { rotation:d.rot }).rotation);
   } else if (d.kind === "scale"){
-    setProp(l, "scale", clamp(d.p.scale * Math.exp(-(e.clientX - d.sx) / 160), .1, 1000));
+    setProp(l, "scale", clamp(displayToOwn(l, { scale:clamp(d.p.scale * Math.exp(-(e.clientX - d.sx) / 160), .1, 1000) }).scale, .1, 1000));
   } else {
-    setProp(l, "opacity", clamp((e.clientX - d.r.left) / d.r.width, 0, 1));
+    setProp(l, "opacity", displayToOwn(l, { opacity:clamp((e.clientX - d.r.left) / d.r.width, 0, 1) }).opacity);
   }
   d.moved = true;
-  var pp = currentProps(l);
+  var pp = mvDisplayProps(l);
   if (d.kind === "anchor"){
     var adot = d.z.querySelector(".anchor-dot");
     adot.style.left = ((.5 + (l.ax || 0) / 4) * 100) + "%";
