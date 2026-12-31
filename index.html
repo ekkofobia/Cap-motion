@@ -1408,7 +1408,7 @@ function baseLayer(type, props){
     visible: true, locked: false,
     text: "Seu texto", fontSize: 64, color: "#ffffff", color2: "", bold: true, align: "center", outline: true,
     shape: "rect", volume: 1, fileName: "", dataUrl: "", mediaId: "", mediaSize: 0, naturalW: 0, naturalH: 0,
-    speed: 1, audioFadeIn: 0, audioFadeOut: 0, audioEcho: 0, blend: "normal", borderW: 0, borderColor: "#ffffff", shadow: 18,
+    speed: 1, audioFadeIn: 0, audioFadeOut: 0, audioEcho: 0, audioEchoRepeats: 3, blend: "normal", borderW: 0, borderColor: "#ffffff", shadow: 18,
     parentId: null, parentBase: null, guideSize: 1,
     tint: "#00d0b4", tintAlpha: 0,
     effects: { brightness:100, contrast:100, saturate:100, blur:0, hue:0 },
@@ -2151,8 +2151,9 @@ function applyAudioFadeCurve(gainNode, l, startAt, dur, baseVolume){
    compatibilidade com projeto salvo. */
 function audioEchoPlan(l){
   var a = clamp(l && l.audioEcho || 0, 0, 1);
-  if (!a) return { amount:0, delay:.34, feedback:0, tail:0, repeats:[], chunk:1.2,
-    reverb:0, reverbDur:0, echoWet:0 };
+  var n = Math.round(clamp(l && l.audioEchoRepeats == null ? 3 : l.audioEchoRepeats, 1, 20));
+  if (!a) return { amount:0, delay:.26, firstDelay:.10, feedback:0, tail:0, repeats:[],
+    repeatsCount:n, chunk:1.2, reverb:0, reverbDur:0, echoWet:0 };
   /* Calibrado por renderizacao (2026-12-31): antes o wet (2,8) vazava
      audivel durante todo o trecho-semente ANTES do corte e a soma
      seco+molhado passava de +11 dBFS (adiantado e estourado). Agora
@@ -2160,14 +2161,21 @@ function audioEchoPlan(l){
      exata conhecida e as repeticoes secas so comecam um delay DEPOIS
      do corte, bem fracas. Cauda no 100%: pico ~0,18 e RMS ~0,06 com
      musica a -1,3 dBFS de pico; duas camadas juntas ~0,23. */
-  var feedback = .30;
-  var echoWet = .025 + .035 * a;             /* no 100%: .06 (fundo) */
+  /* Repeticoes escolhidas pelo usuario (1-20, padrao 3): o decaimento
+     por repeticao e calculado pra ultima ficar ~12% da primeira, e
+     com muitas repeticoes o ganho inicial cai (raiz de 5/n) pra soma
+     nao virar lama nem clipar — o limitador compartilhado segura o
+     resto. Espacamento .26s e primeira repeticao audivel a .10s do
+     corte (antes .34s: soava um pouquinho atrasado). */
+  var feedback = n > 1 ? Math.pow(.12, 1 / (n - 1)) : 0;
+  var echoWet = (.025 + .035 * a) * Math.min(1, Math.sqrt(5 / n));
   var repeats = [];
-  for (var i = 0; i < 5; i++) repeats.push(echoWet * Math.pow(feedback, i));
+  for (var i = 0; i < n; i++) repeats.push(echoWet * Math.pow(feedback, i));
   var reverbDur = 3.5 + 5.5 * a;             /* sala: 3,5s..9s */
-  return { amount:a, delay:.34, feedback:feedback, chunk:1.2 + a,
+  return { amount:a, delay:.26, firstDelay:.10, feedback:feedback, chunk:1.2 + a,
     reverb:.26 + .36 * a, reverbDur:reverbDur, echoWet:echoWet,
-    tail:reverbDur + .2, repeats:repeats };
+    repeatsCount:n,
+    tail:Math.max(reverbDur + .2, n * .26 + .1), repeats:repeats };
 }
 /* impulso de reverb gerado por codigo (ruido decaindo), sem arquivo */
 var echoImpulseCache = {};
@@ -2237,9 +2245,10 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
   try {
     var end = startAt + dur;
     var bus = echoTailBus(ctx, [destination]);
-    /* delay de fundo: alimentado pelo ultimo trecho, mas o gate de
-       saida so abre UM DELAY DEPOIS do corte — a primeira repeticao
-       nao duplica o transiente final colada no corte. */
+    /* delay de fundo: alimentado pelo ultimo trecho; o gate de saida
+       abre a .10s do corte (primeira repeticao parcial, sem duplicar
+       o transiente colado) e fecha depois de repeatsCount trechos —
+       o numero escolhido manda tambem no offline. */
     var gate = ctx.createGain(); gate.gain.value = 0;
     var delay = ctx.createDelay(1); delay.delayTime.value = plan.delay;
     var fb = ctx.createGain(); fb.gain.value = plan.feedback;
@@ -2253,11 +2262,12 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
     gate.gain.linearRampToValueAtTime(1, Math.min(end, chunk + .004));
     gate.gain.setValueAtTime(1, Math.max(chunk + .004, end - .004));
     gate.gain.linearRampToValueAtTime(0, end);
+    var repEnd = end + plan.repeatsCount * plan.delay;
     wet.gain.setValueAtTime(0, startAt);
-    wet.gain.setValueAtTime(0, end + plan.delay);
-    wet.gain.linearRampToValueAtTime(plan.echoWet, end + plan.delay + .006);
-    wet.gain.setValueAtTime(plan.echoWet, end + plan.delay + .006);
-    wet.gain.linearRampToValueAtTime(0, end + plan.tail);
+    wet.gain.setValueAtTime(0, end + plan.firstDelay);
+    wet.gain.linearRampToValueAtTime(plan.echoWet, end + plan.firstDelay + .006);
+    wet.gain.setValueAtTime(plan.echoWet, Math.max(end + plan.firstDelay + .006, repEnd - .05));
+    wet.gain.linearRampToValueAtTime(0, repEnd);
     /* reverb: a semente (ultimo trecho) entra no convolver ANTES do
        corte, mas o gate molhado fica FECHADO ate o corte e abre em
        18ms — nada vaza audivel antes da hora (era o "adiantado") e
@@ -2267,8 +2277,8 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
       var revWet = ctx.createGain(); revWet.gain.value = 0;
       revWet.gain.setValueAtTime(0, startAt);
       revWet.gain.setValueAtTime(0, end);
-      revWet.gain.linearRampToValueAtTime(plan.reverb, end + .018);
-      revWet.gain.setValueAtTime(plan.reverb, Math.max(end + .018, end + plan.tail - 1));
+      revWet.gain.linearRampToValueAtTime(plan.reverb, end + .008);
+      revWet.gain.setValueAtTime(plan.reverb, Math.max(end + .008, end + plan.tail - 1));
       revWet.gain.linearRampToValueAtTime(0, end + plan.tail);
       var revGate = ctx.createGain(); revGate.gain.value = 0;
       var revChunk = Math.max(startAt, end - plan.chunk);
@@ -2371,8 +2381,8 @@ function triggerEchoFinal(l, t0){
       var gateAt = Math.max(t0, ctx.currentTime);
       var revWet = ctx.createGain(); revWet.gain.value = 0;
       revWet.gain.setValueAtTime(0, gateAt);
-      revWet.gain.linearRampToValueAtTime(plan.reverb * baseVol, gateAt + .018);
-      revWet.gain.setValueAtTime(plan.reverb * baseVol, Math.max(gateAt + .018, t0 + plan.tail - 1));
+      revWet.gain.linearRampToValueAtTime(plan.reverb * baseVol, gateAt + .008);
+      revWet.gain.setValueAtTime(plan.reverb * baseVol, Math.max(gateAt + .008, t0 + plan.tail - 1));
       revWet.gain.linearRampToValueAtTime(0, Math.max(gateAt + .02, t0 + plan.tail));
       conv.connect(revWet); revWet.connect(bus);
       echoNodes.push(revWet);
@@ -2394,24 +2404,28 @@ function triggerEchoFinal(l, t0){
         echoNodes.push(seed); echoNodes.push(sg);
       }
     }
-    /* repeticoes secas de fundo comecando UM DELAY DEPOIS do corte:
-       coladas no corte elas duplicavam o transiente final. */
+    /* repeticoes secas de fundo: a primeira audivel a .10s do corte
+       (parcial, igual ao offline) e as outras a cada .26s — antes a
+       primeira vinha a .34s e soava um pouquinho atrasada. */
     plan.repeats.forEach(function(gain, i){
-      var at = t0 + (i + 1) * plan.delay;
+      var contentSkip = i === 0 ? plan.firstDelay : 0;
+      var at = t0 + (i === 0 ? plan.firstDelay : i * plan.delay);
+      var segLen = repLen - contentSkip;
       var skip = Math.max(0, ctx.currentTime - at);
-      if (skip >= repLen) return;
+      if (skip >= segLen) return;
       var startAt = at + skip;
       var peak = baseVol * audioFadeGain(l, Math.max(repRel, dur - .05)) * gain;
       if (peak <= .0005) return;
       var src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = speed;
       var g = ctx.createGain();
-      var fadeOutAt = at + repLen - .07;
+      var fadeOutAt = at + segLen - .05;
       g.gain.setValueAtTime(0, startAt);
       g.gain.linearRampToValueAtTime(peak, startAt + .006);
       if (fadeOutAt > startAt + .006) g.gain.setValueAtTime(peak, fadeOutAt);
-      g.gain.linearRampToValueAtTime(0, at + repLen);
+      g.gain.linearRampToValueAtTime(0, at + segLen);
       src.connect(g); g.connect(bus);
-      try { src.start(startAt, repStart + skip * speed, repSrcLen - skip * speed); }
+      try { src.start(startAt, repStart + (contentSkip + skip) * speed,
+        repSrcLen - (contentSkip + skip) * speed); }
       catch(e){ return; }
       echoNodes.push(src); echoNodes.push(g);
       src.onended = function(){ echoNodes = echoNodes.filter(function(n){ return n !== src; }); };
@@ -5772,6 +5786,7 @@ function fadeSlider(l, field, label, slope){
 }
 function echoSlider(l){
   var val = Math.round(clamp(l.audioEcho || 0, 0, 1) * 100);
+  var reps = Math.round(clamp(l.audioEchoRepeats == null ? 3 : l.audioEchoRepeats, 1, 20));
   return '<div class="sec-title">Reverb final</div>' +
     '<div class="ctrl audio-ctrl"><label><span>' +
     '<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" style="color:var(--accent)">' +
@@ -5780,7 +5795,21 @@ function echoSlider(l){
     '<input type="range" data-kind="audioEcho" data-field="audioEcho" min="0" max="100" step="1" value="' + val +
     '" data-unit="%" aria-label="Reverb final">' +
     '<div class="audio-marks"><span>sem reverb</span><span>50%</span><span>sala grande</span></div></div>' +
-    '<p class="hint-line">No fim da camada o som não para seco: o finalzinho entra numa sala grande e a cauda de reverb decai por vários segundos, com só um ecozinho de fundo. A marca listrada no fim do clipe mostra a cauda.</p>';
+    '<div class="ctrl audio-ctrl"><label><span>' +
+    '<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" style="color:var(--accent)">' +
+    '<path d="M2 3v8M7 4.5v5M12 6v2M16 6.5v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>' +
+    'Repetições do eco</span>' +
+    '<span style="display:inline-flex;align-items:center;gap:6px">' +
+    '<button type="button" data-action="echo-reps" data-delta="-1" aria-label="Menos repetições" ' +
+    'style="width:30px;height:30px;border-radius:9px;border:1px solid var(--line,#333);background:rgba(255,255,255,.06);color:inherit;font-size:17px;line-height:1">−</button>' +
+    '<output data-echo-reps-out style="min-width:34px;text-align:center">' + reps + '×</output>' +
+    '<button type="button" data-action="echo-reps" data-delta="1" aria-label="Mais repetições" ' +
+    'style="width:30px;height:30px;border-radius:9px;border:1px solid var(--line,#333);background:rgba(255,255,255,.06);color:inherit;font-size:17px;line-height:1">+</button>' +
+    '</span></label>' +
+    '<input type="range" data-kind="audioEchoRepeats" data-field="audioEchoRepeats" min="1" max="20" step="1" value="' + reps +
+    '" aria-label="Repetições do eco (1 a 20)">' +
+    '<div class="audio-marks"><span>1×</span><span>10×</span><span>20×</span></div></div>' +
+    '<p class="hint-line">No fim da camada o som não para seco: o finalzinho entra numa sala grande e a cauda de reverb decai por vários segundos, com o eco repetindo de fundo o número de vezes que você escolher. A marca listrada no fim do clipe mostra a cauda.</p>';
 }
 function catVolume(l, embedded){
   if (l.type === "audio" && (state.fxParamSel !== "audioFade" || state.fxParamLayer !== l.id)){
@@ -7243,6 +7272,7 @@ function sanitizeLayer(raw){
   l.audioFadeIn = safeNum(raw.audioFadeIn, 0, 0, 8);
   l.audioFadeOut = safeNum(raw.audioFadeOut, 0, 0, 8);
   l.audioEcho = safeNum(raw.audioEcho, 0, 0, 1);
+  l.audioEchoRepeats = Math.round(safeNum(raw.audioEchoRepeats, 3, 1, 20));
   l.blend = ["normal","multiply","screen","overlay","darken","lighten","difference"].indexOf(raw.blend) >= 0 ? raw.blend : "normal";
   l.borderW = safeNum(raw.borderW, 0, 0, 24);
   l.borderColor = safeColor(raw.borderColor, "#ffffff");
@@ -9076,6 +9106,12 @@ panelBody.addEventListener("input", function(e){
     if (typeof warmEcho === "function") warmEcho(l);
     if (out) out.textContent = Math.round(l.audioEcho * 100) + "%";
     renderTimeline();
+  } else if (kind === "audioEchoRepeats"){
+    l.audioEchoRepeats = Math.round(clamp(parseFloat(el.value) || 3, 1, 20));
+    var repsOut = el.closest(".ctrl") && el.closest(".ctrl").querySelector("[data-echo-reps-out]");
+    if (repsOut) repsOut.textContent = l.audioEchoRepeats + "×";
+    if (typeof warmEcho === "function") warmEcho(l);
+    renderTimeline();
   } else if (kind === "audioFade"){
     l[field] = clamp(parseFloat(el.value) || 0, 0, 8);
     if (out) out.textContent = fmtFadeSec(l[field]);
@@ -9176,6 +9212,20 @@ panelBody.addEventListener("click", function(e){
   var action = btn.dataset.action, l = selected();
   switch (action){
     case "rename-layer": if (l) renameLayerModal(l); break;
+    case "echo-reps": {
+      if (!l) break;
+      l.audioEchoRepeats = Math.round(clamp(
+        (l.audioEchoRepeats == null ? 3 : l.audioEchoRepeats) + (parseInt(btn.dataset.delta, 10) || 0), 1, 20));
+      var repsCtrl = btn.closest(".ctrl");
+      if (repsCtrl){
+        var ro = repsCtrl.querySelector("[data-echo-reps-out]");
+        if (ro) ro.textContent = l.audioEchoRepeats + "×";
+        var rs = repsCtrl.querySelector('input[data-kind="audioEchoRepeats"]');
+        if (rs) rs.value = l.audioEchoRepeats;
+      }
+      markEdited(); renderTimeline();
+      break;
+    }
     case "replace-media": {
       if (!l) break;
       var ri = $("#replaceInput");
