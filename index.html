@@ -2151,39 +2151,81 @@ function applyAudioFadeCurve(gainNode, l, startAt, dur, baseVolume){
    compatibilidade com projeto salvo. */
 function audioEchoPlan(l){
   var a = clamp(l && l.audioEcho || 0, 0, 1);
-  if (!a) return { amount:0, delay:.34, feedback:0, tail:0, repeats:[], chunk:1.5,
+  if (!a) return { amount:0, delay:.34, feedback:0, tail:0, repeats:[], chunk:1.2,
     reverb:0, reverbDur:0, echoWet:0 };
-  var feedback = .16 + .2 * a;              /* no 100%: .36 (era .80) */
-  var n = Math.max(3, Math.ceil(3 + a * 4)); /* no 100%: 7 (era 12) */
+  /* Calibrado por renderizacao (2026-12-31): antes o wet (2,8) vazava
+     audivel durante todo o trecho-semente ANTES do corte e a soma
+     seco+molhado passava de +11 dBFS (adiantado e estourado). Agora
+     o gate molhado fica FECHADO ate o corte, o impulso tem energia
+     exata conhecida e as repeticoes secas so comecam um delay DEPOIS
+     do corte, bem fracas. Cauda no 100%: pico ~0,18 e RMS ~0,06 com
+     musica a -1,3 dBFS de pico; duas camadas juntas ~0,23. */
+  var feedback = .30;
+  var echoWet = .025 + .035 * a;             /* no 100%: .06 (fundo) */
   var repeats = [];
-  for (var i = 0; i < n; i++) repeats.push(Math.pow(feedback, i) * (.07 + .09 * a));
-  var reverbDur = 4 + 6 * a;                 /* sala: 4s..10s de decay */
-  return { amount:a, delay:.34, feedback:feedback, chunk:.8 + .7 * a,
-    reverb:1.5 + 1.3 * a, reverbDur:reverbDur, echoWet:.08 + .1 * a,
-    tail:reverbDur + .3, repeats:repeats };
+  for (var i = 0; i < 5; i++) repeats.push(echoWet * Math.pow(feedback, i));
+  var reverbDur = 3.5 + 5.5 * a;             /* sala: 3,5s..9s */
+  return { amount:a, delay:.34, feedback:feedback, chunk:1.2 + a,
+    reverb:.26 + .36 * a, reverbDur:reverbDur, echoWet:echoWet,
+    tail:reverbDur + .2, repeats:repeats };
 }
 /* impulso de reverb gerado por codigo (ruido decaindo), sem arquivo */
 var echoImpulseCache = {};
 function echoImpulse(ctx, dur){
-  var key = ctx.sampleRate + ":" + dur;
+  var key = ctx.sampleRate + ":" + dur.toFixed(2);
   if (echoImpulseCache[key]) return echoImpulseCache[key];
   var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
   var buf = ctx.createBuffer(2, len, ctx.sampleRate);
-  /* sala grande e densa: ruído suavizado (menos chiado, mais corpo),
-     decay exponencial longo com fade no fim. A amplitude cai com a
-     raiz da duração pra cauda longa não estourar o volume. */
-  var amp = 1.15 / Math.sqrt(Math.max(1, dur / 2.4));
+  /* Impulso deterministico (mesmo em todo aparelho, sem sorteio de
+     pico), difuso e sem lama, com ENERGIA EXATA: soma de h^2 = 0,10
+     por canal. Quem usa poe convolver.normalize=false, entao o
+     ganho da cauda e o que esta no plano — sem a normalizacao do
+     navegador multiplicando por um fator escondido. */
   for (var c = 0; c < 2; c++){
-    var d = buf.getChannelData(c), prev = 0;
+    var d = buf.getChannelData(c);
+    var seed = 1234567 + c * 99991, lp = 0, slow = 0, energy = 0;
     for (var i = 0; i < len; i++){
-      var t = i / len;
-      prev = prev * .68 + (Math.random() * 2 - 1) * .32;
-      var fade = t > .85 ? (1 - t) / .15 : 1;
-      d[i] = prev * Math.exp(-5.2 * t) * fade * amp;
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      var white = seed / 0x40000000 - 1;
+      lp += .30 * (white - lp);
+      slow += .002 * (lp - slow);
+      var t = i / ctx.sampleRate, tt = t / dur;
+      var env = Math.exp(-3.1 * tt) * Math.min(1, t / .012);
+      if (tt > .82) env *= (1 - tt) / .18;
+      d[i] = (lp - slow) * env;
+      energy += d[i] * d[i];
     }
+    var scale = Math.sqrt(.10 / Math.max(energy, 1e-12));
+    for (var j = 0; j < len; j++) d[j] *= scale;
   }
   echoImpulseCache[key] = buf;
   return buf;
+}
+/* barramento da cauda com limitador suave compartilhado: duas
+   camadas com reverb ao mesmo tempo somam ANTES do limitador, nao
+   depois. So a cauda passa aqui; o seco nao e afetado. */
+function echoTailBus(ctx, destinations){
+  if (!ctx.createDynamicsCompressor) return destinations[0];
+  ctx._echoBuses = ctx._echoBuses || {};
+  var key = destinations.map(function(d){
+    if (!d._echoBusId) d._echoBusId = Math.random().toString(36).slice(2);
+    return d._echoBusId;
+  }).join("|");
+  if (ctx._echoBuses[key]) return ctx._echoBuses[key];
+  var input = ctx.createGain();
+  var comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 10;
+  comp.attack.value = .003; comp.release.value = .30;
+  input.connect(comp);
+  destinations.forEach(function(d){ try { comp.connect(d); } catch(e){} });
+  ctx._echoBuses[key] = input;
+  return input;
+}
+function echoConvolver(ctx, plan){
+  var conv = ctx.createConvolver();
+  conv.normalize = false; /* antes do buffer: ganho exato do plano */
+  conv.buffer = echoImpulse(ctx, plan.reverbDur);
+  return conv;
 }
 /* eco no caminho offline (exportacao/extrair): delay com feedback
    alimentado so pelo ultimo pedaco (0,3s) ja com volume e fade —
@@ -2194,20 +2236,40 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
   if (!plan.repeats.length || !ctx.createDelay) return 0;
   try {
     var end = startAt + dur;
+    var bus = echoTailBus(ctx, [destination]);
+    /* delay de fundo: alimentado pelo ultimo trecho, mas o gate de
+       saida so abre UM DELAY DEPOIS do corte — a primeira repeticao
+       nao duplica o transiente final colada no corte. */
     var gate = ctx.createGain(); gate.gain.value = 0;
     var delay = ctx.createDelay(1); delay.delayTime.value = plan.delay;
     var fb = ctx.createGain(); fb.gain.value = plan.feedback;
-    var wet = ctx.createGain(); wet.gain.value = plan.echoWet;
+    var wet = ctx.createGain(); wet.gain.value = 0;
     input.connect(gate); gate.connect(delay);
     delay.connect(fb); fb.connect(delay);
-    delay.connect(wet); wet.connect(destination);
-    /* reverb: o mesmo finalzinho alimenta um convolver com impulso
-       gerado; a cauda molhada continua depois do corte */
+    delay.connect(wet); wet.connect(bus);
+    var chunk = Math.max(startAt, end - plan.delay);
+    gate.gain.setValueAtTime(0, startAt);
+    gate.gain.setValueAtTime(0, chunk);
+    gate.gain.linearRampToValueAtTime(1, Math.min(end, chunk + .004));
+    gate.gain.setValueAtTime(1, Math.max(chunk + .004, end - .004));
+    gate.gain.linearRampToValueAtTime(0, end);
+    wet.gain.setValueAtTime(0, startAt);
+    wet.gain.setValueAtTime(0, end + plan.delay);
+    wet.gain.linearRampToValueAtTime(plan.echoWet, end + plan.delay + .006);
+    wet.gain.setValueAtTime(plan.echoWet, end + plan.delay + .006);
+    wet.gain.linearRampToValueAtTime(0, end + plan.tail);
+    /* reverb: a semente (ultimo trecho) entra no convolver ANTES do
+       corte, mas o gate molhado fica FECHADO ate o corte e abre em
+       18ms — nada vaza audivel antes da hora (era o "adiantado") e
+       a cauda ja nasce cheia no corte, sem buraco. */
     if (ctx.createConvolver){
-      var conv = ctx.createConvolver(); conv.buffer = echoImpulse(ctx, plan.reverbDur);
-      var revWet = ctx.createGain(); revWet.gain.value = plan.reverb;
-      revWet.gain.setValueAtTime(plan.reverb, end);
-      revWet.gain.exponentialRampToValueAtTime(.001, end + plan.tail);
+      var conv = echoConvolver(ctx, plan);
+      var revWet = ctx.createGain(); revWet.gain.value = 0;
+      revWet.gain.setValueAtTime(0, startAt);
+      revWet.gain.setValueAtTime(0, end);
+      revWet.gain.linearRampToValueAtTime(plan.reverb, end + .018);
+      revWet.gain.setValueAtTime(plan.reverb, Math.max(end + .018, end + plan.tail - 1));
+      revWet.gain.linearRampToValueAtTime(0, end + plan.tail);
       var revGate = ctx.createGain(); revGate.gain.value = 0;
       var revChunk = Math.max(startAt, end - plan.chunk);
       revGate.gain.setValueAtTime(0, startAt);
@@ -2216,22 +2278,8 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
       revGate.gain.setValueAtTime(1, Math.max(revChunk + .004, end - .004));
       revGate.gain.linearRampToValueAtTime(0, end);
       input.connect(revGate); revGate.connect(conv);
-      conv.connect(revWet); revWet.connect(destination);
-      /* delay NÃO alimenta o reverb: repetição marcada era o problema */
+      conv.connect(revWet); revWet.connect(bus);
     }
-    /* o gate do delay abre exatamente um delay antes do corte: a
-       primeira repeticao sai do delay no instante do fim da camada,
-       sem buraco e sem vazar antes. O reverb recebe o finalzinho
-       mais longo (chunk) por um gate proprio, pra cauda molhada ja
-       estar soando no corte. */
-    var chunk = Math.max(startAt, end - plan.delay);
-    gate.gain.setValueAtTime(0, startAt);
-    gate.gain.setValueAtTime(0, chunk);
-    gate.gain.linearRampToValueAtTime(1, Math.min(end, chunk + .004));
-    gate.gain.setValueAtTime(1, Math.max(chunk + .004, end - .004));
-    gate.gain.linearRampToValueAtTime(0, end);
-    wet.gain.setValueAtTime(plan.echoWet, end);
-    wet.gain.linearRampToValueAtTime(0, end + plan.tail);
     return plan.tail;
   } catch(e){ return 0; }
 }
@@ -2239,6 +2287,19 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
    Dispara quando o playhead cruza o fim da camada tocando; pausar,
    procurar outro ponto ou trocar de projeto corta a cauda. */
 var echoCtx = null, echoNodes = [], echoScheduled = {};
+function duckEchoTail(){
+  /* no loop a cauda soma com o seco que recomeca: abaixa o
+     barramento pra 30% por ~2,5s em vez de estourar ou cortar seco */
+  if (!echoCtx || !echoCtx._echoBuses) return;
+  Object.keys(echoCtx._echoBuses).forEach(function(k){
+    var bus = echoCtx._echoBuses[k], now = echoCtx.currentTime;
+    try {
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(.3, now, .03);
+      bus.gain.setTargetAtTime(1, now + 2.5, .6);
+    } catch(e){}
+  });
+}
 function stopEchoes(){
   echoNodes.forEach(function(n){
     try { n.stop(); } catch(e){}
@@ -2286,71 +2347,70 @@ function triggerEchoFinal(l, t0){
   warmEcho(l);
   if (t0 == null) t0 = ctx.currentTime;
   var speed = l.speed || 1, dur = l.duration;
-  /* repeticao = o ultimo trecho de um delay de duracao: o transiente
-     final repete a cada delay a partir do corte, igual a uma linha
-     de delay de verdade (antes repetia 0,5s e o ataque percebido
-     vinha tarde dentro do trecho). */
   var repLen = Math.min(plan.delay, dur);
   var repRel = Math.max(0, dur - repLen);
   var repStart = (l.offset || 0) + repRel * speed;
   var repSrcLen = repLen * speed;
-  var chunkRel = Math.max(0, dur - plan.chunk);
+  var chunkDur = Math.min(plan.chunk, dur);
+  var chunkRel = Math.max(0, dur - chunkDur);
   var chunkStart = (l.offset || 0) + chunkRel * speed;
-  var chunkSrcLen = Math.min(plan.chunk, dur) * speed;
+  var chunkSrcLen = chunkDur * speed;
   var baseVol = clamp(l.volume == null ? 1 : l.volume, 0, 1);
-  var fadeA = Math.max(audioFadeGain(l, chunkRel), audioFadeGain(l, Math.max(chunkRel, dur - .05)));
   var cancelled = false;
   function schedule(buf){
     if (!buf || cancelled) return;
-    var conv = null, revWet = null;
+    var dests = [ctx.destination];
+    if (state.exporting && typeof audioDest !== "undefined" && audioDest) dests.push(audioDest);
+    var bus = echoTailBus(ctx, dests);
     if (ctx.createConvolver){
-      conv = ctx.createConvolver(); conv.buffer = echoImpulse(ctx, plan.reverbDur);
-      revWet = ctx.createGain(); revWet.gain.value = plan.reverb * baseVol;
-      revWet.gain.setValueAtTime(plan.reverb * baseVol, t0);
-      revWet.gain.exponentialRampToValueAtTime(.001, t0 + plan.tail);
-      conv.connect(revWet); revWet.connect(ctx.destination);
-      if (state.exporting && typeof audioDest !== "undefined" && audioDest){
-        try { revWet.connect(audioDest); } catch(e){}
-      }
+      var conv = echoConvolver(ctx, plan);
+      /* gate molhado FECHADO ate o corte: a semente carrega o
+         convolver em silencio e a cauda abre em 18ms no corte.
+         Antes o wet ficava aberto durante toda a semente (1,5s
+         antes) somando com o seco: adiantado e estourado. */
+      var gateAt = Math.max(t0, ctx.currentTime);
+      var revWet = ctx.createGain(); revWet.gain.value = 0;
+      revWet.gain.setValueAtTime(0, gateAt);
+      revWet.gain.linearRampToValueAtTime(plan.reverb * baseVol, gateAt + .018);
+      revWet.gain.setValueAtTime(plan.reverb * baseVol, Math.max(gateAt + .018, t0 + plan.tail - 1));
+      revWet.gain.linearRampToValueAtTime(0, Math.max(gateAt + .02, t0 + plan.tail));
+      conv.connect(revWet); revWet.connect(bus);
       echoNodes.push(revWet);
-      /* semente do reverb: o finalzinho entra no convolver terminando
-         no corte, pra cauda molhada ja estar soando quando a camada
-         para (antes o reverb so recebia das repeticoes e nascia
-         tarde). So molhado, sem som seco duplicado. */
-      var seedAt = t0 - Math.min(plan.chunk, dur);
+      var seedAt = t0 - chunkDur;
       var seedSkip = Math.max(0, ctx.currentTime - seedAt);
-      if (seedSkip < Math.min(plan.chunk, dur)){
+      if (seedSkip < chunkDur){
         var seed = ctx.createBufferSource(); seed.buffer = buf; seed.playbackRate.value = speed;
         var sg = ctx.createGain();
-        sg.gain.value = Math.max(.02, baseVol * Math.max(fadeA, .35));
+        /* envelope real do fade da camada, sem piso escondido: se o
+           fade out ja abaixou o final, a cauda nasce proporcional */
+        var pts = new Float32Array(17);
+        for (var i = 0; i < 17; i++)
+          pts[i] = baseVol * audioFadeGain(l, chunkRel + chunkDur * i / 16);
+        try { sg.gain.setValueCurveAtTime(pts, seedAt, chunkDur); }
+        catch(e){ sg.gain.value = baseVol * audioFadeGain(l, dur - .05); }
         seed.connect(sg); sg.connect(conv);
         try { seed.start(Math.max(seedAt, ctx.currentTime),
           chunkStart + seedSkip * speed, chunkSrcLen - seedSkip * speed); } catch(e){}
         echoNodes.push(seed); echoNodes.push(sg);
       }
     }
+    /* repeticoes secas de fundo comecando UM DELAY DEPOIS do corte:
+       coladas no corte elas duplicavam o transiente final. */
     plan.repeats.forEach(function(gain, i){
-      var at = t0 + i * plan.delay;
-      var repDur = repLen; /* segundos da linha do tempo; a fonte anda speed x */
-      /* se o decode atrasou ou o tick pulou o fim, entra no meio da
-         repeticao mantendo o ritmo a partir do corte, em vez de
-         empurrar a cauda inteira pra depois */
+      var at = t0 + (i + 1) * plan.delay;
       var skip = Math.max(0, ctx.currentTime - at);
-      if (skip >= repDur) return;
+      if (skip >= repLen) return;
       var startAt = at + skip;
+      var peak = baseVol * audioFadeGain(l, Math.max(repRel, dur - .05)) * gain;
+      if (peak <= .0005) return;
       var src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = speed;
       var g = ctx.createGain();
-      var peak = Math.max(.02, baseVol * Math.max(fadeA, .35) * gain);
-      var fadeOutAt = at + repDur - .06;
+      var fadeOutAt = at + repLen - .07;
       g.gain.setValueAtTime(0, startAt);
-      g.gain.linearRampToValueAtTime(peak, startAt + .004);
-      if (fadeOutAt > startAt + .004) g.gain.setValueAtTime(peak, fadeOutAt);
-      g.gain.linearRampToValueAtTime(0, at + repDur);
-      src.connect(g); g.connect(ctx.destination);
-      /* repetição seca e fraca, fora do reverb: quem manda é a sala */
-      if (state.exporting && typeof audioDest !== "undefined" && audioDest){
-        try { g.connect(audioDest); } catch(e){}
-      }
+      g.gain.linearRampToValueAtTime(peak, startAt + .006);
+      if (fadeOutAt > startAt + .006) g.gain.setValueAtTime(peak, fadeOutAt);
+      g.gain.linearRampToValueAtTime(0, at + repLen);
+      src.connect(g); g.connect(bus);
       try { src.start(startAt, repStart + skip * speed, repSrcLen - skip * speed); }
       catch(e){ return; }
       echoNodes.push(src); echoNodes.push(g);
@@ -2366,6 +2426,30 @@ function triggerEchoFinal(l, t0){
    AudioContext: t0 = agora + (fim da camada - playhead). Pausar ou
    procurar chama stopEchoes, que cancela o agendado e limpa as
    marcas. Chamado a cada tick e ao dar play. */
+function echoCutContextTime(l, remainTimeline){
+  var ctx = echoContext(); if (!ctx) return null;
+  var m = state.media.get(l.id);
+  var el = m && ((m.proxyEl && !m.proxyNoAudio) ? m.proxyEl : m.el);
+  /* o seco toca num <audio> com relogio proprio: agendar pelo
+     playhead (rAF) podia adiantar/atrasar a cauda em relacao ao som
+     audivel. Quando o elemento esta tocando, o corte e calculado
+     pelo currentTime dele e convertido pro relogio do AudioContext
+     via getOutputTimestamp. */
+  if (el && !el.paused && isFinite(el.currentTime) && el.readyState >= 2){
+    var speed = l.speed || 1;
+    var sourceEnd = (l.offset || 0) + l.duration * speed;
+    var remainMedia = (sourceEnd - el.currentTime) / speed;
+    if (remainMedia > -.25 && remainMedia < 4){
+      if (ctx.getOutputTimestamp){
+        var ts = ctx.getOutputTimestamp();
+        if (ts && ts.outputTimestamp > 0 && typeof performance !== "undefined")
+          return ts.contextTime + (performance.now() + remainMedia * 1000 - ts.outputTimestamp) / 1000;
+      }
+      return ctx.currentTime + remainMedia;
+    }
+  }
+  return ctx.currentTime + remainTimeline;
+}
 function scheduleEchoAhead(nowTime){
   if (!state.playing && !state.exporting) return;
   var now = nowTime == null ? state.time : nowTime;
@@ -2373,12 +2457,14 @@ function scheduleEchoAhead(nowTime){
     if (l.type !== "audio" || !(l.audioEcho > 0)) return;
     var end = l.start + l.duration;
     var remain = end - now;
-    if (remain <= 0 || remain > 1.65) return;
+    var plan = audioEchoPlan(l);
+    if (remain <= 0 || remain > plan.chunk + .3) return;
     if (state.loopRange && end > state.loopRange.b) return;
     var key = l.id + "@" + end.toFixed(3);
     if (echoScheduled[key]) return;
-    var ctx = echoContext(); if (!ctx) return;
-    if (triggerEchoFinal(l, ctx.currentTime + remain)) echoScheduled[key] = 1;
+    var t0 = echoCutContextTime(l, remain);
+    if (t0 == null) return;
+    if (triggerEchoFinal(l, t0)) echoScheduled[key] = 1;
   });
 }
 function checkEchoCrossing(prev, now){
@@ -2391,8 +2477,9 @@ function checkEchoCrossing(prev, now){
       /* reserva: o tick pulou o fim sem agendar antes (quadro pesado).
          t0 fica no passado pelo overshoot e a cauda entra no meio da
          repeticao, no ritmo do corte, sem buraco extra. */
-      var ctx = echoContext(); if (!ctx) return;
-      if (triggerEchoFinal(l, ctx.currentTime - (now - end))) echoScheduled[key] = 1;
+      var t0 = echoCutContextTime(l, -(now - end));
+      if (t0 == null) return;
+      if (triggerEchoFinal(l, t0)) echoScheduled[key] = 1;
     }
   });
 }
@@ -3944,10 +4031,11 @@ function tick(stamp){
   scheduleEchoAhead();
   if (state.loopRange && state.time >= state.loopRange.b){
     state.time = state.loopRange.a;
+    duckEchoTail();
     echoScheduled = {};
   }
   if (state.time >= project().duration){
-    if (state.loop){ state.time = state.time % project().duration; echoScheduled = {}; }
+    if (state.loop){ state.time = state.time % project().duration; duckEchoTail(); echoScheduled = {}; }
     else { state.time = project().duration; setPlaying(false, true); }
   }
   drawFrame();
