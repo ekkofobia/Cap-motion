@@ -44,6 +44,13 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
   font-size:12.5px;font-weight:600;padding:7px 12px 9px;border-radius:9px;pointer-events:none;
   opacity:0;transform:translateY(-4px);transition:.25s;max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #optPill.on{opacity:1;transform:none}
+#vecBar{position:absolute;left:8px;right:8px;bottom:8px;z-index:25;display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:rgba(13,20,28,.92);border:1px solid #1e3a4d;border-radius:14px;padding:8px}
+#vecBar.on{display:flex}
+#vecBar .vec-hint{flex:1 1 100%;text-align:center;font-size:12px;color:#bae6fd;font-weight:600}
+#vecBar button{padding:8px 11px;border-radius:10px;background:var(--panel3);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:13px;min-height:40px}
+#vecBar button.primary{background:var(--accent);color:#04263a;border-color:transparent}
+#vecBar button.on{background:var(--accent-dark);color:var(--accent);border-color:var(--accent)}
+.shape-btn.wide{grid-column:1/-1;aspect-ratio:auto;padding:12px;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800;color:#bae6fd}
 #optPillTrack{height:3px;background:rgba(255,255,255,.18);border-radius:2px;margin-top:6px;overflow:hidden}
 #optPillBar{height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .3s}
 
@@ -998,10 +1005,15 @@ header{transition:height .22s ease}
 .fx-switch[aria-checked="false"]::after{transform:translateX(-22px);background:var(--faint)}
 /* pdc limpo: na mini timeline da camada aberta fica so a barra com os
    keyframes — sem svg do tipo, sem nome, sem alcas desenhadas (a area
-   de toque das bordas continua, invisivel), sem onda/rampa/cadeado */
+   de toque das bordas continua, invisivel), sem cadeado. Excecao pedida
+   por Igor (2026-12-31): camada de AUDIO mostra a onda (a mesma fiel de
+   fora, reaproveitando o canvas/peaks) e a rampa de fade sobre ela,
+   keyframes por cima; as outras camadas continuam barra limpa. */
 #app.sheet-inline .clip .typeic,#app.sheet-inline .clip .cname,
 #app.sheet-inline .clip [data-folder],#app.sheet-inline .clip .wave,
 #app.sheet-inline .clip .fade-ramp,#app.sheet-inline .clip .echo-mark,#app.sheet-inline .clip .lockic{display:none!important}
+#app.sheet-inline .clip[data-clip-type="audio"] .wave{display:flex!important;padding:0}
+#app.sheet-inline .clip[data-clip-type="audio"] .fade-ramp{display:block!important}
 #app.sheet-inline .clip .handle{background:transparent}
 #app.sheet-inline .clip .handle::after{display:none!important}
 /* controles proprios do audio: volume com marcas, fade em dupla com
@@ -1143,6 +1155,7 @@ header{transition:height .22s ease}
   <section id="stage">
     <div id="canvasWrap">
       <canvas id="preview" width="540" height="960"></canvas>
+      <div id="vecBar" role="toolbar" aria-label="Desenho vetorial"><span class="vec-hint" id="vecHint">Toque pra colocar pontos · arraste pra curvar</span><button data-vec="close">Fechar caminho</button><button data-vec="undo">Desfazer ponto</button><button data-vec="remove">Remover ponto</button><button data-vec="cancel">Cancelar</button><button data-vec="done" class="primary">Concluir</button></div>
       <div id="optPill" role="status"><span id="optPillText"></span><div id="optPillTrack"><div id="optPillBar"></div></div></div>
     </div>
   </section>
@@ -1353,6 +1366,7 @@ var ICONS = {
   grip:'<circle cx="9" cy="6" r="1.7" fill="currentColor"/><circle cx="15" cy="6" r="1.7" fill="currentColor"/><circle cx="9" cy="12" r="1.7" fill="currentColor"/><circle cx="15" cy="12" r="1.7" fill="currentColor"/><circle cx="9" cy="18" r="1.7" fill="currentColor"/><circle cx="15" cy="18" r="1.7" fill="currentColor"/>',
   close:'<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   pencilFill:'<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/>',
+  penNib:'<path d="M12 2 20 15l-8 7-8-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="2.2" fill="currentColor"/><path d="M12 15.2V22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   pencil:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m14.5 6.5 3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   clock:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   fxTeste:'<path d="M10 3h4M11 3v6l-5.5 9A2.4 2.4 0 0 0 7.6 21h8.8a2.4 2.4 0 0 0 2.1-3L13 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="18" r="1.2" fill="currentColor"/><circle cx="14.5" cy="16.5" r=".9" fill="currentColor"/>',
@@ -1407,7 +1421,7 @@ function baseLayer(type, props){
     x: .5, y: .5, scale: 1, rotation: 0, opacity: 1, ax: 0, ay: 0,
     visible: true, locked: false,
     text: "Seu texto", fontSize: 64, color: "#ffffff", color2: "", bold: true, align: "center", outline: true,
-    shape: "rect", volume: 1, fileName: "", dataUrl: "", mediaId: "", mediaSize: 0, naturalW: 0, naturalH: 0,
+    shape: "rect", vec: null, volume: 1, fileName: "", dataUrl: "", mediaId: "", mediaSize: 0, naturalW: 0, naturalH: 0,
     speed: 1, audioFadeIn: 0, audioFadeOut: 0, audioEcho: 0, audioEchoRepeats: 3, blend: "normal", borderW: 0, borderColor: "#ffffff", shadow: 18,
     parentId: null, parentBase: null, guideSize: 1,
     tint: "#00d0b4", tintAlpha: 0,
@@ -1501,7 +1515,9 @@ function exampleProject(){
   var losangos = [.18,.42,.66,.86].map(function(x, i){
     return baseLayer("shape", { name:"Keyframe " + (i+1), shape:"rect", color:"#14141b",
       start:6.5 + i*.7, duration:2.5 - i*.7, x:x, y:.78, scale:.16, rotation:45, shadow:0,
-      keyframes:entrada(x,.78,.16,45) });
+      keyframes:entrada(x,.78,.16,45).map(function(k){
+        k.t = Math.round(k.t * Math.min(1, (2.5 - i * .7) / .9) * 100) / 100; return k;
+      }) });
   });
   var r3 = rotulo("Rótulo curvas", "suavize com curvas", "#14141b", "#ffffff", 7.2, 1.8, .5, .9, -2);
 
@@ -1609,6 +1625,12 @@ function contentEnd(){
 }
 function ensureDuration(){
   project().duration = clamp(contentEnd(), 2, 3600);
+  /* marcador/capa além do fim (ex.: apagou a camada mais longa) ficava
+     inalcançável na régua e a capa apontava pra fora do vídeo */
+  if (Array.isArray(project().markers))
+    project().markers = project().markers.filter(function(m){ return m >= 0 && m <= project().duration + .001; });
+  if (project().coverTime != null && (project().coverTime < 0 || project().coverTime > project().duration + .001))
+    project().coverTime = null;
 }
 
 /* ================= Histórico ================= */
@@ -1637,6 +1659,13 @@ function restore(snap){
   delete state.project._dataUrls;
   layers().forEach(function(l){ if (refs[l.id]) l.dataUrl = refs[l.id]; });
   if (!selected()){ state.selectedId = null; if (state.sheet === "layer"){ state.sheet = null; state.cat = null; } }
+  /* desfazer agrupar/apagar deixava selecao multipla apontando pra camada
+     que nao existe mais (contador fantasma, acoes em lote sem alvo) */
+  var alive = {}; layers().forEach(function(l){ alive[l.id] = true; });
+  if (Array.isArray(state.multi)) state.multi = state.multi.filter(function(id){ return alive[id]; });
+  if (state.soloId && !alive[state.soloId]) state.soloId = null;
+  if (state.openGroups) Object.keys(state.openGroups).forEach(function(id){
+    if (!alive[id]) delete state.openGroups[id]; });
   state.time = clamp(state.time, 0, project().duration);
   ensureMediaElements();
   renderAll();
@@ -1697,7 +1726,7 @@ var CURVE_GROUPS = [
 function groupOfEase(e){ var g = CURVE_GROUPS.filter(function(g){ return g.items.indexOf(e) >= 0; })[0]; return g ? g.id : "basico"; }
 function curveMini(name, w, h){ return '<svg class="cmini" viewBox="0 0 200 110" width="' + w + '" height="' + h + '">' + curveSvg(name) + '</svg>'; }
 var BEZ_PRESET = { linear:"0,0,1,1", suave:"0.45,0,0.55,1", entrada:"0,0,0.58,1", saida:"0.42,0,1,1" };
-function isEase(n){ return typeof n === "string" && (!!EASINGS[n] || /^bez:-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+$/.test(n)); }
+function isEase(n){ return typeof n === "string" && (!!EASINGS[n] || /^bez:-?\d*\.?\d+,-?\d*\.?\d+,-?\d*\.?\d+,-?\d*\.?\d+$/.test(n)); }
 function bezEase(x1,y1,x2,y2){
   return function(t){
     if (t <= 0) return 0; if (t >= 1) return 1;
@@ -1713,7 +1742,8 @@ function bezEase(x1,y1,x2,y2){
 function easeFn(name){
   if (typeof name === "string" && name.indexOf("bez:") === 0){
     var v = name.slice(4).split(",").map(Number);
-    return bezEase(v[0], v[1], v[2], v[3]);
+    return bezEase(clamp(v[0] || 0, 0, 1), clamp(v[1] || 0, -2, 2),
+      clamp(v[2] || 0, 0, 1), clamp(v[3] || 0, -2, 2));
   }
   return EASINGS[name] || EASINGS.suave;
 }
@@ -1742,7 +1772,7 @@ function kfVaryingTools(l){
 }
 function kfTools(l, k){
   if (k.split) return k.mv ? [k.mv] : [];
-  if (k.mv === "fx" || (k.fx && !k.mv)) return ["fx"];
+  if (k.mv === "fx") return ["fx"]; /* fx junto nao apaga o movimento do keyframe */
   var tools = kfVaryingTools(l);
   if (k.mv && tools.indexOf(k.mv) < 0) tools.push(k.mv);
   if (!tools.length) tools = k.mv ? [k.mv] : ["move","scale","rot","op"];
@@ -1754,6 +1784,11 @@ function kfHasTool(l, k, tool){ return kfTools(l, k).indexOf(tool) >= 0; }
 function kfDropTool(l, k, tool){
   var tools = kfTools(l, k);
   if (k.split || tools.length <= 1){
+    /* keyframe que tambem carrega efeito nao some inteiro: vira so de efeito */
+    if (k.fx && Object.keys(k.fx).length){
+      k.mv = "fx"; k.split = 1; delete k.noTools;
+      return true;
+    }
     l.keyframes = l.keyframes.filter(function(x){ return x !== k; });
     return true;
   }
@@ -1858,12 +1893,16 @@ function displayToOwn(l, d){
 }
 function nullChildren(l){ return layers().filter(function(x){ return x.parentId === l.id; }); }
 function linkToNull(child, parent){
-  if (!parent){ bakeParentTransform(child); return; }
+  /* filha de grupo segue o grupo: vincular a ponto nulo de fora roubava o
+     pai dela (grupo parava de mover a filha e desagrupar soltava o vínculo) */
+  if (child.inGroup && (!parent || parent.id !== child.inGroup)) return false;
+  if (!parent){ bakeParentTransform(child); return true; }
   if (child.parentId === parent.id) return; /* já vinculada: não resetar a base (pularia) */
   if (child.parentId) bakeParentTransform(child); /* trocar de pai: fica como estava */
   var pp = effectiveProps(parent, state.time);
   child.parentId = parent.id;
   child.parentBase = { x:pp.x, y:pp.y, scale:pp.scale, rotation:pp.rotation, opacity:pp.opacity };
+  return true;
 }
 
 /* Desvincular (desagrupar, sair do grupo, excluir grupo/ponto nulo, trocar
@@ -2022,15 +2061,15 @@ function blobToDataUrl(blob){
 }
 function isMediaLayer(l){ return l.type === "image" || l.type === "video" || l.type === "audio"; }
 function mediaMissing(l){
-  return isMediaLayer(l) && !l.sfxId && !EXEMPLO_MIDIA[l.name] &&
+  return isMediaLayer(l) && !l.sfxId && !(EXEMPLO_MIDIA[l.name] && !l.mediaId) &&
     !state.media.has(l.id) && !l.dataUrl;
 }
 function ensureMediaElements(){
   layers().forEach(function(l){
     if (l.sfxId && typeof sfxDataUrl === "function"){ var su = sfxDataUrl(l.sfxId); if (su) l.dataUrl = su; }
-    if (EXEMPLO_MIDIA[l.name] && l.dataUrl !== EXEMPLO_MIDIA[l.name]) l.dataUrl = EXEMPLO_MIDIA[l.name];
+    if (EXEMPLO_MIDIA[l.name] && !l.mediaId && l.dataUrl !== EXEMPLO_MIDIA[l.name]) l.dataUrl = EXEMPLO_MIDIA[l.name];
     /* migração: projeto antigo com mídia embutida (data:) passa pro IndexedDB */
-    if (isMediaLayer(l) && !l.sfxId && !EXEMPLO_MIDIA[l.name] &&
+    if (isMediaLayer(l) && !l.sfxId && !(EXEMPLO_MIDIA[l.name] && !l.mediaId) &&
         l.dataUrl && l.dataUrl.indexOf("data:") === 0 && !l._mediaStored && !l._mediaMigrating){
       l._mediaMigrating = true;
       var blobMig = dataUrlToBlob(l.dataUrl);
@@ -2055,7 +2094,7 @@ function ensureMediaElements(){
         }
       });
     }
-    if (!isMediaLayer(l) || l.sfxId || EXEMPLO_MIDIA[l.name]) l._mediaMissing = false;
+    if (!isMediaLayer(l) || l.sfxId || (EXEMPLO_MIDIA[l.name] && !l.mediaId)) l._mediaMissing = false;
     else if (!l.dataUrl && !l.mediaId && !state.media.has(l.id)) l._mediaMissing = true;
     if ((l.type === "image") && l.dataUrl && (!state.media.has(l.id) || state.media.get(l.id).url !== l.dataUrl)){
       var img = new Image();
@@ -2853,6 +2892,8 @@ function layerBox(l, p, W, H){
     return { w: Math.max(w, 20), h: fs * 1.18 * lines.length, fs: fs, lines: lines };
   }
   if (l.type === "shape"){
+    if (l.shape === "vector" && l.vec)
+      return { w: Math.max(8, l.vec.w * W * p.scale), h: Math.max(8, l.vec.h * H * p.scale) };
     var s = 190 * u * p.scale;
     if (l.shape === "rect") return { w: s * 1.7, h: s * .32 };
     return { w: s, h: s };
@@ -2906,6 +2947,94 @@ function shapePts(kind, w, h){
   var n = kind === "hexagon" ? 6 : 5, pts = [];
   for (var i = 0; i < n; i++){ var a = -Math.PI/2 + i*2*Math.PI/n; pts.push([Math.cos(a)*r, Math.sin(a)*r]); }
   return pts;
+}
+/* ===== Desenho vetorial (caneta) =====
+   vec = { pts:[{x,y,ix,iy,ox,oy}], closed, w, h }
+   x/y relativos à caixa da camada (-.5.. .5); ix/iy e ox/oy são os
+   deslocamentos das alças de entrada/saída, também relativos à caixa.
+   w/h = tamanho da caixa como fração da tela. Guardado como caminho,
+   nunca como imagem: prévia e exportação desenham pelo mesmo código. */
+var VEC_MAX_PTS = 120;
+var vecEdit = null; /* {layerId, pts, closed, sel, drag, hist, snap, orig} */
+function sanitizeVec(raw){
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.pts)) return null;
+  var pts = raw.pts.slice(0, VEC_MAX_PTS).filter(function(q){
+    return q && typeof q === "object" && isFinite(q.x) && isFinite(q.y);
+  }).map(function(q){
+    function n(v){ return clamp(isFinite(v) ? v : 0, -2, 2); }
+    return { x:n(q.x), y:n(q.y), ix:n(q.ix), iy:n(q.iy), ox:n(q.ox), oy:n(q.oy) };
+  });
+  if (pts.length < 2) return null;
+  return { pts:pts, closed: raw.closed === true && pts.length >= 3,
+           w: clamp(isFinite(raw.w) ? raw.w : .4, .01, 3),
+           h: clamp(isFinite(raw.h) ? raw.h : .4, .01, 3) };
+}
+function vecPath(c, vec, w, h){
+  var pts = vec.pts, n = pts.length;
+  c.beginPath();
+  c.moveTo(pts[0].x * w, pts[0].y * h);
+  var segs = vec.closed ? n : n - 1;
+  for (var i = 0; i < segs; i++){
+    var a = pts[i], b = pts[(i + 1) % n];
+    c.bezierCurveTo((a.x + a.ox) * w, (a.y + a.oy) * h,
+                    (b.x + b.ix) * w, (b.y + b.iy) * h, b.x * w, b.y * h);
+  }
+  if (vec.closed) c.closePath();
+}
+/* ponto do editor (novo: fração da tela; reeditar: relativo à caixa)
+   -> pixel da tela, pra desenhar pontos/alças por cima da prévia */
+function vecPtPx(pt, W, H){
+  if (!vecEdit || !vecEdit.layerId) return [pt.x * W, pt.y * H];
+  var l = layerById(vecEdit.layerId); if (!l) return [pt.x * W, pt.y * H];
+  var p = effectiveProps(l, state.time, W, H), box = layerBox(l, p, W, H);
+  var lx = pt.x * box.w * (l.flipH ? -1 : 1) - (l.ax || 0) * box.w;
+  var ly = pt.y * box.h * (l.flipV ? -1 : 1) - (l.ay || 0) * box.h;
+  var a = p.rotation * Math.PI / 180;
+  return [p.x * W + lx * Math.cos(a) - ly * Math.sin(a),
+          p.y * H + lx * Math.sin(a) + ly * Math.cos(a)];
+}
+function drawVecOverlay(W, H){
+  if (!vecEdit || state.exporting) return;
+  var pts = vecEdit.pts, u = Math.max(1, W / 540);
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (pts.length > 1){
+    ctx.beginPath();
+    var p0 = vecPtPx(pts[0], W, H); ctx.moveTo(p0[0], p0[1]);
+    var segs = vecEdit.closed ? pts.length : pts.length - 1;
+    for (var i = 0; i < segs; i++){
+      var a = pts[i], b = pts[(i + 1) % pts.length];
+      var c1 = vecPtPx({ x:a.x + a.ox, y:a.y + a.oy }, W, H);
+      var c2 = vecPtPx({ x:b.x + b.ix, y:b.y + b.iy }, W, H);
+      var bp = vecPtPx(b, W, H);
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], bp[0], bp[1]);
+    }
+    if (vecEdit.closed){
+      ctx.closePath();
+      ctx.fillStyle = "rgba(56,189,248,.25)"; ctx.fill();
+    }
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.6 * u; ctx.stroke();
+  }
+  var si = vecEdit.sel >= 0 ? vecEdit.sel : pts.length - 1;
+  if (pts[si]){
+    var sp = vecPtPx(pts[si], W, H);
+    [[pts[si].ix, pts[si].iy], [pts[si].ox, pts[si].oy]].forEach(function(hd){
+      if (!hd[0] && !hd[1]) return;
+      var hp = vecPtPx({ x:pts[si].x + hd[0], y:pts[si].y + hd[1] }, W, H);
+      ctx.strokeStyle = "rgba(255,207,92,.85)"; ctx.lineWidth = 1.6 * u;
+      ctx.beginPath(); ctx.moveTo(sp[0], sp[1]); ctx.lineTo(hp[0], hp[1]); ctx.stroke();
+      ctx.fillStyle = "#ffcf5c";
+      ctx.beginPath(); ctx.arc(hp[0], hp[1], 6 * u, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  pts.forEach(function(q, i){
+    var pp = vecPtPx(q, W, H);
+    ctx.fillStyle = i === vecEdit.sel ? "#FFD60A" : "#ffffff";
+    ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2 * u;
+    ctx.beginPath(); ctx.arc(pp[0], pp[1], (i === 0 && !vecEdit.closed && pts.length > 2 ? 9 : 7) * u, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  });
+  ctx.restore();
 }
 function polyPath(c, pts){ c.beginPath(); pts.forEach(function(q,i){ if (i) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }); c.closePath(); }
 function starPath(c, r){
@@ -3479,14 +3608,26 @@ function drawLayer(l, time, W, H){
       ctx.beginPath(); ctx.moveTo(0,-box.h/2); ctx.lineTo(box.w/2,box.h/2); ctx.lineTo(-box.w/2,box.h/2); ctx.closePath(); ctx.fill();
     } else if (l.shape === "star"){ starPath(ctx, box.w/2); ctx.fill(); }
     else if (NEW_SHAPES.indexOf(l.shape) >= 0){ polyPath(ctx, shapePts(l.shape, box.w, box.h)); ctx.fill(); }
+    else if (l.shape === "vector" && l.vec){
+      vecPath(ctx, l.vec, box.w, box.h);
+      if (l.vec.closed) ctx.fill();
+      else {
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.lineWidth = Math.max(2, (l.borderW > 0 ? l.borderW : 6) * W/540);
+        ctx.strokeStyle = l.borderW > 0 ? l.borderColor : fillFor(l, box.w, box.h);
+        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+      }
+    }
     else if (l.shape === "ring"){
       ctx.lineWidth = box.w * .16; ctx.strokeStyle = fillFor(l, box.w, box.h);
       ctx.beginPath(); ctx.arc(0,0,box.w/2 - ctx.lineWidth/2,0,Math.PI*2); ctx.stroke();
     } else { roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(3*W/540, box.h/2)); ctx.fill(); }
-    if (l.borderW > 0 && l.shape !== "ring"){
+    if (l.borderW > 0 && l.shape !== "ring" && !(l.shape === "vector" && l.vec && !l.vec.closed)){
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-      ctx.lineWidth = l.borderW * W/540; ctx.strokeStyle = l.borderColor;
-      if (l.shape === "circle"){ ctx.beginPath(); ctx.arc(0,0,box.w/2,0,Math.PI*2); ctx.stroke(); }
+      ctx.lineWidth = l.borderW * W/540; ctx.strokeStyle = l.borderColor; ctx.lineJoin = "round";
+      if (l.shape === "vector" && l.vec){ vecPath(ctx, l.vec, box.w, box.h); ctx.stroke(); }
+      else if (NEW_SHAPES.indexOf(l.shape) >= 0){ polyPath(ctx, shapePts(l.shape, box.w, box.h)); ctx.stroke(); }
+      else if (l.shape === "circle"){ ctx.beginPath(); ctx.arc(0,0,box.w/2,0,Math.PI*2); ctx.stroke(); }
       else if (l.shape === "triangle"){
         ctx.beginPath(); ctx.moveTo(0,-box.h/2); ctx.lineTo(box.w/2,box.h/2); ctx.lineTo(-box.w/2,box.h/2); ctx.closePath(); ctx.stroke();
       } else if (l.shape === "star"){ starPath(ctx, box.w/2); ctx.stroke(); }
@@ -3976,7 +4117,7 @@ function drawFrame(time){
   }
   /* contorno da camada selecionada (só na prévia, fora da exportação) */
   var sel = selected();
-  if (sel && !state.exporting && sel.visible && sel.type !== "audio" && sel.type !== "fxlayer" &&
+  if (sel && !vecEdit && !state.exporting && sel.visible && sel.type !== "audio" && sel.type !== "fxlayer" &&
       time >= sel.start && time <= sel.start + sel.duration){
     var p = effectiveProps(sel, time, W, H);
     var box = layerBox(sel, p, W, H);
@@ -4009,6 +4150,7 @@ function drawFrame(time){
       ctx.restore();
     }
   }
+  drawVecOverlay(W, H);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -4197,17 +4339,81 @@ function waveBars(seed){
    excluídos, colar de outro projeto, JSON importado) deixava a camada sem
    clipe na linha do tempo: continuava na prévia, mas impossível de tocar.
    Aqui todo vínculo é conferido e o quebrado é solto, sem mexer nos válidos. */
+/* mesma linha nunca sobreposta: aparar/estender/velocidade/arrastar a alça
+   da dona (ou da membro) entrava dentro da outra e as duas desenhavam uma
+   em cima da outra na mesma linha. Quem sobrepõe sai pra linha própria,
+   igual ao escalonar. */
+function resolveRowOverlaps(){
+  layers().forEach(function(l){
+    if (!l.rowWith) return;
+    var row = layers().filter(function(x){ return x.id === l.rowWith || x.rowWith === l.rowWith; });
+    var bate = row.some(function(x){ return x !== l &&
+      l.start < x.start + x.duration - .001 && x.start < l.start + l.duration - .001; });
+    if (bate) l.rowWith = null;
+  });
+}
+/* grupo sem filha é pasta morta: não dá pra arrastar camada pra dentro dele
+   (fechado não recebe, aberto sem filha não tem onde soltar). Apagar a última
+   filha (ou arrastar ela pra fora, ou importar JSON com grupo vazio) deixava
+   o grupo vazio na timeline pra sempre. Some junto, soltando quem apontava
+   pra ele como ele estava. */
+function pruneEmptyGroups(){
+  var changed = true;
+  while (changed){
+    changed = false;
+    var empty = layers().filter(function(g){
+      return g.type === "group" && !layers().some(function(x){ return x.inGroup === g.id; });
+    });
+    if (!empty.length) break;
+    empty.forEach(function(g){
+      layers().forEach(function(x){
+        if (x.parentId === g.id){ bakeParentTransform(x); x.parentId = null; x.parentBase = null; }
+        if (x.mask && x.mask.src === g.id) x.mask = null;
+        if (x.rowWith === g.id) x.rowWith = null;
+      });
+      if (state.selectedId === g.id){ state.selectedId = null; state.sheet = null; state.cat = null; }
+      if (state.soloId === g.id) state.soloId = null;
+      if (state.multi) state.multi = state.multi.filter(function(id){ return id !== g.id; });
+      if (state.openGroups) delete state.openGroups[g.id];
+    });
+    var ids = empty.map(function(g){ return g.id; });
+    state.project.layers = layers().filter(function(x){ return ids.indexOf(x.id) < 0; });
+    changed = true;
+  }
+}
 function sanearVinculos(){
   var byId = {};
   layers().forEach(function(l){ byId[l.id] = l; });
   layers().forEach(function(l){
     if (l.inGroup && (l.inGroup === l.id || !byId[l.inGroup] || byId[l.inGroup].type !== "group"))
       l.inGroup = null;
+    if (l.inGroup){ /* ciclo de grupos um dentro do outro: solta pra aparecer */
+      var seenG = {}, curG = l;
+      while (curG && curG.inGroup && byId[curG.inGroup] && !seenG[curG.id]){
+        seenG[curG.id] = 1; curG = byId[curG.inGroup];
+      }
+      if (curG && curG.inGroup && seenG[curG.id]) l.inGroup = null;
+    }
     if (l.parentId && (l.parentId === l.id || !byId[l.parentId] ||
         (byId[l.parentId].type !== "null" && byId[l.parentId].type !== "group"))){
       l.parentId = null; l.parentBase = null;
     }
-    if (l.mask && (!byId[l.mask.src] || l.mask.src === l.id)) l.mask = null;
+    if (l.inGroup && l.parentId !== l.inGroup){
+      /* projeto salvo com filha de grupo seguindo ponto nulo de fora (ou sem
+         pai): grava como ela está e religa no grupo, sem pular de lugar */
+      if (linkCreatesCycle(l, byId[l.inGroup])) l.inGroup = null;
+      else {
+        if (l.parentId) bakeParentTransform(l);
+        var ppG = effectiveProps(byId[l.inGroup], state.time);
+        l.parentId = l.inGroup;
+        l.parentBase = { x:ppG.x, y:ppG.y, scale:ppG.scale, rotation:ppG.rotation, opacity:ppG.opacity };
+      }
+    }
+    /* máscara só entre camadas que desenham: fonte áudio/ponto nulo/grupo/
+       camada de efeito não desenha nada (máscara "dentro" apagava a camada
+       inteira) e alvo desses tipos ignorava a máscara em silêncio */
+    var maskOk = function(x){ return x && ["audio","null","group","fxlayer"].indexOf(x.type) < 0; };
+    if (l.mask && (!maskOk(byId[l.mask.src]) || !maskOk(l) || l.mask.src === l.id)) l.mask = null;
     if (l.rowWith){
       /* mesma linha é sempre com a dona da linha: cadeia resolve pra dona,
          ciclo e dona sumida soltam a camada pra linha própria */
@@ -4219,15 +4425,23 @@ function sanearVinculos(){
         (cur.inGroup || null) !== (l.inGroup || null)) ? null : cur.id;
     }
   });
+  resolveRowOverlaps();
+  pruneEmptyGroups();
+  /* solo apontando pra camada apagada/desagrupada escondia a prévia e o
+     som de todas as outras pra sempre, sem olho pra desligar */
+  if (state.soloId && !layerById(state.soloId)) state.soloId = null;
+  if (Array.isArray(state.multi))
+    state.multi = state.multi.filter(function(id){ return !!byId[id]; });
 }
 function displayLayers(){
-  var out = [];
-  layers().forEach(function(l){
-    if (l.inGroup) return;
-    out.push(l);
+  var out = [], seen = {};
+  function push(l){
+    if (seen[l.id]) return;
+    seen[l.id] = 1; out.push(l);
     if (l.type === "group" && state.openGroups && state.openGroups[l.id])
-      layers().filter(function(x){ return x.inGroup === l.id; }).forEach(function(x){ out.push(x); });
-  });
+      layers().filter(function(x){ return x.inGroup === l.id; }).forEach(push);
+  }
+  layers().forEach(function(l){ if (!l.inGroup) push(l); });
   return out;
 }
 function rowH(l){ if (l.rowWith) return 0; var h = 28; if (l.type === "video" || l.type === "image") h *= 1.07; if (l.inGroup) h *= .88; return h; }
@@ -4435,7 +4649,7 @@ function renderTimeline(){
       }
       var isMaskSrc = !!maskSrcs[l.id];
       return '<div class="clip' + (l.id === state.selectedId ? " sel" : "") +
-        (!l.visible ? " hidden-layer" : "") + (l.type === "group" ? " group-clip" : "") + '" data-clip="' + esc(l.id) + '" role="button" tabindex="0" aria-label="' +
+        (!l.visible ? " hidden-layer" : "") + (l.type === "group" ? " group-clip" : "") + '" data-clip="' + esc(l.id) + '" data-clip-type="' + esc(l.type) + '" role="button" tabindex="0" aria-label="' +
         esc(dispName(l)) + '" style="left:' + (l.start*pps) + 'px;width:' + Math.max(30, l.duration*pps) +
         'px;height:' + ((l.rowWith ? 28 : rowH(l)) - 6) + 'px;' + (l.rowWith ? 'z-index:3;' : '') + 'background:' + (isMaskSrc ? 'linear-gradient(135deg,#35B9C5,#248a94)' : meta.grad) + '">' + wave + fadeHtml +
         (l.type === "group"
@@ -4673,7 +4887,10 @@ var SHAPE_ICONS = {
 };
 var SHAPE_NAMES = { rect:"Retângulo", circle:"Círculo", triangle:"Triângulo", star:"Estrela", ring:"Anel", square:"Quadrado", diamond:"Losango", hexagon:"Hexágono", pentagon:"Pentágono" };
 function openFormaModal(){
-  openModal('<h2>Formas</h2><div class="shape-grid">' + Object.keys(SHAPE_ICONS).map(function(k){
+  openModal('<h2>Formas</h2><div class="shape-grid">' +
+  '<button class="shape-btn wide" data-modal="shape-vector">' + icon("penNib", 26) +
+    'Desenho vetorial</button>' +
+  Object.keys(SHAPE_ICONS).map(function(k){
     return '<button class="shape-btn" data-modal="shape-' + k + '" aria-label="' + SHAPE_NAMES[k] + '" title="' + SHAPE_NAMES[k] + '">' +
       '<svg viewBox="0 0 40 40" width="40" height="40" fill="currentColor" aria-hidden="true">' + SHAPE_ICONS[k] + '</svg></button>';
   }).join("") + '</div>' +
@@ -4961,7 +5178,7 @@ function catCards(l){
   return '<div class="cat-grid' + (l.type === "null" || l.type === "fxlayer" ? " null-grid" : l.type === "audio" ? " audio-grid" : "") + '">' + cards.map(function(c){
     return '<button class="cat-card" data-action="' + (c[3] || "cat") + '" data-cat="' + c[0] + '" aria-label="' + c[2] + '" title="' + c[2] + '"><span class="ic">' +
       icon(c[1], 30) + '</span><small style="font-size:10px;line-height:1.15;color:var(--muted)">' + c[2] + '</small></button>';
-  }).join("") + (l.type === "fxlayer" ? "" : animCard()) + '</div>';
+  }).join("") + (l.type === "fxlayer" || l.type === "audio" ? "" : animCard()) + '</div>';
 }
 var COLOR_SWATCHES = [["#000000","Preto"],["#ffffff","Branco"],["#808080","Cinza"],["#c0c0c0","Prata"],["transparent","Transparente"],
   ["#ff4d4d","Vermelho"],["#ff8c1a","Laranja"],["#ffd23f","Amarelo"],["#3ddc84","Verde"],["#2ec5ff","Azul"],["#8b5cf6","Roxo"],["#ff6fb5","Rosa"],["#7a4a24","Marrom"]];
@@ -5070,6 +5287,7 @@ function anchorText(l){
 }
 /* muda a âncora sem a camada pular: a posição (e os keyframes) acompanha */
 function setAnchor(l, nax, nay){
+  if (!isFinite(nax) || !isFinite(nay)) return;
   nax = clamp(nax, -2, 2); nay = clamp(nay, -2, 2);
   var size = canvasSize(), W = size[0], H = size[1];
   var p = currentProps(l), box = layerBox(l, p, W, H);
@@ -5327,10 +5545,16 @@ function catEdit(l){
       })() : "");
   }
   if (l.type === "shape"){
+    var shapeOpts = [["rect","Retângulo"],["circle","Círculo"],["triangle","Triângulo"],["star","Estrela"],["ring","Anel"],["square","Quadrado"],["diamond","Losango"],["hexagon","Hexágono"],["pentagon","Pentágono"]];
+    if (l.vec) shapeOpts.push(["vector","Vetorial"]);
     h += '<div class="ctrl"><label>Forma</label><div class="chip-row">' +
-      [["rect","Retângulo"],["circle","Círculo"],["triangle","Triângulo"],["star","Estrela"],["ring","Anel"],["square","Quadrado"],["diamond","Losango"],["hexagon","Hexágono"],["pentagon","Pentágono"]].map(function(sh){
+      shapeOpts.map(function(sh){
         return '<button class="chip' + (l.shape === sh[0] ? " on" : "") + '" data-action="shape" data-shape="' + sh[0] + '">' + sh[1] + '</button>';
       }).join("") + '</div></div>';
+    if (l.shape === "vector" && l.vec)
+      h += '<div class="row" style="margin:10px 0"><button class="btn primary" data-action="vec-edit">' +
+        icon("penNib",16) + 'Editar desenho</button></div>' +
+        '<p class="hint">Arraste os pontos e as alças amarelas na prévia. Toque num trecho pra adicionar ponto. Cor do preenchimento no cartão Cor; contorno no cartão Borda.</p>';
   }
   if (l.type === "image" || l.type === "video" || l.type === "audio"){
     h += '<div class="ctrl"><label>Nome da camada</label><div class="row" style="align-items:center">' +
@@ -5365,7 +5589,7 @@ function catEdit(l){
         ? "<b>" + nKids + "</b> camada(s) vinculada(s) seguindo este ponto."
         : "Nenhuma camada vinculada ainda.") + '</p>' +
       '<div class="row"><button class="btn primary" data-action="cat" data-cat="vincular">' + icon("link",16) + 'Vincular camadas</button></div>';
-  } else if (l.type !== "audio" && l.type !== "image" && l.type !== "video"){ /* mídia: sem link aqui; vincular é pelo painel do ponto nulo */
+  } else if (!l.inGroup && l.type !== "audio" && l.type !== "image" && l.type !== "video"){ /* mídia: sem link aqui; vincular é pelo painel do ponto nulo. Filha de grupo segue o grupo */
     var nulls = layers().filter(function(x){
       return x.type === "null" && x.id !== l.id && !linkCreatesCycle(l, x);
     });
@@ -5621,7 +5845,7 @@ function catFxCat(l, cat){
     if (FX[k].cat !== cat) return false;
     if (aplicadosFx[k]) return false;
     if (["animarTexto","contador","maquinaEscrever","blurBounce","flip3dTexto"].indexOf(k) >= 0) return l.type === "text";
-    if (k === "morph") return l.type === "shape";
+    if (k === "morph") return l.type === "shape" && l.shape !== "vector";
     return true;
   });
   if (disponiveisFx.length) h += '<div class="sec-title">Adicionar</div><div class="fx-add-grid">' + disponiveisFx.map(function(k){
@@ -6090,7 +6314,12 @@ function fitCanvas(){
   $("#app").style.setProperty("--stage-end", ($("header").offsetHeight + canvasH) + "px");
 }
 var LIST_KEY = "editor-de-video:lista", OLD_KEY = "editor-de-video:projeto";
-function listSaved(){ try { return JSON.parse(localStorage.getItem(LIST_KEY) || "[]"); } catch(e){ return []; } }
+function listSaved(){
+  try {
+    var a = JSON.parse(localStorage.getItem(LIST_KEY) || "[]");
+    return Array.isArray(a) ? a.filter(function(x){ return x && typeof x.id === "string"; }) : [];
+  } catch(e){ return []; }
+}
 function writeList(a){ try { localStorage.setItem(LIST_KEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
 function pruneUnknownFx(proj){
   if (proj && Array.isArray(proj.layers)) proj.layers.forEach(function(l){
@@ -6234,7 +6463,12 @@ function fmtSheetTitle(){
   if (p) p.textContent = creatingTemplate ? "Escolha a resolução do template" : "Escolha a resolução";
 }
 var TPL_LIST_KEY = "editor-de-video:templates";
-function listTemplates(){ try { return JSON.parse(localStorage.getItem(TPL_LIST_KEY) || "[]"); } catch(e){ return []; } }
+function listTemplates(){
+  try {
+    var a = JSON.parse(localStorage.getItem(TPL_LIST_KEY) || "[]");
+    return Array.isArray(a) ? a.filter(function(x){ return x && typeof x.id === "string"; }) : [];
+  } catch(e){ return []; }
+}
 function writeTemplates(a){ try { localStorage.setItem(TPL_LIST_KEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
 function openTemplate(id){ try { var t = localStorage.getItem("editor-de-video:t:" + id); return t ? pruneUnknownFx(JSON.parse(t)) : null; } catch(e){ return null; } }
 function deleteTemplate(id){
@@ -6435,7 +6669,7 @@ function renderAll(){
 function markEdited(){ project().isExample = false; renderHeader(); }
 function addLayer(l){
   commit();
-  l.start = clamp(state.time, 0, 110);
+  l.start = clamp(state.time, 0, 3600);
   layers().unshift(l);
   state.selectedId = l.id;
   ensureDuration();
@@ -6460,7 +6694,7 @@ function addShape(shape){
 }
 function addNull(){
   var n = layers().filter(function(l){ return l.type === "null"; }).length;
-  var dur = clamp(project().duration - state.time, 3, 90);
+  var dur = clamp(project().duration - state.time, 3, 3600);
   addLayer(baseLayer("null", { name:"Ponto nulo " + (n + 1), color:"#FFD60A",
     shadow:0, duration: Math.round(dur * 10) / 10 }));
   openLayerSheet();
@@ -6468,7 +6702,7 @@ function addNull(){
 }
 function addFxLayer(){
   var n = layers().filter(function(l){ return l.type === "fxlayer"; }).length;
-  var dur = clamp(project().duration - state.time, 3, 90);
+  var dur = clamp(project().duration - state.time, 3, 3600);
   addLayer(baseLayer("fxlayer", { name:"Camada de efeito" + (n ? " " + (n + 1) : ""),
     color:"#B2A0E8", shadow:0, fx:[], duration: Math.round(dur * 10) / 10 }));
   openLayerSheet();
@@ -6484,6 +6718,8 @@ function deleteSelected(){
     if (x.inGroup === l.id) x.inGroup = null;
   });
   state.project.layers = layers().filter(function(x){ return x.id !== l.id; });
+  state.multi = multiIds().filter(function(id){ return id !== l.id; });
+  syncGroupBounds();
   state.selectedId = null; state.sheet = null; state.cat = null;
   markEdited(); renderAll();
   toast(kids.length
@@ -6501,13 +6737,80 @@ function targetLayers(){
   var sel = ids.length ? ids : (selected() ? [selected().id] : []);
   return layers().filter(function(l){ return sel.indexOf(l.id) >= 0; });
 }
+/* Grupo duplicado/colado vinha vazio: só a camada do grupo era copiada e as
+   filhas continuavam apontando pro grupo original. E membro da mesma linha
+   duplicado mantinha o rowWith e caía sobreposto na dona. Aqui a cópia leva
+   as filhas (e grupo dentro de grupo) com os vínculos remapeados pra cópia;
+   vínculo pra fora do conjunto só fica no duplicar (filha continua no grupo,
+   vinculada continua no ponto), nunca na mesma linha, pra não sobrepor. */
+function collectWithKids(roots){
+  var seen = {}, out = [];
+  function add(l){
+    if (!l || seen[l.id]) return;
+    seen[l.id] = 1; out.push(l);
+    if (l.type === "group")
+      layers().filter(function(x){ return x.inGroup === l.id; }).forEach(add);
+  }
+  roots.forEach(add);
+  return out;
+}
+/* raizes do conjunto: quem ja esta dentro de um grupo marcado nao entra
+   de novo (agrupar grupo+filha roubava a filha pro grupo novo; escalonar
+   grupo+filha movia a filha duas vezes) */
+function rootLayers(list){
+  return list.filter(function(l){
+    var cur = l, seenUp = {};
+    while (cur && cur.inGroup && !seenUp[cur.id]){
+      seenUp[cur.id] = 1;
+      if (list.some(function(o){ return o.id === cur.inGroup; })) return false;
+      cur = layerById(cur.inGroup);
+    }
+    return true;
+  });
+}
+function cloneLayerSet(srcs, delta, keepExternal, suffixIds){
+  var idMap = {}, clones = srcs.map(function(src){
+    var copy = JSON.parse(JSON.stringify(src));
+    copy.id = uid(); idMap[src.id] = copy.id;
+    copy.start = clamp(src.start + delta, 0, 3600);
+    if (suffixIds && suffixIds.indexOf(src.id) >= 0) copy.name = src.name + " cópia";
+    copy.groupId = null;
+    cloneMediaFor(src, copy);
+    return copy;
+  });
+  clones.forEach(function(copy, i){
+    var src = srcs[i];
+    copy.inGroup = idMap[src.inGroup] || (keepExternal ? (src.inGroup || null) : null);
+    if (idMap[src.parentId]) copy.parentId = idMap[src.parentId];
+    else if (!keepExternal){ copy.parentId = null; copy.parentBase = null; }
+    copy.rowWith = idMap[src.rowWith] || null;
+    if (copy.mask){
+      if (idMap[copy.mask.src]) copy.mask.src = idMap[copy.mask.src];
+      else if (!keepExternal) copy.mask = null;
+    }
+    if (copy.type === "group" && state.openGroups)
+      state.openGroups[copy.id] = keepExternal ? !!state.openGroups[src.id] : true;
+  });
+  return clones;
+}
+function syncGroupBounds(){
+  pruneEmptyGroups();
+  layers().filter(function(x){ return x.type === "group"; }).forEach(function(grp){
+    var kids = layers().filter(function(x){ return x.inGroup === grp.id; });
+    if (!kids.length) return;
+    var gs = Math.min.apply(null, kids.map(function(x){ return x.start; }));
+    var ge = Math.max.apply(null, kids.map(function(x){ return x.start + x.duration; }));
+    grp.start = gs; grp.duration = Math.max(.2, ge - gs);
+  });
+}
 function dupLayer(l){
-  var copy = JSON.parse(JSON.stringify(l));
-  copy.id = uid(); copy.name = l.name + " cópia"; copy.start = clamp(l.start + .4, 0, 110);
-  copy.groupId = null; copy.mask = null; copy.parentId = null; copy.parentBase = null;
-  cloneMediaFor(l, copy);
-  layers().splice(layers().indexOf(l), 0, copy);
-  return copy;
+  var srcs = collectWithKids([l]);
+  var minStart = Math.min.apply(null, srcs.map(function(x){ return x.start; }));
+  var clones = cloneLayerSet(srcs, clamp(.4, -minStart, 3600 - minStart), true, [l.id]);
+  var idx = layers().indexOf(l);
+  clones.slice().reverse().forEach(function(c){ layers().splice(idx, 0, c); });
+  syncGroupBounds();
+  return clones[0];
 }
 var BULK_DEFAULT = ["bulk-all","kf-copy","kf-paste","bulk-copy","bulk-paste","bulk-dup","bulk-del","bulk-trim-l","bulk-trim-r","bulk-ext-start","bulk-ext-end","grp-group","grp-ungroup","grp-mask-in","grp-mask-out","bulk-stagger"];
 function bulkOrder(){
@@ -6556,9 +6859,33 @@ function openGroupMenu(){
 }
 
 function openStagger(){
-  var t = targetLayers();
+  var marked = targetLayers();
+  /* membro da mesma linha com a dona marcada ja anda com ela: nao entra
+     como raiz separada (moveria duas vezes) */
+  var t = rootLayers(marked).filter(function(l){
+    return !(l.rowWith && marked.some(function(o){ return o.id === l.rowWith; }));
+  });
   if (t.length < 2){ toast("Marque pelo menos 2 camadas nos olhos"); return; }
   var base = t.map(function(l){ return l.start; });
+  /* unidade de cada raiz: grupo leva as filhas (e grupo dentro de grupo),
+     dona da mesma linha leva as membros — escalonar so a raiz fazia o
+     grupo voltar pro lugar e a membro ser expulsa da linha */
+  var units = t.map(function(l){
+    var unit = collectWithKids([l]), seen = {};
+    unit.forEach(function(x){ seen[x.id] = 1; });
+    var changed = true;
+    while (changed){
+      changed = false;
+      layers().forEach(function(x){
+        if (!seen[x.id] && x.rowWith && seen[x.rowWith]){
+          seen[x.id] = 1; unit.push(x); changed = true;
+        }
+      });
+    }
+    return unit;
+  });
+  var unitBase = units.map(function(u){ return u.map(function(x){ return x.start; }); });
+  var unitMin = unitBase.map(function(b){ return Math.min.apply(null, b); });
   var inv = false, committed = false;
   openModal('<h2>Escalonar</h2><p>' + t.length + ' camadas marcadas. Arraste pra espalhar os inícios em escadinha.</p>' +
     '<div class="row" style="margin-top:14px;align-items:center;gap:10px"><span style="font-size:13px">Atraso</span>' +
@@ -6570,7 +6897,21 @@ function openStagger(){
   function apply(){
     var d = parseFloat(range.value);
     if (!committed && d !== 0){ commit(); committed = true; }
-    t.forEach(function(l, i){ var k = inv ? (t.length - 1 - i) : i; l.start = Math.max(0, base[i] + d * k); });
+    t.forEach(function(l, i){
+      var k = inv ? (t.length - 1 - i) : i;
+      var delta = Math.max(base[i] + d * k, base[i] - unitMin[i]) - base[i];
+      units[i].forEach(function(x, j){ x.start = unitBase[i][j] + delta; });
+    });
+    /* escalonar não pode sobrepor na mesma linha: quem encostou na dona
+       ou em outra membro sai pra linha própria */
+    layers().forEach(function(l){
+      if (!l.rowWith) return;
+      var row = layers().filter(function(x){ return x.id === l.rowWith || x.rowWith === l.rowWith; });
+      var bate = row.some(function(x){ return x !== l &&
+        l.start < x.start + x.duration && x.start < l.start + l.duration; });
+      if (bate) l.rowWith = null;
+    });
+    syncGroupBounds();
     val.textContent = d.toFixed(2).replace(".", ",") + "s";
     renderTimeline(); drawFrame();
   }
@@ -6583,9 +6924,11 @@ function runListAction(name){
   if (name === "bulk-ext-start" || name === "bulk-ext-end"){
     /* estende todas as camadas marcadas até o playhead, numa única ação de desfazer */
     var keepE = state.selectedId, sideE = name === "bulk-ext-start" ? "start" : "end";
+    var hBeforeE = state.history.length, doneE = 0;
     commit(); state.noCommit = true;
-    try { t.forEach(function(l){ state.selectedId = l.id; extendSelected(sideE); }); }
+    try { t.forEach(function(l){ state.selectedId = l.id; var beforeE = l.start + "|" + l.duration; extendSelected(sideE); if (l.start + "|" + l.duration !== beforeE) doneE++; }); }
     finally { state.noCommit = false; }
+    if (!doneE && state.history.length > hBeforeE){ state.history.pop(); updateUndoBtns(); }
     state.selectedId = keepE; renderAll(); return;
   }
   if (name === "bulk-trim-l" || name === "bulk-trim-r"){
@@ -6604,40 +6947,97 @@ function runListAction(name){
   }
   if (name === "bulk-stagger"){ openStagger(); return; }
   if (name === "kf-copy"){
+    /* keyframe de fade de áudio é marcador derivado do fade in/out, não
+       movimento: copiar ele colava fadeIn/fadeOut mortos em camada visual */
+    var movKfs = function(l){ return (l.keyframes || []).filter(function(k){ return !k.fade; }); };
     var src = layerById(state.selectedId);
-    if (!src || !src.keyframes || !src.keyframes.length)
-      src = t.filter(function(l){ return l.keyframes && l.keyframes.length; })[0];
-    if (!src){ toast("Essa camada não tem keyframes"); return; }
-    state.kfClipboard = JSON.parse(JSON.stringify(src.keyframes));
+    if (!src || !movKfs(src).length)
+      src = t.filter(function(l){ return movKfs(l).length; })[0];
+    if (!src){ toast("Essa camada não tem keyframes de movimento"); return; }
+    state.kfClipboard = JSON.parse(JSON.stringify(movKfs(src)));
     toast("Keyframes copiados de " + src.name + " (" + state.kfClipboard.length + ") — marque as camadas e cole");
     return;
   }
   if (name === "kf-paste"){
     if (!state.kfClipboard) return;
+    var clipKfs = state.kfClipboard.filter(function(k){ return k && !k.fade; });
+    /* movimento colado em áudio não faz nada audível/visível, só sujava a
+       camada de keyframe empilhado com os do fade */
+    var alvos = t.filter(function(l){ return l.type !== "audio"; });
+    if (!clipKfs.length || !alvos.length){
+      toast(alvos.length ? "Nada pra colar — a cópia só tinha keyframe de fade" : "Keyframe de movimento não vale pra camada de áudio");
+      return;
+    }
     commit();
-    t.forEach(function(l){ l.keyframes = JSON.parse(JSON.stringify(state.kfClipboard)); });
+    alvos.forEach(function(l){
+      l.keyframes = JSON.parse(JSON.stringify(clipKfs));
+      /* keyframe colado além do fim da camada ficava inalcançável */
+      l.keyframes.forEach(function(k){ k.t = clamp(k.t, 0, l.duration); });
+      syncAudioFadeKeyframes(l);
+    });
     markEdited(); renderAll();
-    toast("Keyframes colados em " + t.length + " camada(s), substituindo os que tinha");
+    toast("Keyframes colados em " + alvos.length + " camada(s), substituindo os que tinha");
     return;
   }
   if (name === "bulk-copy"){
-    state.clipboard = t.map(function(l){ return JSON.parse(JSON.stringify(l)); });
+    /* copiar grupo leva as filhas junto, senão colar gera grupo vazio */
+    var collected = collectWithKids(t);
+    state.clipboard = collected.map(function(l){ return JSON.parse(JSON.stringify(l)); });
     try { localStorage.setItem("ed_clip", JSON.stringify(state.clipboard)); } catch(e){ toast("Área de transferência muito grande"); }
-    toast("Copiado: " + t.length + " camada(s)"); return;
+    toast("Copiado: " + collected.length + " camada(s)"); return;
   }
   if (name === "bulk-paste"){
     var clip = getClip();
-    if (!clip) return;
-    commit();
-    clip.forEach(function(c){
-      var copy = JSON.parse(JSON.stringify(c)); copy.id = uid(); copy.groupId = null; copy.mask = null;
-      copy.start = clamp(state.time, 0, 110); layers().unshift(copy);
+    if (!clip || !clip.length) return;
+    /* área de transferência guardada corrompida (entrada nula/sem tempo)
+       quebrava o colar no meio */
+    clip = clip.filter(function(c){
+      return c && typeof c === "object" && isFinite(c.start) && isFinite(c.duration);
     });
-    state.multi = []; ensureMediaElements(); markEdited(); renderAll(); return;
+    if (!clip.length){ toast("Nada pra colar — a cópia guardada estava corrompida"); return; }
+    commit();
+    /* cola no playhead preservando a distância entre as camadas e a ordem;
+       vínculo dentro do conjunto é remapeado, pra fora é solto (camada
+       colada não some dentro de grupo fechado nem sobrepõe na mesma linha) */
+    var clipMin = Math.min.apply(null, clip.map(function(c){ return c.start || 0; }));
+    var pasteDelta = clamp(state.time - clipMin, -clipMin, 3600 - clipMin);
+    var pasted = cloneLayerSet(clip, pasteDelta, false, null);
+    project().layers = pasted.concat(layers());
+    syncGroupBounds();
+    state.multi = []; state.selectedId = pasted[0].id;
+    ensureMediaElements(); markEdited(); renderAll(); return;
   }
   if (!t.length) return;
+  if (name === "grp-ungroup" && !t.some(function(l){ return l.type === "group"; })){
+    toast("Nenhum grupo marcado pra desagrupar"); return;
+  }
+  if (name === "grp-mask-in" || name === "grp-mask-out"){
+    if (t.length < 2){ toast("Selecione pelo menos 2 camadas"); return; }
+    if (t[0].type === "fxlayer"){ toast("Camada de efeito não serve de máscara — ela age sobre as de baixo"); return; }
+    /* fonte que não desenha (áudio/ponto nulo/grupo) apagava a camada na
+       máscara "dentro" e não fazia nada na "fora" */
+    if (["audio","null","group"].indexOf(t[0].type) >= 0){
+      toast("Essa camada não desenha nada pra recortar — ponha uma camada visual (texto, forma, foto ou vídeo) como máscara"); return;
+    }
+    if (!t.slice(1).some(function(l){ return ["audio","null","group","fxlayer"].indexOf(l.type) < 0; })){
+      toast("Máscara só vale pra camada visual (texto, forma, foto ou vídeo)"); return;
+    }
+  }
   commit();
-  if (name === "bulk-dup"){ var made = t.map(dupLayer); state.multi = made.map(function(l){ return l.id; }); state.selectedId = made[0].id; markEdited(); renderAll(); return; }
+  if (name === "bulk-dup"){
+    var roots = t.filter(function(l){
+      var cur = l, seenUp = {};
+      while (cur && cur.inGroup && !seenUp[cur.id]){
+        seenUp[cur.id] = 1;
+        if (t.some(function(o){ return o.id === cur.inGroup; })) return false;
+        cur = layerById(cur.inGroup);
+      }
+      return true;
+    });
+    var made = roots.map(dupLayer);
+    state.multi = made.map(function(l){ return l.id; }); state.selectedId = made[0].id;
+    markEdited(); renderAll(); return;
+  }
   if (name === "bulk-del"){
     var ids = t.map(function(l){ return l.id; });
     layers().forEach(function(l){
@@ -6646,12 +7046,13 @@ function runListAction(name){
       if (l.inGroup && ids.indexOf(l.inGroup) >= 0) l.inGroup = null;
     });
     state.project.layers = layers().filter(function(l){ return ids.indexOf(l.id) < 0; });
+    syncGroupBounds();
     state.selectedId = null; state.multi = []; state.sheet = null; state.cat = null;
     state.fxParamSel = null; state.fxParamLayer = null;
     markEdited(); renderAll(); toast("Camadas excluídas"); return;
   }
   if (name === "grp-group"){
-    commit();
+    t = rootLayers(t);
     var gStart = Math.min.apply(null, t.map(function(l){ return l.start; }));
     var gEnd = Math.max.apply(null, t.map(function(l){ return l.start + l.duration; }));
     var gn = layers().filter(function(l){ return l.type === "group"; }).length;
@@ -6667,7 +7068,8 @@ function runListAction(name){
     markEdited(); renderTimeline(); toast("Camadas agrupadas"); return;
   }
   if (name === "grp-ungroup"){
-    commit();
+    var removedGroups = t.filter(function(l){ return l.type === "group"; })
+      .map(function(l){ return l.id; });
     t.forEach(function(l){
       if (l.type === "group"){
         layers().filter(function(x){ return x.inGroup === l.id; }).forEach(function(x){
@@ -6678,13 +7080,22 @@ function runListAction(name){
       }
       l.groupId = null;
     });
+    state.multi = multiIds().filter(function(id){ return removedGroups.indexOf(id) < 0; });
+    if (removedGroups.indexOf(state.selectedId) >= 0){
+      state.selectedId = null; state.sheet = null; state.cat = null;
+      state.fxParamSel = null; state.fxParamLayer = null;
+    }
+    if (state.openGroups) removedGroups.forEach(function(id){ delete state.openGroups[id]; });
     markEdited(); renderAll(); toast("Desagrupado"); return;
   }
   if (name === "grp-mask-in" || name === "grp-mask-out"){
     if (t.length < 2){ toast("Selecione pelo menos 2 camadas"); return; }
     var top = t[0], mode = name === "grp-mask-in" ? "in" : "out";
     if (top.type === "fxlayer"){ toast("Camada de efeito não serve de máscara — ela age sobre as de baixo"); return; }
-    t.slice(1).forEach(function(l){ l.mask = { src: top.id, mode: mode }; });
+    t.slice(1).forEach(function(l){
+      if (["audio","null","group","fxlayer"].indexOf(l.type) >= 0) return;
+      l.mask = { src: top.id, mode: mode };
+    });
     markEdited(); renderTimeline(); drawFrame(); toast("Máscara aplicada pela camada de cima"); return;
   }
 }
@@ -6751,80 +7162,174 @@ function cloneMediaFor(src, dst){
 function duplicateSelected(){
   var l = selected(); if (!l) return;
   commit();
-  var copy = JSON.parse(JSON.stringify(l));
-  copy.id = uid(); copy.name = l.name + " cópia";
-  copy.parentId = null; copy.parentBase = null;
-  copy.start = clamp(state.time, 0, 110);   /* a cópia entra no risco do playhead */
-  cloneMediaFor(l, copy);
-  layers().splice(layers().indexOf(l), 0, copy);
-  state.selectedId = copy.id;
+  var srcs = collectWithKids([l]);
+  var minStart = Math.min.apply(null, srcs.map(function(x){ return x.start; }));
+  /* a cópia entra no risco do playhead, com as filhas mantendo a distância */
+  var delta = clamp(state.time - l.start, -minStart, 3600 - minStart);
+  var clones = cloneLayerSet(srcs, delta, true, [l.id]);
+  var idx = layers().indexOf(l);
+  clones.slice().reverse().forEach(function(c){ layers().splice(idx, 0, c); });
+  syncGroupBounds();
+  state.selectedId = clones[0].id;
   ensureDuration(); markEdited(); renderAll();
-  toast("Camada duplicada");
+  toast(l.type === "group" ? "Grupo duplicado com " + clones.length + " camadas" : "Camada duplicada");
 }
-function splitSelected(){
-  var l = selected(); if (!l) return;
-  var rel = state.time - l.start;
-  if (rel < .08 || rel > l.duration - .08){ toast("Coloque o playhead no meio do clipe para dividir"); return; }
-  commit();
+/* valores de efeito no ponto do corte, pra metade nova não pular pro
+   valor do keyframe seguinte (o keyframe da borda nascia sem fx) */
+function fxAtCut(l, rel){
+  var keys = {}, fx = {}, fxEase = {}, any = false;
+  (l.keyframes || []).forEach(function(k){
+    if (k.fx) Object.keys(k.fx).forEach(function(key){ keys[key] = 1; });
+  });
+  Object.keys(keys).forEach(function(key){
+    fx[key] = fxAnim(l, key, rel, 0); any = true;
+    var pts = sortedKfs(l).filter(function(k){ return k.fx && typeof k.fx[key] === "number"; });
+    var seg = pts.filter(function(k){ return k.t <= rel; }).pop();
+    if (seg && seg.fxEase && seg.fxEase[key]) fxEase[key] = seg.fxEase[key];
+  });
+  return any ? { fx:fx, fxEase:Object.keys(fxEase).length ? fxEase : undefined } : null;
+}
+function splitLayerAt(l, cut){
+  var rel = cut - l.start;
   var second = JSON.parse(JSON.stringify(l));
   second.id = uid();
-  second.start = state.time;
+  second.start = cut;
   second.duration = l.duration - rel;
   second.offset = (l.offset || 0) + rel * (l.speed || 1);
   if (l.keyframes.length){
-    var pAt = propsAt(l, rel);
+    var pAt = propsAt(l, rel), cutFx = fxAtCut(l, rel);
     second.keyframes = l.keyframes.filter(function(k){ return k.t > rel; })
       .map(function(k){ var c = Object.assign({}, k); c.t = k.t - rel; return c; });
-    second.keyframes.unshift(kf(0, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave"));
+    var kSecond = kf(0, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave");
+    if (cutFx){ kSecond.fx = JSON.parse(JSON.stringify(cutFx.fx)); kSecond.fxEase = cutFx.fxEase; }
+    second.keyframes.unshift(kSecond);
     l.keyframes = l.keyframes.filter(function(k){ return k.t < rel; });
-    l.keyframes.push(kf(rel, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave"));
+    var kFirst = kf(rel, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave");
+    if (cutFx){ kFirst.fx = JSON.parse(JSON.stringify(cutFx.fx)); kFirst.fxEase = cutFx.fxEase; }
+    l.keyframes.push(kFirst);
   }
   l.duration = rel;
+  /* fade é das pontas do clipe inteiro: a 1ª metade não ganha fade-out
+     nem a 2ª fade-in no corte (o volume mergulhava no meio) */
+  if (l.type === "audio"){
+    second.audioFadeIn = 0; l.audioFadeOut = 0;
+    syncAudioFadeKeyframes(l); syncAudioFadeKeyframes(second);
+  }
   cloneMediaFor(l, second);
   layers().splice(layers().indexOf(l), 0, second);
+  syncGroupBounds();
+  return second;
+}
+/* Dividir a camada-mascara ou o ponto nulo deixava a segunda metade sem
+   papel: a camada mascarada sumia depois do corte e a vinculada parava
+   de seguir. Quem depende e atravessa o corte divide junto e a segunda
+   metade aponta pra segunda metade; quem comeca depois do corte so
+   troca o apontamento. Grupo dependente nao divide (viraria grupo vazio). */
+function splitWithDependents(l, cut, guard){
+  guard = guard || {};
+  if (guard[l.id]) return null;
+  guard[l.id] = 1;
+  var second = splitLayerAt(l, cut);
+  layers().slice().forEach(function(dep){
+    if (dep === l || dep === second) return;
+    var depMask = dep.mask && dep.mask.src === l.id;
+    var depParent = dep.parentId === l.id;
+    if (!depMask && !depParent) return;
+    if (dep.start >= cut - .001){
+      if (depMask) dep.mask.src = second.id;
+      if (depParent) dep.parentId = second.id;
+      return;
+    }
+    if (dep.type === "group" || dep.start + dep.duration <= cut + .001) return;
+    var depSecond = splitWithDependents(dep, cut, guard);
+    if (!depSecond) return;
+    if (depSecond.mask && depSecond.mask.src === l.id) depSecond.mask.src = second.id;
+    if (depSecond.parentId === l.id) depSecond.parentId = second.id;
+  });
+  return second;
+}
+function splitSelected(){
+  var l = selected(); if (!l) return;
+  /* dividir grupo gerava um segundo grupo vazio e encurtava o primeiro sem
+     mexer nas filhas: melhor avisar do que quebrar o grupo */
+  if (l.type === "group"){ toast("Grupo não divide — abra a pasta e divida as camadas de dentro"); return; }
+  var rel = state.time - l.start;
+  if (rel < .08 || rel > l.duration - .08){ toast("Coloque o playhead no meio do clipe para dividir"); return; }
+  commit();
+  var second = splitWithDependents(l, state.time);
   state.selectedId = second.id;
   markEdited(); renderAll();
   toast("Clipe dividido em " + fmt(state.time));
 }
+/* duracao da midia de origem (video/audio), 0 se nao souber */
+function mediaSourceDur(l){
+  if (l.type !== "video" && l.type !== "audio") return 0;
+  var m = state.media && state.media.get(l.id);
+  var el = m && m.el;
+  return (el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+}
+/* maior duracao que a camada pode ter sem passar do fim da midia */
+function mediaMaxDur(l){
+  var src = mediaSourceDur(l);
+  return src ? (src - (l.offset || 0)) / (l.speed || 1) : 0;
+}
 /* estende a camada até o playhead (o oposto de aparar) */
 function extendSelected(side){
   var l = selected(); if (!l) return;
+  if (l.type === "group"){
+    if (!state.noCommit) toast("Grupo acompanha as camadas de dentro — estenda as filhas");
+    return;
+  }
   var media = l.type === "video" || l.type === "audio", sp = l.speed || 1;
   if (side === "start"){
     var d = l.start - state.time;
     if (media) d = Math.min(d, (l.offset || 0) / sp);
-    if (d <= .01){ toast(media && l.start > state.time ? "Sem mídia antes do início desta camada" : "Coloque o playhead antes do início da camada"); return; }
+    if (d <= .01){ if (!state.noCommit) toast(media && l.start > state.time ? "Sem mídia antes do início desta camada" : "Coloque o playhead antes do início da camada"); return; }
     commit();
     l.keyframes.forEach(function(k){ k.t += d; });
     l.start -= d; l.duration += d;
     if (media) l.offset = (l.offset || 0) - d * sp;
   } else {
     var d2 = state.time - (l.start + l.duration);
-    if (d2 <= .01){ toast("Coloque o playhead depois do fim da camada"); return; }
+    var maxD2 = mediaMaxDur(l);
+    if (maxD2) d2 = Math.min(d2, maxD2 - l.duration);
+    if (d2 <= .01){ if (!state.noCommit) toast(maxD2 && state.time > l.start + l.duration ? "Sem mídia depois do fim desta camada" : "Coloque o playhead depois do fim da camada"); return; }
     commit();
     l.duration += d2;
   }
+  syncGroupBounds();
   ensureDuration(); markEdited(); renderAll(); drawFrame();
 }
 function trimSelected(side){
   var l = selected(); if (!l) return;
+  if (l.type === "group"){
+    if (!state.noCommit) toast("Grupo acompanha as camadas de dentro — apare as filhas");
+    return;
+  }
   var rel = state.time - l.start;
   if (side === "start"){
     if (rel < -.05){ /* playhead antes do clipe: estende o início até ele */
-      commit();
       var dExt = l.start - state.time;
+      /* sem midia antes do inicio nao estende (o aparar estendia pra dentro do nada) */
+      if (l.type === "video" || l.type === "audio")
+        dExt = Math.min(dExt, (l.offset || 0) / (l.speed || 1));
+      if (dExt <= .01){ toast("Sem mídia antes do início desta camada"); return; }
+      commit();
       l.keyframes.forEach(function(k){ k.t += dExt; });
       l.offset = Math.max(0, (l.offset || 0) - dExt * (l.speed || 1));
-      l.duration += dExt; l.start = state.time;
+      l.duration += dExt; l.start -= dExt;
+      syncGroupBounds();
       markEdited(); renderAll(); toast("Início estendido até " + fmtClock(state.time)); return;
     }
     if (rel < .08 || rel > l.duration - .05){ toast("Coloque o playhead dentro do clipe para aparar o início"); return; }
     commit();
     if (l.keyframes.length){
-      var pAt = propsAt(l, rel);
+      var pAt = propsAt(l, rel), cutFx = fxAtCut(l, rel);
       l.keyframes = l.keyframes.filter(function(k){ return k.t > rel; })
         .map(function(k){ var c = Object.assign({}, k); c.t = k.t - rel; return c; });
-      l.keyframes.unshift(kf(0, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave"));
+      var kTrim = kf(0, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave");
+      if (cutFx){ kTrim.fx = cutFx.fx; kTrim.fxEase = cutFx.fxEase; }
+      l.keyframes.unshift(kTrim);
     }
     l.offset = (l.offset || 0) + rel * (l.speed || 1);
     l.start = state.time;
@@ -6832,30 +7337,42 @@ function trimSelected(side){
     toast("Início aparado em " + fmtClock(state.time));
   } else {
     if (rel > l.duration + .05){ /* playhead depois do clipe: estende o fim até ele */
-      commit(); l.duration = rel;
+      var maxRel = mediaMaxDur(l);
+      if (maxRel && maxRel <= l.duration + .01){ toast("Sem mídia depois do fim desta camada"); return; }
+      commit(); l.duration = maxRel ? Math.min(rel, maxRel) : rel;
+      syncGroupBounds();
       markEdited(); renderAll(); toast("Fim estendido até " + fmtClock(state.time)); return;
     }
     if (rel < .05 || rel > l.duration - .08){ toast("Coloque o playhead dentro do clipe para aparar o fim"); return; }
     commit();
     if (l.keyframes.length){
-      var pEnd = propsAt(l, rel);
+      var pEnd = propsAt(l, rel), cutFxEnd = fxAtCut(l, rel);
       l.keyframes = l.keyframes.filter(function(k){ return k.t < rel; });
-      l.keyframes.push(kf(rel, pEnd.x, pEnd.y, pEnd.scale, pEnd.rotation, pEnd.opacity, "suave"));
+      var kTrimEnd = kf(rel, pEnd.x, pEnd.y, pEnd.scale, pEnd.rotation, pEnd.opacity, "suave");
+      if (cutFxEnd){ kTrimEnd.fx = cutFxEnd.fx; kTrimEnd.fxEase = cutFxEnd.fxEase; }
+      l.keyframes.push(kTrimEnd);
     }
     l.duration = rel;
     toast("Fim aparado em " + fmtClock(state.time));
   }
+  syncGroupBounds();
   ensureDuration(); markEdited(); renderAll();
 }
 function setSpeed(l, newSpeed){
-  if (!l) return;
+  if (!l || !isFinite(newSpeed)) return;
   newSpeed = clamp(newSpeed, .25, 2);
   var old = l.speed || 1;
   if (Math.abs(old - newSpeed) < .001) return;
   commit();
   var ratio = old / newSpeed;
-  l.duration = clamp(l.duration * ratio, .2, 90);
-  l.keyframes.forEach(function(k){ k.t = k.t * ratio; });
+  var oldDur = l.duration;
+  l.duration = clamp(l.duration * ratio, .2, 3600);
+  /* se a duração bateu no teto/piso, keyframe acompanha a duração real,
+     senão ia parar muito além do fim do clipe */
+  var effRatio = oldDur > 0 ? l.duration / oldDur : ratio;
+  l.keyframes.forEach(function(k){ k.t = k.t * effRatio; });
+  syncAudioFadeKeyframes(l);
+  syncGroupBounds();
   l.speed = newSpeed;
   ensureDuration(); markEdited(); renderAll();
   syncMedia(state.time, state.playing);
@@ -6911,6 +7428,7 @@ function coverImageUrl(){
   } catch(e){ return ""; }
 }
 function deleteMarker(t){
+  if (!markers().some(function(m){ return Math.abs(m - t) <= .001; })) return;
   commit();
   project().markers = markers().filter(function(m){ return Math.abs(m - t) > .001; });
   markEdited(); renderTimeline(); renderSheet();
@@ -6940,15 +7458,48 @@ function gotoMarker(dir){
   seek(target, false, false);
 }
 function moveLayer(id, dir){
-  var i = layers().findIndex(function(l){ return l.id === id; });
-  var j = i + dir;
-  if (i < 0 || j < 0 || j >= layers().length) return;
+  var l = layerById(id); if (!l || (dir !== -1 && dir !== 1)) return;
+  var i = layers().indexOf(l), j = i + dir;
+  /* filha de grupo so troca com irma do mesmo grupo: sair do bloco fazia
+     a ordem de desenho discordar da timeline. Membro da mesma linha so
+     troca dentro da linha. */
+  if (l.inGroup || l.rowWith){
+    var nb = layers()[j];
+    var okNb = nb && (l.inGroup ? nb.inGroup === l.inGroup
+      : (nb.id === l.rowWith || nb.rowWith === l.rowWith));
+    if (!okNb) return;
+    commit();
+    layers()[i] = nb; layers()[j] = l;
+    markEdited(); renderAll();
+    return;
+  }
+  /* camada de cima troca de lugar com a linha vizinha inteira (grupo com
+     as filhas, dona com os membros), nao camada por camada */
+  var rows = displayLayers().filter(function(x){ return !x.inGroup && !x.rowWith; });
+  var ri = rows.indexOf(l), rj = ri + dir;
+  if (ri < 0 || rj < 0 || rj >= rows.length) return;
+  function unitOf(row){
+    return layers().filter(function(x){
+      if (x === row || x.rowWith === row.id) return true;
+      if (row.type === "group" && x.inGroup === row.id) return true;
+      var owner = x.rowWith ? layerById(x.rowWith) : null;
+      return !!(owner && row.type === "group" && owner.inGroup === row.id);
+    });
+  }
+  var A = unitOf(l), B = unitOf(rows[rj]);
+  var rest = layers().filter(function(x){ return A.indexOf(x) < 0 && B.indexOf(x) < 0; });
+  var anchor = dir < 0 ? B[0] : A[0];
+  var anchorIdx = layers().indexOf(anchor);
+  var insertAt = rest.filter(function(x){ return layers().indexOf(x) < anchorIdx; }).length;
   commit();
-  var tmp = layers()[i]; layers()[i] = layers()[j]; layers()[j] = tmp;
+  var seq = dir < 0 ? A.concat(B) : B.concat(A);
+  rest.splice.apply(rest, [insertAt, 0].concat(seq));
+  state.project.layers = rest;
   markEdited(); renderAll();
 }
 function addKeyframeHere(){
   var l = selected(); if (!l) return;
+  if (l.type === "audio"){ toast("Keyframe de movimento não vale pra camada de áudio — o fade tem os dele no cartão Áudio"); return; }
   commit();
   var rel = clamp(state.time - l.start, 0, l.duration);
   var p = propsAt(l, rel);
@@ -6969,12 +7520,17 @@ function addKeyframeHere(){
 }
 function applyPreset(name){
   var l = selected(); if (!l) return;
-  commit();
+  /* animação em 1 toque mexe em posição/zoom/opacidade: em áudio e camada
+     de efeito não faz nada visível/audível, só sujava de keyframe */
+  if (l.type === "audio" || l.type === "fxlayer"){
+    toast(l.type === "audio" ? "Animação não vale pra camada de áudio" : "Animação não vale pra camada de efeito");
+    return;
+  }
   var p = { x:l.x, y:l.y, scale:l.scale, rotation:l.rotation, opacity:l.opacity };
   var d = l.duration, e = Math.min(.8, d * .35);
   var K = [];
   if (name === "subir") K = [kf(0,p.x,p.y+.28,p.scale,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
-  else if (name === "zoom") K = [kf(0,p.x,p.y,p.scale*.25,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale*1.06,p.rotation,p.opacity,"suave"), kf(e+.25,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
+  else if (name === "zoom") K = [kf(0,p.x,p.y,p.scale*.25,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale*1.06,p.rotation,p.opacity,"suave"), kf(Math.min(d,e+.25),p.x,p.y,p.scale,p.rotation,p.opacity,"suave") /* camada curta: o assentamento do zoom caía depois do fim do clipe */, kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
   else if (name === "quique") K = [kf(0,p.x,p.y-.4,p.scale,p.rotation,0,"quique"), kf(Math.min(1.1,d*.5),p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
   else if (name === "girar") K = [kf(0,p.x,p.y,p.scale,p.rotation-180,0,"entrada"), kf(Math.min(1,d*.5),p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation+360,p.opacity,"suave")];
   else if (name === "flutuar"){
@@ -7000,6 +7556,10 @@ function applyPreset(name){
     K = []; var ts = Math.max(4, Math.round(d / .18));
     for (var ti = 0; ti <= ts; ti++) K.push(kf(d*ti/ts,p.x+(ti%2?.012:-.012),p.y+(ti%3?.008:-.008),p.scale,p.rotation,p.opacity,"linear"));
   }
+  /* nome desconhecido gerava K vazio e apagava os keyframes da camada
+     (e quebrava se algum tinha efeito) */
+  if (!K.length) return;
+  commit();
   /* cada parâmetro que o atalho anima ganha os keyframes dele, marcados
      pro lugar de editar: zoom no zoom, opacidade na opacidade, giro no
      girar, posição no mover. Keyframe de efeito/cor que já existia não
@@ -7077,7 +7637,7 @@ function importOne(file, forceAudio){
     function finish(dur){
       if (dur && isFinite(dur)) l.duration = clamp(dur, .4, 3600);
       commit();
-      l.start = clamp(state.time, 0, 110);
+      l.start = clamp(state.time, 0, 3600);
       layers().unshift(l);
       state.selectedId = l.id;
       ensureDuration(); markEdited();
@@ -7249,8 +7809,8 @@ function sanitizeLayer(raw){
   if (!raw || typeof raw !== "object") return l;
   l.id = uid(); /* ids importados nunca são reutilizados */
   l.name = safeStr(raw.name, 80) || TYPE_META[type].label;
-  l.start = safeNum(raw.start, 0, 0, 110);
-  l.duration = safeNum(raw.duration, 3, .2, 90);
+  l.start = safeNum(raw.start, 0, 0, 3600);
+  l.duration = safeNum(raw.duration, 3, .2, 3600);
   l.offset = safeNum(raw.offset, 0, 0, 3600);
   l.x = safeNum(raw.x, .5, -.5, 1.5); l.y = safeNum(raw.y, .5, -.5, 1.5);
   l.scale = safeNum(raw.scale, 1, .02, 1000);
@@ -7259,13 +7819,15 @@ function sanitizeLayer(raw){
   l.rotation = safeNum(raw.rotation, 0, -720, 720);
   l.opacity = safeNum(raw.opacity, 1, 0, 1);
   l.visible = raw.visible !== false; l.locked = raw.locked === true;
-  l.text = safeStr(raw.text, 500) || "Seu texto";
+  l.text = typeof raw.text === "string" ? safeStr(raw.text, 500) : "Seu texto"; /* texto vazio continua vazio na importacao */
   l.fontSize = safeNum(raw.fontSize, 64, 10, 220);
   l.color = safeColor(raw.color, "#ffffff");
   l.color2 = safeColor(raw.color2, "");
   l.bold = raw.bold !== false; l.outline = raw.outline !== false; l.italic = raw.italic === true;
   l.align = ["left","center","right"].indexOf(raw.align) >= 0 ? raw.align : "center";
-  l.shape = ["rect","circle","triangle","star","ring"].concat(NEW_SHAPES).indexOf(raw.shape) >= 0 ? raw.shape : "rect";
+  l.vec = (type === "shape") ? sanitizeVec(raw.vec) : null;
+  l.shape = (raw.shape === "vector" && l.vec) ? "vector"
+    : ["rect","circle","triangle","star","ring"].concat(NEW_SHAPES).indexOf(raw.shape) >= 0 ? raw.shape : "rect";
   l.font = FONTS.some(function(f){ return f[0] === raw.font; }) ? raw.font : "Sora";
   l.volume = safeNum(raw.volume, 1, 0, 1);
   l.speed = safeNum(raw.speed, 1, .25, 2);
@@ -7352,7 +7914,7 @@ function sanitizeLayer(raw){
   l.keyframes = (Array.isArray(raw.keyframes) ? raw.keyframes.slice(0, 200) : [])
     .filter(function(k){ return k && typeof k === "object"; })
     .map(function(k){
-      return { t: safeNum(k.t, 0, 0, 120), x: safeNum(k.x, .5, -.5, 1.5),
+      return { t: safeNum(k.t, 0, 0, l.duration), x: safeNum(k.x, .5, -.5, 1.5), /* keyframe além do fim do clipe ficava inalcançável */
         y: safeNum(k.y, .5, -.5, 1.5), scale: safeNum(k.scale, 1, .02, 1000),
         rotation: safeNum(k.rotation, 0, -720, 720), opacity: safeNum(k.opacity, 1, 0, 1),
         easing: isEase(k.easing) ? k.easing : "suave",
@@ -7376,7 +7938,10 @@ function remapImportedLinks(layersList, idMap){
     var grp = l._rawInGroup ? idMap[l._rawInGroup] : null;
     l.inGroup = (grp && grp.type === "group" && grp !== l) ? grp.id : null;
     var msrc = l._rawMaskSrc ? idMap[l._rawMaskSrc] : null;
-    l.mask = (msrc && msrc !== l) ? { src: msrc.id, mode: l._rawMaskMode || "in" } : null;
+    /* máscara importada com fonte/alvo que não desenha (áudio, ponto nulo,
+       grupo, camada de efeito) apagava a camada ou não fazia nada */
+    var maskOk = function(x){ return x && ["audio","null","group","fxlayer"].indexOf(x.type) < 0; };
+    l.mask = (maskOk(msrc) && maskOk(l) && msrc !== l) ? { src: msrc.id, mode: l._rawMaskMode || "in" } : null;
     var row = l._rawRowWith ? idMap[l._rawRowWith] : null;
     l.rowWith = (row && row !== l) ? row.id : null;
     delete l._rawId; delete l._rawParentId; delete l._rawInGroup;
@@ -7388,15 +7953,19 @@ function sanitizeProject(raw){
   if (!raw || typeof raw !== "object") return p;
   p.name = safeStr(raw.name, 60) || "Meu vídeo";
   p.format = FORMATS[raw.format] ? raw.format : "9:16";
-  p.duration = safeNum(raw.duration, 8, 2, 120);
+  p.duration = safeNum(raw.duration, 8, 2, 3600);
   p.bg = safeColor(raw.bg, "#17171f");
   p.bg2 = safeColor(raw.bg2, "");
   p.isExample = false;
   p.workSeconds = Math.floor(safeNum(raw.workSeconds, 0, 0, 100000000));
   p.markers = (Array.isArray(raw.markers) ? raw.markers.slice(0, 200) : [])
-    .map(function(m){ return safeNum(m, -1, 0, 120); })
+    .map(function(m){ return safeNum(m, -1, 0, 3600); })
     .filter(function(m){ return m >= 0; })
-    .sort(function(a,b){ return a-b; });
+    .sort(function(a,b){ return a-b; })
+    .filter(function(m, i, a){ return i === 0 || m - a[i - 1] > .001; }); /* marcação duplicada importava em dobro */
+  p.beatMarkers = (Array.isArray(raw.beatMarkers) ? raw.beatMarkers.slice(0, 200) : [])
+    .map(function(m){ return safeNum(m, -1, 0, 3600); })
+    .filter(function(m){ return m >= 0 && p.markers.indexOf(m) >= 0; });
   var seen = {};
   p.layers = (Array.isArray(raw.layers) ? raw.layers.slice(0, 80) : []).map(function(rawLayer){
     var l = sanitizeLayer(rawLayer);
@@ -7408,6 +7977,29 @@ function sanitizeProject(raw){
   var idMap = {};
   p.layers.forEach(function(l){ if (l._rawId) idMap[l._rawId] = l; });
   remapImportedLinks(p.layers, idMap);
+  /* grupo importado sem filha é pasta morta na timeline: fora, soltando
+     quem apontava pra ele (aninhado vazio cai junto na repetição) */
+  var pruned = true;
+  while (pruned){
+    pruned = false;
+    var emptyIds = p.layers.filter(function(g){
+      return g.type === "group" && !p.layers.some(function(x){ return x.inGroup === g.id; });
+    }).map(function(g){ return g.id; });
+    if (!emptyIds.length) break;
+    p.layers.forEach(function(x){
+      if (emptyIds.indexOf(x.parentId) >= 0){ x.parentId = null; x.parentBase = null; }
+      if (x.mask && emptyIds.indexOf(x.mask.src) >= 0) x.mask = null;
+      if (emptyIds.indexOf(x.rowWith) >= 0) x.rowWith = null;
+    });
+    p.layers = p.layers.filter(function(x){ return emptyIds.indexOf(x.id) < 0; });
+    pruned = true;
+  }
+  /* duracao importada menor que o fim da ultima camada escondia o resto
+     do projeto na timeline e cortava a exportacao nesse ponto */
+  var contentEndImp = p.layers.reduce(function(m, l){ return Math.max(m, l.start + l.duration); }, 0);
+  p.duration = clamp(Math.max(p.duration, contentEndImp), 2, 3600);
+  p.markers = p.markers.filter(function(m){ return m <= p.duration + .001; });
+  p.beatMarkers = p.beatMarkers.filter(function(m){ return p.markers.indexOf(m) >= 0; });
   if (typeof raw.coverTime === "number" && isFinite(raw.coverTime))
     p.coverTime = safeNum(raw.coverTime, 0, 0, p.duration);
   return p;
@@ -7524,7 +8116,8 @@ $("#modalBack").addEventListener("click", function(e){
   var b = e.target.closest("[data-modal]");
   if (!b) return;
   if (b.dataset.modal === "cancel") closeModal();
-  if (/^shape-/.test(b.dataset.modal || "")){ var shp = b.dataset.modal.slice(6); closeModal(); addShape(shp); }
+  if (/^shape-/.test(b.dataset.modal || "")){ var shp = b.dataset.modal.slice(6); closeModal();
+    if (shp === "vector") startVecDraw(); else addShape(shp); }
   if (b.dataset.modal === "ok" && modalCallback){ var cb = modalCallback; closeModal(); cb(); }
   if (b.dataset.modal === "close") closeModal();
   if (b.dataset.modal === "anim-toggle") toggleAnimChoice(b.dataset.preset);
@@ -8058,6 +8651,204 @@ function edgeHit(pt){
   if (hd > 26*u) return null;
   return { dist: Math.max(30, Math.abs(lx)) };
 }
+/* ===== Ferramenta de desenho vetorial ===== */
+function vecBarSync(){
+  var bar = $("#vecBar"); if (!bar) return;
+  bar.classList.toggle("on", !!vecEdit);
+  if (!vecEdit) return;
+  $("#vecHint").textContent = vecEdit.layerId
+    ? "Arraste pontos e alças · toque num trecho pra adicionar ponto"
+    : "Toque pra colocar pontos · arraste ao tocar pra curvar · toque no 1º ponto pra fechar";
+  bar.querySelector('[data-vec="close"]').classList.toggle("on", !!vecEdit.closed);
+  bar.querySelector('[data-vec="close"]').textContent = vecEdit.closed ? "Abrir caminho" : "Fechar caminho";
+}
+function vecHistPush(){
+  vecEdit.hist.push(JSON.stringify({ pts:vecEdit.pts, closed:vecEdit.closed }));
+  if (vecEdit.hist.length > 60) vecEdit.hist.shift();
+}
+function vecApplyLive(){
+  if (vecEdit && vecEdit.layerId){
+    var l = layerById(vecEdit.layerId);
+    if (l && l.vec){ l.vec.pts = JSON.parse(JSON.stringify(vecEdit.pts)); l.vec.closed = vecEdit.closed; }
+  }
+  vecBarSync(); drawFrame();
+}
+function startVecDraw(){
+  if (state.playing) setPlaying(false);
+  closeSheet(false);
+  vecEdit = { layerId:null, pts:[], closed:false, sel:-1, drag:null, hist:[] };
+  vecBarSync(); drawFrame();
+  toast("Desenho vetorial: toque na prévia pra colocar os pontos");
+}
+function startVecEdit(l){
+  if (!l || l.shape !== "vector" || !l.vec) return;
+  if (state.playing) setPlaying(false);
+  if (state.time < l.start || state.time > l.start + l.duration) seek(l.start + Math.min(.01, l.duration / 2));
+  closeSheet(false);
+  state.selectedId = l.id;
+  vecEdit = { layerId:l.id, pts:JSON.parse(JSON.stringify(l.vec.pts)),
+    closed:!!l.vec.closed, sel:-1, drag:null, hist:[],
+    snap:snapshot(), orig:JSON.parse(JSON.stringify(l.vec)) };
+  vecBarSync(); drawFrame();
+  toast("Editando o desenho: arraste pontos e alças");
+}
+function vecCancel(){
+  if (vecEdit && vecEdit.layerId){
+    var l = layerById(vecEdit.layerId);
+    if (l) l.vec = vecEdit.orig;
+  }
+  vecEdit = null; vecBarSync(); renderAll();
+}
+function vecDone(){
+  if (!vecEdit) return;
+  if (vecEdit.layerId){
+    var l = layerById(vecEdit.layerId);
+    if (l){
+      state.history.push(vecEdit.snap);
+      if (state.history.length > 80) state.history.shift();
+      state.future = [];
+      l.vec.pts = JSON.parse(JSON.stringify(vecEdit.pts));
+      l.vec.closed = vecEdit.closed && vecEdit.pts.length >= 3;
+      markEdited();
+    }
+    vecEdit = null; vecBarSync(); renderAll();
+    toast("Desenho atualizado");
+    return;
+  }
+  var pts = vecEdit.pts;
+  if (pts.length < 2){ toast("Coloque pelo menos 2 pontos"); return; }
+  var xs = pts.map(function(q){ return q.x; }), ys = pts.map(function(q){ return q.y; });
+  var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  var bw = Math.max(maxX - minX, .02), bh = Math.max(maxY - minY, .02);
+  var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  var vec = { closed: vecEdit.closed && pts.length >= 3, w:bw, h:bh,
+    pts: pts.map(function(q){
+      return { x:(q.x - cx) / bw, y:(q.y - cy) / bh,
+               ix:q.ix / bw, iy:q.iy / bh, ox:q.ox / bw, oy:q.oy / bh };
+    }) };
+  vecEdit = null; vecBarSync();
+  var n = layers().filter(function(x){ return x.shape === "vector"; }).length;
+  addLayer(baseLayer("shape", { name:"Desenho vetorial" + (n ? " " + (n + 1) : ""),
+    shape:"vector", vec:vec, color:"#00d0b4", x:cx, y:cy, scale:1, duration:3,
+    borderW: 0, borderColor:"#ffffff" }));
+  toast("Desenho vetorial criado — Cor e Borda nos cartões da camada");
+}
+function vecRemoveSel(){
+  if (!vecEdit || vecEdit.sel < 0){ toast("Toque num ponto pra selecionar"); return; }
+  if (vecEdit.pts.length <= 2){ toast("O desenho precisa de pelo menos 2 pontos"); return; }
+  vecHistPush();
+  vecEdit.pts.splice(vecEdit.sel, 1);
+  if (vecEdit.pts.length < 3) vecEdit.closed = false;
+  vecEdit.sel = -1; vecApplyLive();
+}
+$("#vecBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-vec]"); if (!b || !vecEdit) return;
+  var act = b.dataset.vec;
+  if (act === "cancel") vecCancel();
+  else if (act === "done") vecDone();
+  else if (act === "remove") vecRemoveSel();
+  else if (act === "undo"){
+    var prev = vecEdit.hist.pop();
+    if (prev){ var o = JSON.parse(prev); vecEdit.pts = o.pts; vecEdit.closed = o.closed; vecEdit.sel = -1; }
+    else if (vecEdit.pts.length && !vecEdit.layerId){ vecEdit.pts.pop(); vecEdit.closed = false; }
+    vecApplyLive();
+  }
+  else if (act === "close"){
+    if (!vecEdit.closed && vecEdit.pts.length < 3){ toast("Fechar precisa de pelo menos 3 pontos"); return; }
+    vecHistPush(); vecEdit.closed = !vecEdit.closed; vecApplyLive();
+  }
+});
+/* distância do toque (px da tela) a um ponto do editor */
+function vecDistPx(pt, e){
+  var size = canvasSize(), pp = vecPtPx(pt, size[0], size[1]), tp = canvasPoint(e);
+  var r = canvas.getBoundingClientRect();
+  return Math.hypot((pp[0] - tp.x) / size[0] * r.width, (pp[1] - tp.y) / size[1] * r.height);
+}
+/* delta do dedo convertido pras coordenadas do editor */
+function vecDelta(e, from){
+  var pt = canvasPoint(e), size = canvasSize();
+  var dx = pt.nx - from.nx, dy = pt.ny - from.ny;
+  if (!vecEdit.layerId) return [dx, dy];
+  var l = layerById(vecEdit.layerId);
+  var p = effectiveProps(l, state.time, size[0], size[1]), box = layerBox(l, p, size[0], size[1]);
+  var px = dx * size[0], py = dy * size[1];
+  var a = -p.rotation * Math.PI / 180;
+  var lx = px * Math.cos(a) - py * Math.sin(a), ly = px * Math.sin(a) + py * Math.cos(a);
+  return [lx / box.w * (l.flipH ? -1 : 1), ly / box.h * (l.flipV ? -1 : 1)];
+}
+function vecPointerDown(e){
+  var pt = canvasPoint(e), pts = vecEdit.pts;
+  var si = vecEdit.sel >= 0 ? vecEdit.sel : pts.length - 1;
+  /* alça do ponto selecionado/último */
+  if (pts[si]){
+    var sides = [["ix","iy"],["ox","oy"]];
+    for (var s2 = 0; s2 < 2; s2++){
+      var hd = { x:pts[si].x + pts[si][sides[s2][0]], y:pts[si].y + pts[si][sides[s2][1]] };
+      if ((pts[si][sides[s2][0]] || pts[si][sides[s2][1]]) && vecDistPx(hd, e) < 26){
+        vecHistPush();
+        vecEdit.sel = si;
+        vecEdit.drag = { mode:"handle", i:si, side:sides[s2],
+          orig:{ x:pts[si][sides[s2][0]], y:pts[si][sides[s2][1]] }, from:pt };
+        return;
+      }
+    }
+  }
+  /* fechar tocando no primeiro ponto */
+  if (!vecEdit.layerId && !vecEdit.closed && pts.length >= 3 && vecDistPx(pts[0], e) < 30){
+    vecHistPush(); vecEdit.closed = true; vecEdit.sel = 0; vecApplyLive(); return;
+  }
+  /* ponto existente: selecionar e arrastar */
+  var best = -1, bestD = 26;
+  pts.forEach(function(q, i){ var d = vecDistPx(q, e); if (d < bestD){ bestD = d; best = i; } });
+  if (best >= 0){
+    vecHistPush(); vecEdit.sel = best;
+    vecEdit.drag = { mode:"point", i:best, orig:{ x:pts[best].x, y:pts[best].y }, from:pt };
+    vecApplyLive(); return;
+  }
+  if (pts.length >= VEC_MAX_PTS){ toast("Limite de " + VEC_MAX_PTS + " pontos"); return; }
+  vecHistPush();
+  var np;
+  if (vecEdit.layerId){
+    /* reeditar: toque num trecho insere ponto ali (coordenada local) */
+    var l = layerById(vecEdit.layerId), size = canvasSize();
+    var p = effectiveProps(l, state.time, size[0], size[1]), box = layerBox(l, p, size[0], size[1]);
+    var dx = pt.x - p.x * size[0], dy = pt.y - p.y * size[1];
+    var a = -p.rotation * Math.PI / 180;
+    var lx = (dx * Math.cos(a) - dy * Math.sin(a)) / box.w * (l.flipH ? -1 : 1) + (l.ax || 0);
+    var ly = (dx * Math.sin(a) + dy * Math.cos(a)) / box.h * (l.flipV ? -1 : 1) + (l.ay || 0);
+    np = { x:clamp(lx, -.9, .9), y:clamp(ly, -.9, .9), ix:0, iy:0, ox:0, oy:0 };
+    var seg = 0, segD = 1e9, segs = vecEdit.closed ? pts.length : pts.length - 1;
+    for (var i2 = 0; i2 < segs; i2++){
+      var A = pts[i2], B = pts[(i2 + 1) % pts.length];
+      var mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      var dd = Math.hypot(np.x - mx, np.y - my);
+      if (dd < segD){ segD = dd; seg = i2; }
+    }
+    pts.splice(seg + 1, 0, np); vecEdit.sel = seg + 1;
+  } else {
+    np = { x:clamp(pt.nx, -.1, 1.1), y:clamp(pt.ny, -.1, 1.1), ix:0, iy:0, ox:0, oy:0 };
+    pts.push(np); vecEdit.sel = pts.length - 1;
+  }
+  vecEdit.drag = { mode:"new", i:vecEdit.sel, from:pt };
+  vecApplyLive();
+}
+function vecPointerMove(e){
+  if (!vecEdit || !vecEdit.drag) return;
+  var d = vecEdit.drag, q = vecEdit.pts[d.i]; if (!q) return;
+  var delta = vecDelta(e, d.from);
+  if (d.mode === "new"){
+    /* arrastar ao colocar o ponto cria as alças (curva suave) */
+    q.ox = delta[0]; q.oy = delta[1]; q.ix = -delta[0]; q.iy = -delta[1];
+  } else if (d.mode === "point"){
+    q.x = clamp(d.orig.x + delta[0], vecEdit.layerId ? -.9 : -.1, vecEdit.layerId ? .9 : 1.1);
+    q.y = clamp(d.orig.y + delta[1], vecEdit.layerId ? -.9 : -.1, vecEdit.layerId ? .9 : 1.1);
+  } else if (d.mode === "handle"){
+    q[d.side[0]] = clamp(d.orig.x + delta[0], -1.5, 1.5);
+    q[d.side[1]] = clamp(d.orig.y + delta[1], -1.5, 1.5);
+  }
+  vecApplyLive();
+}
 var pointers = new Map(), dragState = null;
 canvas.addEventListener("dblclick", function(){
   var l = selected(); if (!l || l.type !== "text") return;
@@ -8067,6 +8858,7 @@ canvas.addEventListener("dblclick", function(){
 });
 canvas.addEventListener("pointerdown", function(e){
   canvas.setPointerCapture(e.pointerId);
+  if (vecEdit){ vecPointerDown(e); return; }
   pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
   var pt = canvasPoint(e);
   if (pointers.size === 2 && selected() && !selected().locked){
@@ -8093,6 +8885,7 @@ canvas.addEventListener("pointerdown", function(e){
   }
 });
 canvas.addEventListener("pointermove", function(e){
+  if (vecEdit){ vecPointerMove(e); return; }
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
   if (!dragState) return;
@@ -8144,6 +8937,7 @@ canvas.addEventListener("pointermove", function(e){
   }
 });
 function endPointer(e){
+  if (vecEdit){ vecEdit.drag = null; return; }
   pointers.delete(e.pointerId);
   if (pointers.size > 0) return;
   snapGuides = [];
@@ -8436,7 +9230,19 @@ function startHold(g){
       if (o === l) return;
       if ((movers && movers.indexOf(o.id) >= 0) || (l.type === "group" && o.inGroup === l.id)) g.groupStarts[o.id] = o.start;
     });
-    g.y0 = g.ly; g.idx0 = displayLayers().indexOf(l);
+    g.y0 = g.ly;
+    /* foto das linhas visíveis (dona da mesma linha conta uma vez, altura real
+       de cada linha): sem isso o arrasto vertical mirava a linha errada quando
+       havia membro da mesma linha ou linha de vídeo/filha de grupo */
+    var vrows = displayLayers().filter(function(x){ return !x.rowWith; }), vy = 0;
+    g.rowSnap = vrows.map(function(x){
+      var h = rowH(x), r = { id:x.id, top:vy, h:h, center:vy + h / 2 }; vy += h; return r;
+    });
+    var ownerId = l.rowWith || l.id;
+    g.idx0 = g.rowSnap.findIndex(function(r){ return r.id === ownerId; });
+    if (g.idx0 < 0) g.idx0 = 0;
+    g.appliedWantD = g.idx0; g.origLayerIdx = layers().indexOf(l);
+    g.joinedRow = null; g.movedMembers = [];
     clipNode(l.id).classList.add("lifting");
   }
   g.startTime = (g.x - $("#tlInner").getBoundingClientRect().left) / state.pxPerSec;
@@ -8482,27 +9288,58 @@ function dragEdit(g, x){
     if (adx > 12 || ady > 12) g.axis = ady > adx ? "v" : "h";
   }
   if (g.mode === "move" && g.axis === "v") dt = 0;
-  if (g.mode === "move" && g.axis !== "h" && !multiIds().length){  /* arrastar na vertical muda a ordem das camadas */
-    var disp = displayLayers();
-    var wantD = clamp(g.idx0 + Math.round((g.ly - g.y0) / 28), 0, disp.length - 1);
-    var want = layers().indexOf(disp[wantD]);
-    var cur = layers().indexOf(l);
-    var targetRow = disp[wantD];
-    var overlap = targetRow && l.start < targetRow.start + targetRow.duration && targetRow.start < l.start + l.duration;
-    /* magnetismo vertical: só gruda na mesma linha quando o dedo chega perto dela */
-    var rowCenterDy = (wantD - g.idx0) * 28;
-    if (targetRow && !overlap && Math.abs((g.ly - g.y0) - rowCenterDy) > 14) targetRow = null;
-    if (targetRow && targetRow !== l && !overlap && !l.inGroup && !targetRow.inGroup && wantD !== disp.indexOf(l)){
+  if (g.mode === "move" && g.axis !== "h" && !multiIds().length && g.rowSnap && g.rowSnap.length){  /* arrastar na vertical muda a ordem das camadas */
+    var snap = g.rowSnap, dyV = g.ly - g.y0;
+    var desiredCenter = snap[g.idx0].center + dyV, wantD = g.idx0, bestDist = 1e9;
+    snap.forEach(function(r, i){
+      var dd = Math.abs(r.center - desiredCenter);
+      if (dd < bestDist){ bestDist = dd; wantD = i; }
+    });
+    if (wantD !== g.appliedWantD){
+      var targetRow = layerById(snap[wantD].id);
       if (!g.committed){ commit(); g.committed = true; }
-      l.rowWith = targetRow.id;
+      if (wantD === g.idx0){
+        /* voltou pra linha de origem: desfaz a entrada na mesma linha e a ordem */
+        if (g.joinedRow){
+          l.rowWith = null;
+          g.movedMembers.forEach(function(id){ var m = layerById(id); if (m) m.rowWith = l.id; });
+          g.joinedRow = null; g.movedMembers = [];
+        }
+        var curBack = layers().indexOf(l);
+        if (curBack >= 0){ layers().splice(curBack, 1);
+          layers().splice(clamp(g.origLayerIdx, 0, layers().length), 0, l); }
+      } else if (targetRow){
+        /* sobreposição confere a linha inteira (dona + membros) e tudo que
+           vai junto (a camada e as membros dela), não só a dona */
+        var rowMembers = layers().filter(function(o){
+          return o.id === targetRow.id || o.rowWith === targetRow.id; });
+        var movingSet = [l].concat(layers().filter(function(o){
+          return o.rowWith === l.id || (g.movedMembers || []).indexOf(o.id) >= 0; }));
+        var overlap = movingSet.some(function(m){
+          return rowMembers.some(function(o){
+            return o !== m && m.start < o.start + o.duration && o.start < m.start + m.duration;
+          });
+        });
+        var nearCenter = Math.abs(dyV - (snap[wantD].center - snap[g.idx0].center)) <= snap[wantD].h / 2;
+        if (!overlap && nearCenter && !l.inGroup && !targetRow.inGroup && targetRow.id !== l.rowWith){
+          g.movedMembers = movingSet.slice(1).map(function(m){ return m.id; });
+          movingSet.forEach(function(m){ m.rowWith = targetRow.id; });
+          g.joinedRow = targetRow.id;
+        } else {
+          if (g.joinedRow){
+            g.movedMembers.forEach(function(id){ var m = layerById(id); if (m) m.rowWith = l.id; });
+            g.joinedRow = null; g.movedMembers = [];
+          }
+          l.rowWith = null;
+          var cur = layers().indexOf(l), want = layers().indexOf(targetRow);
+          if (cur >= 0 && want >= 0 && cur !== want){
+            layers().splice(cur, 1); layers().splice(want, 0, l);
+          }
+        }
+      }
+      g.appliedWantD = wantD;
       renderTimeline();
-      var nodeR = clipNode(l.id); if (nodeR) nodeR.classList.add("lifting");
-    } else if (want !== cur){
-      if (!g.committed){ commit(); g.committed = true; }
-      l.rowWith = null;
-      layers().splice(cur, 1); layers().splice(want, 0, l);
-      renderTimeline();
-      var nodeL = clipNode(l.id); if (nodeL) nodeL.classList.add("lifting");
+      var nodeV = clipNode(l.id); if (nodeV) nodeV.classList.add("lifting");
     }
   }
   if (!g.committed){
@@ -8587,7 +9424,7 @@ function dragEdit(g, x){
       var snapped = softSnap(rawStart, edges, "start");
       if (snapped === Math.round(rawStart * 1000) / 1000)
         snapped = softSnap(rawStart + l.duration, edges, "end") - l.duration;
-      l.start = clamp(snapped, 0, 110);
+      l.start = clamp(snapped, 0, 3600);
       /* na mesma linha, uma camada não entra dentro da outra: para encostada */
       var rowId = l.rowWith || l.id;
       layers().forEach(function(o){
@@ -8596,16 +9433,18 @@ function dragEdit(g, x){
           l.start = (g.origStart + l.duration <= o.start + .001) ? o.start - l.duration : o.start + o.duration;
         }
       });
-      l.start = clamp(l.start, 0, 110);
+      l.start = clamp(l.start, 0, 3600);
       var gdl = l.start - g.origStart;
       Object.keys(g.groupStarts || {}).forEach(function(id){
         var o = layerById(id); if (!o) return;
-        o.start = clamp(g.groupStarts[id] + gdl, 0, 110);
+        o.start = clamp(g.groupStarts[id] + gdl, 0, 3600);
         var node = clipNode(id);
         if (node) node.style.left = (o.start * pps) + "px";
       });
     } else if (g.mode === "trim-l"){
-      var ns = clamp(softSnap(g.origStart + dt, edges, "trim-l"), 0, g.origStart + g.origDur - .2);
+      var minNs = (l.type === "video" || l.type === "audio")
+        ? Math.max(0, g.origStart - g.origOffset / (l.speed || 1)) : 0;
+      var ns = clamp(softSnap(g.origStart + dt, edges, "trim-l"), minNs, g.origStart + g.origDur - .2);
       var delta = ns - g.origStart;
       l.start = ns; l.duration = g.origDur - delta;
       l.offset = Math.max(0, g.origOffset + delta * (l.speed || 1));
@@ -8615,7 +9454,9 @@ function dragEdit(g, x){
         if (l.keyframes[ki]) mk.style.left = kfLeftPx(l, l.keyframes[ki].t, pps) + "px";
       });
     } else {
-      l.duration = clamp(softSnap(l.start + g.origDur + dt, edges, "trim-r") - l.start, .2, 90);
+      var maxTrimR = mediaMaxDur(l);
+      l.duration = clamp(softSnap(l.start + g.origDur + dt, edges, "trim-r") - l.start, .2,
+        maxTrimR ? Math.max(g.origDur, Math.min(90, maxTrimR)) : 90);
     }
     ensureDuration();
     if (el){ el.style.left = (l.start * pps) + "px"; el.style.width = Math.max(30, l.duration * pps) + "px"; }
@@ -8725,22 +9566,7 @@ function finishEdit(g){
       toast(L.name + " saiu do grupo");
     }
   }
-  layers().filter(function(x){ return x.type === "group"; }).forEach(function(grp){
-    var kids2 = layers().filter(function(x){ return x.inGroup === grp.id; });
-    if (!kids2.length) return;
-    var gs2 = Math.min.apply(null, kids2.map(function(x){ return x.start; }));
-    var ge2 = Math.max.apply(null, kids2.map(function(x){ return x.start + x.duration; }));
-    grp.start = gs2; grp.duration = Math.max(.2, ge2 - gs2);
-  });
-  if (g && g.layer && g.layer.inGroup){
-    var grp = layerById(g.layer.inGroup);
-    if (grp){
-      var kids = layers().filter(function(x){ return x.inGroup === grp.id; });
-      var gs = Math.min.apply(null, kids.map(function(x){ return x.start; }));
-      var ge = Math.max.apply(null, kids.map(function(x){ return x.start + x.duration; }));
-      grp.start = gs; grp.duration = Math.max(.2, ge - gs);
-    }
-  }
+  syncGroupBounds(); /* largura do grupo acompanha as filhas; grupo que ficou vazio some */
   $("#timeBalloon").classList.remove("moving");
   state.kfDelta = null;
   if (!isEditing(g)) return;
@@ -9103,11 +9929,13 @@ panelBody.addEventListener("input", function(e){
     l.volume = parseFloat(el.value)/100; syncMedia(state.time, state.playing);
   } else if (kind === "audioEcho"){
     l.audioEcho = clamp((parseFloat(el.value) || 0) / 100, 0, 1);
+    if (typeof stopEchoes === "function") stopEchoes(); /* cauda velha não toca */
     if (typeof warmEcho === "function") warmEcho(l);
     if (out) out.textContent = Math.round(l.audioEcho * 100) + "%";
     renderTimeline();
   } else if (kind === "audioEchoRepeats"){
     l.audioEchoRepeats = Math.round(clamp(parseFloat(el.value) || 3, 1, 20));
+    if (typeof stopEchoes === "function") stopEchoes();
     var repsOut = el.closest(".ctrl") && el.closest(".ctrl").querySelector("[data-echo-reps-out]");
     if (repsOut) repsOut.textContent = l.audioEchoRepeats + "×";
     if (typeof warmEcho === "function") warmEcho(l);
@@ -9125,8 +9953,8 @@ panelBody.addEventListener("input", function(e){
   } else if (kind === "timing"){
     var tv = parseFloat(el.value);
     if (isFinite(tv)){
-      if (field === "start") l.start = clamp(tv, 0, 110);
-      else l.duration = clamp(tv, .2, 90);
+      if (field === "start") l.start = clamp(tv, 0, 3600);
+      else l.duration = clamp(tv, .2, 3600);
       ensureDuration(); renderTimeline(); drawFrame();
     }
   }
@@ -9158,6 +9986,7 @@ panelBody.addEventListener("change", function(e){
   if (el.dataset.kind === "parent" && selected()){
     flushPending();
     var par = el.value ? layerById(el.value) : null;
+    if (selected().inGroup){ toast("Camada dentro de grupo segue o grupo — tire ela do grupo pra vincular ao ponto nulo"); renderSheet(); return; }
     if (par && linkCreatesCycle(selected(), par)){ toast("Esse vínculo criaria um ciclo"); renderSheet(); return; }
     linkToNull(selected(), par);
     markEdited(); renderAll(); drawFrame();
@@ -9223,6 +10052,7 @@ panelBody.addEventListener("click", function(e){
         var rs = repsCtrl.querySelector('input[data-kind="audioEchoRepeats"]');
         if (rs) rs.value = l.audioEchoRepeats;
       }
+      if (typeof stopEchoes === "function") stopEchoes();
       markEdited(); renderTimeline();
       break;
     }
@@ -9247,6 +10077,7 @@ panelBody.addEventListener("click", function(e){
       var target = layerById(btn.dataset.id);
       if (!l || !target) break;
       if (target.parentId !== l.id && linkCreatesCycle(target, l)){ toast("Esse vínculo criaria um ciclo"); break; }
+      if (target.inGroup && target.parentId !== l.id){ toast(dispName(target) + " está dentro de um grupo e segue o grupo — tire ela do grupo pra vincular ao ponto nulo"); break; }
       commit();
       if (target.parentId === l.id){ linkToNull(target, null); toast(dispName(target) + " desvinculada"); }
       else { linkToNull(target, l); toast(dispName(target) + " vinculada a " + l.name); }
@@ -9437,6 +10268,7 @@ panelBody.addEventListener("click", function(e){
     } break;
     case "align": if (l){ commit(); l.align = btn.dataset.align; markEdited(); renderAll(); } break;
     case "shape": if (l){ commit(); l.shape = btn.dataset.shape; markEdited(); renderAll(); } break;
+    case "vec-edit": if (l) startVecEdit(l); break;
     case "font-tab": state.fontTab = btn.dataset.tab; renderSheet(); break;
     case "font": if (l){ commit(); l.font = btn.dataset.font; if (document.fonts) document.fonts.load('40px "' + l.font + '"').then(function(){ drawFrame(); }).catch(function(){}); markEdited(); renderAll(); } break;
     case "shape-solid": if (l){ commit(); l.color2 = ""; markEdited(); renderAll(); } break;
@@ -10146,6 +10978,8 @@ function finishCatDrag(){
     else if (isAnim) saveAnimSelected(visible);
     else if (isQuick) saveOrder("quick", "editor-de-video:ordem-rapida", mergeVisibleOrder(quickOrder(), visible));
     else if (isBulk) saveOrder("bulk", "editor-de-video:ordem-ferramentas", mergeVisibleOrder(bulkOrder(), visible));
+    else if (isNullGrid && selected() && selected().type === "fxlayer")
+      saveOrder("catFx", "editor-de-video:ordem-cat-efeito", mergeVisibleOrder(fxCatOrder(), visible));
     else if (isNullGrid) saveOrder("catNull", "editor-de-video:ordem-cat-nulo", mergeVisibleOrder(nullCatOrder(), visible));
     else saveOrder("cat", "editor-de-video:ordem-cat", mergeVisibleOrder(catOrder(), visible));
     var anim = d.el.parentNode.querySelector(".anim-card"); if (anim) d.el.parentNode.appendChild(anim);
@@ -10228,13 +11062,16 @@ document.addEventListener("pointermove", function(e){
   if (d.edge){
     var l = d.l, dt = (e.clientX - d.sx) / d.w * d.map.span;
     if (d.edge === "start"){
-      var ns = clamp(d.origStart + dt, 0, d.origStart + d.origDur - .2);
+      var minNs2 = (l.type === "video" || l.type === "audio")
+        ? Math.max(0, d.origStart - d.origOffset / d.speed) : 0;
+      var ns = clamp(d.origStart + dt, minNs2, d.origStart + d.origDur - .2);
       var delta = ns - d.origStart;
       l.start = ns; l.duration = d.origDur - delta;
       l.offset = Math.max(0, d.origOffset + delta * d.speed);
       if (d.origKf) l.keyframes.forEach(function(k, ki){ k.t = d.origKf[ki] - delta; });
     } else {
-      l.duration = clamp(d.origDur + dt, .2, 90);
+      var maxMini = mediaMaxDur(l);
+      l.duration = clamp(d.origDur + dt, .2, maxMini ? Math.max(d.origDur, Math.min(3600, maxMini)) : 3600);
     }
     ensureDuration();
     miniLayoutDom(l, d.map);
@@ -10258,11 +11095,12 @@ document.addEventListener("pointercancel", function(){ miniDrag = null; });
 
 /* ================= Topo, transporte e botão + ================= */
 function setFormat(f){
-  if (project().format === f) return;
+  if (!FORMATS[f] || project().format === f) return;
   commit(); project().format = f; markEdited(); renderAll();
   toast("Formato " + f);
 }
 function setZoom(v){
+  if (isNaN(v)) return;
   state.pxPerSec = clamp(v, MIN_PPS, MAX_PPS);
   renderTimeline();
 }
@@ -10276,6 +11114,7 @@ function setZoom(v){
    e redesenha a onda. */
 var zoomRenderTimer = 0;
 function setZoomLight(v){
+  if (isNaN(v)) return;
   state.pxPerSec = clamp(v, MIN_PPS, MAX_PPS);
   var pps = state.pxPerSec;
   var sc = $("#timelineScroll");
@@ -10413,7 +11252,9 @@ function duplicateHomeCard(kind, id){
   var raw = null;
   try { raw = localStorage.getItem((isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + id); } catch(e){}
   if (!src || !raw) return;
-  var copy = JSON.parse(raw);
+  var copy;
+  try { copy = JSON.parse(raw); }
+  catch(e){ toast("Esse projeto está corrompido e não dá pra duplicar"); return; }
   copy.name = (src.name || "Meu vídeo") + " cópia";
   var nid = (isTpl ? "t" : "p") + Date.now().toString(36);
   try { localStorage.setItem((isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + nid, JSON.stringify(copy)); }
@@ -10816,6 +11657,7 @@ function replaceMediaFile(l, file){
   function apply(el, dataUrl){
     commit();
     l.type = newType;
+    delete l.sfxId; /* mídia nova não é mais o SFX gerado */
     l.fileName = file.name;
     l.name = file.name.replace(/\.[^.]+$/, "").slice(0, 60) || TYPE_META[newType].label;
     l.dataUrl = url; l._mediaMissing = false;
@@ -11076,11 +11918,13 @@ function curveMirror(e){
     entradaForte:"saidaForte", saidaForte:"entradaForte", antecipa:"exagera", exagera:"antecipa",
     linear:"linear", suave:"suave", suaveForte:"suaveForte", quique3:"quique3" };
   if (pair[e]) return pair[e];
+  if (typeof e !== "string" || (e.indexOf("bez:") !== 0 && !BEZ_PRESET[e])) return e;
   var v = bezOf(e);
   return "bez:" + [1 - v[2], 1 - v[3], 1 - v[0], 1 - v[1]]
     .map(function(n){ return Math.round(n * 1000) / 1000; }).join(",");
 }
 function curveInvert(e){
+  if (typeof e !== "string" || (e.indexOf("bez:") !== 0 && !BEZ_PRESET[e])) return e;
   var v = bezOf(e);
   return "bez:" + [v[2], 1 - v[3], v[0], 1 - v[1]]
     .map(function(n){ return Math.round(n * 1000) / 1000; }).join(",");
@@ -11286,7 +12130,7 @@ function applyTitlePreset(id, mode){
       if (antes[j]){ antes[j]--; return false; }
       return true;
     });
-    var dur = Math.max(.4, l.duration);
+    var dur = l.duration; /* espelhar com piso de .4s punha keyframe depois do fim de texto curto */
     var espelhados = novos.map(function(k){
       var c = JSON.parse(JSON.stringify(k));
       c.t = Math.round(clamp(dur - k.t, 0, dur) * 1000) / 1000;
@@ -11357,7 +12201,12 @@ function openTitleKit(){
 /* ---------- MorgtKit: elementos reutilizáveis ---------- */
 var ELEMENTOS_KEY = "editor-de-video:elementos";
 function listElementos(){
-  try { return JSON.parse(localStorage.getItem(ELEMENTOS_KEY) || "[]"); } catch(e){ return []; }
+  try {
+    var a = JSON.parse(localStorage.getItem(ELEMENTOS_KEY) || "[]");
+    return Array.isArray(a) ? a.filter(function(x){
+      return x && typeof x.id === "string" && Array.isArray(x.layers);
+    }) : [];
+  } catch(e){ return []; }
 }
 function writeElementos(a){
   try { localStorage.setItem(ELEMENTOS_KEY, JSON.stringify(a)); return true; } catch(e){ return false; }
@@ -11426,7 +12275,7 @@ function insertElementoLayers(rawLayers, nome){
   });
   remapImportedLinks(clones, idMap);
   var minStart = Math.min.apply(null, clones.map(function(x){ return x.start; }));
-  clones.forEach(function(x){ x.start = clamp(state.time + (x.start - minStart), 0, 110); });
+  clones.forEach(function(x){ x.start = clamp(state.time + (x.start - minStart), 0, 3600); });
   project().layers = clones.concat(project().layers);
   state.selectedId = clones[0].id;
   ensureDuration(); markEdited(); ensureMediaElements(); closeModal(); renderAll();
