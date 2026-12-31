@@ -220,6 +220,7 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
   clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%)}
 .fx-kf-btn.on{color:#FFD60A;border-color:#FFD60A;background:rgba(255,214,10,.12)}
 .ibtns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.bulk-save-element{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px}.bulk-save-element.is-disabled{opacity:.45}
 .ibtn{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;background:var(--panel3);border:1px solid var(--line);color:var(--text)}
 .ibtn:disabled{opacity:.35}
 .ibtns .ibtn{touch-action:none}
@@ -1264,7 +1265,7 @@ header{transition:height .22s ease}
 <input type="file" id="mediaInput" accept="video/*,image/*" multiple class="hidden">
 <input type="file" id="audioInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.amr,.3gp" multiple class="file-off">
 <input type="file" id="replaceInput" class="hidden">
-<input type="file" id="projectInput" accept=".json,application/json" class="hidden">
+<input type="file" id="projectInput" accept=".json,.zip,application/json,application/zip" class="hidden">
 <script>
 "use strict";
 /* ================= Ícones (SVG próprios) ================= */
@@ -1406,7 +1407,7 @@ function baseLayer(type, props){
     x: .5, y: .5, scale: 1, rotation: 0, opacity: 1, ax: 0, ay: 0,
     visible: true, locked: false,
     text: "Seu texto", fontSize: 64, color: "#ffffff", color2: "", bold: true, align: "center", outline: true,
-    shape: "rect", volume: 1, fileName: "", dataUrl: "", naturalW: 0, naturalH: 0,
+    shape: "rect", volume: 1, fileName: "", dataUrl: "", mediaId: "", mediaSize: 0, naturalW: 0, naturalH: 0,
     speed: 1, audioFadeIn: 0, audioFadeOut: 0, audioEcho: 0, blend: "normal", borderW: 0, borderColor: "#ffffff", shadow: 18,
     parentId: null, parentBase: null, guideSize: 1,
     tint: "#00d0b4", tintAlpha: 0,
@@ -1933,10 +1934,129 @@ var EXEMPLO_MIDIA = {
   "SFX pop abertura": SFX_POP, "SFX pop keyframes": SFX_POP, "SFX pop grupo": SFX_POP,
   "SFX whoosh camadas": SFX_WHOOSH, "SFX whoosh máscara": SFX_WHOOSH, "SFX ding final": SFX_DING
 };
+/* ===== Mídia guardada no aparelho (IndexedDB) =====
+   Antes: áudio/vídeo importado vivia só num blob: temporário da sessão e
+   nunca era gravado — fechar/atualizar o código = mídia sumia. Imagem só
+   entrava no projeto se fosse pequena. Agora o arquivo de verdade fica no
+   IndexedDB (limite bem maior que o localStorage) e o projeto guarda só a
+   referência mediaId. Vale pra mesma origem/endereço. */
+var mediaDbPromise = null, mediaMemStore = {};
+function mediaDbOpen(){
+  if (mediaDbPromise) return mediaDbPromise;
+  mediaDbPromise = new Promise(function(resolve){
+    try {
+      if (typeof indexedDB === "undefined" || !indexedDB){ resolve(null); return; }
+      var req = indexedDB.open("editor-de-video-midia", 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if (!db.objectStoreNames.contains("midia")) db.createObjectStore("midia");
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ resolve(null); };
+      req.onblocked = function(){ resolve(null); };
+    } catch(e){ resolve(null); }
+  });
+  return mediaDbPromise;
+}
+function mediaDbPut(id, blob){
+  return mediaDbOpen().then(function(db){
+    if (!db){ mediaMemStore[id] = blob; return false; }
+    return new Promise(function(resolve){
+      try {
+        var tx = db.transaction("midia", "readwrite");
+        tx.objectStore("midia").put(blob, id);
+        tx.oncomplete = function(){ resolve(true); };
+        tx.onerror = function(){ resolve(false); };
+        tx.onabort = function(){ resolve(false); };
+      } catch(e){ resolve(false); }
+    });
+  });
+}
+function mediaDbGet(id){
+  return mediaDbOpen().then(function(db){
+    if (!db) return mediaMemStore[id] || null;
+    return new Promise(function(resolve){
+      try {
+        var rq = db.transaction("midia", "readonly").objectStore("midia").get(id);
+        rq.onsuccess = function(){ resolve(rq.result || null); };
+        rq.onerror = function(){ resolve(null); };
+      } catch(e){ resolve(null); }
+    });
+  });
+}
+function fmtMB(bytes){
+  var mb = (bytes || 0) / 1048576;
+  return (mb >= 10 ? Math.round(mb) : mb.toFixed(1).replace(".", ",")) + " MB";
+}
+function newMediaId(){ return "m" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+/* guarda o arquivo da camada; avisa (com tamanho) se não couber no aparelho */
+function mediaStoreBlob(l, blob, quiet){
+  if (!l.mediaId) l.mediaId = newMediaId();
+  l.mediaSize = blob && blob.size ? blob.size : (l.mediaSize || 0);
+  return mediaDbPut(l.mediaId, blob).then(function(ok){
+    l._mediaStored = !!ok;
+    if (ok) l._mediaMissing = false;
+    else if (!quiet)
+      toast("Não consegui guardar " + (l.fileName || "a mídia") + " (" + fmtMB(l.mediaSize) +
+        ") no aparelho — ela funciona agora, mas pode sumir ao fechar. Libere espaço ou baixe o JSON.");
+    return ok;
+  });
+}
+function dataUrlToBlob(u){
+  try {
+    var parts = String(u).split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/octet-stream";
+    var bin = atob(parts[1] || ""), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  } catch(e){ return null; }
+}
+function blobToDataUrl(blob){
+  return new Promise(function(resolve){
+    try {
+      var r = new FileReader();
+      r.onload = function(){ resolve(String(r.result || "")); };
+      r.onerror = function(){ resolve(""); };
+      r.readAsDataURL(blob);
+    } catch(e){ resolve(""); }
+  });
+}
+function isMediaLayer(l){ return l.type === "image" || l.type === "video" || l.type === "audio"; }
+function mediaMissing(l){
+  return isMediaLayer(l) && !l.sfxId && !EXEMPLO_MIDIA[l.name] &&
+    !state.media.has(l.id) && !l.dataUrl;
+}
 function ensureMediaElements(){
   layers().forEach(function(l){
     if (l.sfxId && typeof sfxDataUrl === "function"){ var su = sfxDataUrl(l.sfxId); if (su) l.dataUrl = su; }
     if (EXEMPLO_MIDIA[l.name] && l.dataUrl !== EXEMPLO_MIDIA[l.name]) l.dataUrl = EXEMPLO_MIDIA[l.name];
+    /* migração: projeto antigo com mídia embutida (data:) passa pro IndexedDB */
+    if (isMediaLayer(l) && !l.sfxId && !EXEMPLO_MIDIA[l.name] &&
+        l.dataUrl && l.dataUrl.indexOf("data:") === 0 && !l._mediaStored && !l._mediaMigrating){
+      l._mediaMigrating = true;
+      var blobMig = dataUrlToBlob(l.dataUrl);
+      if (blobMig) mediaStoreBlob(l, blobMig, true).then(function(ok){
+        l._mediaMigrating = false;
+        if (ok && typeof saveProject === "function" && project() && !project().isExample) saveProject();
+      }); else l._mediaMigrating = false;
+    }
+    /* restaura do IndexedDB pelo mediaId (código atualizado ou não) */
+    if (isMediaLayer(l) && !l.sfxId && !l.dataUrl && l.mediaId &&
+        !state.media.has(l.id) && !l._mediaLoading){
+      l._mediaLoading = true;
+      mediaDbGet(l.mediaId).then(function(blob){
+        l._mediaLoading = false;
+        if (blob){
+          l._mediaStored = true; l._mediaMissing = false;
+          l.dataUrl = URL.createObjectURL(blob);
+          ensureMediaElements(); renderAll(); drawFrame();
+        } else {
+          l._mediaMissing = true;
+          renderAll(); drawFrame();
+        }
+      });
+    }
+    if (!isMediaLayer(l) || l.sfxId || EXEMPLO_MIDIA[l.name]) l._mediaMissing = false;
+    else if (!l.dataUrl && !l.mediaId && !state.media.has(l.id)) l._mediaMissing = true;
     if ((l.type === "image") && l.dataUrl && (!state.media.has(l.id) || state.media.get(l.id).url !== l.dataUrl)){
       var img = new Image();
       img.onload = function(){ drawFrame(); };
@@ -2023,20 +2143,24 @@ function applyAudioFadeCurve(gainNode, l, startAt, dur, baseVolume){
     gainNode.gain.setValueCurveAtTime(pts, startAt, dur);
   } catch(e){ gainNode.gain.value = base; }
 }
-/* eco final: ao cortar, o finalzinho do audio repete a cada 0,3s,
-   cada repeticao mais baixa, ate sumir. O parametro (0-100%) manda
-   na forca (feedback) e no tamanho da cauda (ate ~3s). */
+/* reverb final: ao cortar, o finalzinho entra numa sala grande e a
+   cauda molhada decai por vários segundos (ring out, tipo Studio
+   Reverb no último trecho). O delay virou só um fundo bem fraco —
+   sem repetições marcadas. Um parâmetro só (0-100%) manda no
+   tamanho/força da cauda; o campo continua audioEcho por
+   compatibilidade com projeto salvo. */
 function audioEchoPlan(l){
   var a = clamp(l && l.audioEcho || 0, 0, 1);
-  if (!a) return { amount:0, delay:.34, feedback:0, tail:0, repeats:[], chunk:.5, reverb:0 };
-  /* cauda tipo finalizacao de musica: repetições espaçadas decaindo
-     + reverb. Wet forte pra ouvir no alto-falante do celular. */
-  var feedback = .38 + .42 * a;
-  var n = Math.max(3, Math.ceil(4 + a * 8));
+  if (!a) return { amount:0, delay:.34, feedback:0, tail:0, repeats:[], chunk:1.5,
+    reverb:0, reverbDur:0, echoWet:0 };
+  var feedback = .16 + .2 * a;              /* no 100%: .36 (era .80) */
+  var n = Math.max(3, Math.ceil(3 + a * 4)); /* no 100%: 7 (era 12) */
   var repeats = [];
-  for (var i = 0; i < n; i++) repeats.push(Math.pow(feedback, i) * (.55 + .45 * a));
-  return { amount:a, delay:.34, feedback:feedback, chunk:.5,
-    reverb:.35 + .65 * a, tail:n * .34 + 1.2, repeats:repeats };
+  for (var i = 0; i < n; i++) repeats.push(Math.pow(feedback, i) * (.07 + .09 * a));
+  var reverbDur = 4 + 6 * a;                 /* sala: 4s..10s de decay */
+  return { amount:a, delay:.34, feedback:feedback, chunk:.8 + .7 * a,
+    reverb:1.5 + 1.3 * a, reverbDur:reverbDur, echoWet:.08 + .1 * a,
+    tail:reverbDur + .3, repeats:repeats };
 }
 /* impulso de reverb gerado por codigo (ruido decaindo), sem arquivo */
 var echoImpulseCache = {};
@@ -2045,11 +2169,17 @@ function echoImpulse(ctx, dur){
   if (echoImpulseCache[key]) return echoImpulseCache[key];
   var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
   var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  /* sala grande e densa: ruído suavizado (menos chiado, mais corpo),
+     decay exponencial longo com fade no fim. A amplitude cai com a
+     raiz da duração pra cauda longa não estourar o volume. */
+  var amp = 1.15 / Math.sqrt(Math.max(1, dur / 2.4));
   for (var c = 0; c < 2; c++){
-    var d = buf.getChannelData(c);
+    var d = buf.getChannelData(c), prev = 0;
     for (var i = 0; i < len; i++){
       var t = i / len;
-      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.6) * .9;
+      prev = prev * .68 + (Math.random() * 2 - 1) * .32;
+      var fade = t > .85 ? (1 - t) / .15 : 1;
+      d[i] = prev * Math.exp(-5.2 * t) * fade * amp;
     }
   }
   echoImpulseCache[key] = buf;
@@ -2067,25 +2197,40 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
     var gate = ctx.createGain(); gate.gain.value = 0;
     var delay = ctx.createDelay(1); delay.delayTime.value = plan.delay;
     var fb = ctx.createGain(); fb.gain.value = plan.feedback;
-    var wet = ctx.createGain(); wet.gain.value = .55 + .45 * plan.amount;
+    var wet = ctx.createGain(); wet.gain.value = plan.echoWet;
     input.connect(gate); gate.connect(delay);
     delay.connect(fb); fb.connect(delay);
     delay.connect(wet); wet.connect(destination);
     /* reverb: o mesmo finalzinho alimenta um convolver com impulso
        gerado; a cauda molhada continua depois do corte */
     if (ctx.createConvolver){
-      var conv = ctx.createConvolver(); conv.buffer = echoImpulse(ctx, 2.4);
+      var conv = ctx.createConvolver(); conv.buffer = echoImpulse(ctx, plan.reverbDur);
       var revWet = ctx.createGain(); revWet.gain.value = plan.reverb;
-      gate.connect(conv); conv.connect(revWet); revWet.connect(destination);
-      delay.connect(conv);
+      revWet.gain.setValueAtTime(plan.reverb, end);
+      revWet.gain.exponentialRampToValueAtTime(.001, end + plan.tail);
+      var revGate = ctx.createGain(); revGate.gain.value = 0;
+      var revChunk = Math.max(startAt, end - plan.chunk);
+      revGate.gain.setValueAtTime(0, startAt);
+      revGate.gain.setValueAtTime(0, revChunk);
+      revGate.gain.linearRampToValueAtTime(1, Math.min(end, revChunk + .004));
+      revGate.gain.setValueAtTime(1, Math.max(revChunk + .004, end - .004));
+      revGate.gain.linearRampToValueAtTime(0, end);
+      input.connect(revGate); revGate.connect(conv);
+      conv.connect(revWet); revWet.connect(destination);
+      /* delay NÃO alimenta o reverb: repetição marcada era o problema */
     }
-    var chunk = Math.max(startAt, end - plan.chunk);
+    /* o gate do delay abre exatamente um delay antes do corte: a
+       primeira repeticao sai do delay no instante do fim da camada,
+       sem buraco e sem vazar antes. O reverb recebe o finalzinho
+       mais longo (chunk) por um gate proprio, pra cauda molhada ja
+       estar soando no corte. */
+    var chunk = Math.max(startAt, end - plan.delay);
     gate.gain.setValueAtTime(0, startAt);
     gate.gain.setValueAtTime(0, chunk);
-    gate.gain.linearRampToValueAtTime(1, Math.min(end, chunk + .01));
-    gate.gain.setValueAtTime(1, Math.max(chunk + .01, end - .01));
+    gate.gain.linearRampToValueAtTime(1, Math.min(end, chunk + .004));
+    gate.gain.setValueAtTime(1, Math.max(chunk + .004, end - .004));
     gate.gain.linearRampToValueAtTime(0, end);
-    wet.gain.setValueAtTime(.55 + .45 * plan.amount, end);
+    wet.gain.setValueAtTime(plan.echoWet, end);
     wet.gain.linearRampToValueAtTime(0, end + plan.tail);
     return plan.tail;
   } catch(e){ return 0; }
@@ -2093,13 +2238,14 @@ function connectEchoFinal(ctx, input, destination, l, startAt, dur){
 /* eco na previa: repete o finalzinho decodificado com ganho decaindo.
    Dispara quando o playhead cruza o fim da camada tocando; pausar,
    procurar outro ponto ou trocar de projeto corta a cauda. */
-var echoCtx = null, echoNodes = [];
+var echoCtx = null, echoNodes = [], echoScheduled = {};
 function stopEchoes(){
   echoNodes.forEach(function(n){
     try { n.stop(); } catch(e){}
     try { n.disconnect(); } catch(e){}
   });
   echoNodes = [];
+  echoScheduled = {};
 }
 function echoContext(){
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -2125,61 +2271,129 @@ function warmEcho(l){
 function warmAllEchoes(){
   layers().forEach(function(l){ if (l.type === "audio") warmEcho(l); });
 }
-function triggerEchoFinal(l, overshoot){
+/* Agenda a cauda pra nascer EXATAMENTE no fim da camada (t0 no
+   relogio do AudioContext). Antes ela so era disparada depois que o
+   playhead cruzava o fim, no tick seguinte, com +10ms de espera e
+   rampa de 25ms: buraco audivel entre o corte e o eco. Agora quem
+   chama agenda antes (scheduleEchoAhead) e a primeira repeticao
+   comeca no instante do corte, com rampa anti-clique de 4ms. */
+function triggerEchoFinal(l, t0){
   var plan = audioEchoPlan(l);
   var m = state.media.get(l.id);
-  if (!plan.repeats.length || !m || !m.url || !l.visible) return;
-  if (state.soloId && !state.exporting && l.id !== state.soloId) return;
-  var ctx = echoContext(); if (!ctx) return;
+  if (!plan.repeats.length || !m || !m.url || !l.visible) return false;
+  if (state.soloId && !state.exporting && l.id !== state.soloId) return false;
+  var ctx = echoContext(); if (!ctx) return false;
   warmEcho(l);
+  if (t0 == null) t0 = ctx.currentTime;
   var speed = l.speed || 1, dur = l.duration;
+  /* repeticao = o ultimo trecho de um delay de duracao: o transiente
+     final repete a cada delay a partir do corte, igual a uma linha
+     de delay de verdade (antes repetia 0,5s e o ataque percebido
+     vinha tarde dentro do trecho). */
+  var repLen = Math.min(plan.delay, dur);
+  var repRel = Math.max(0, dur - repLen);
+  var repStart = (l.offset || 0) + repRel * speed;
+  var repSrcLen = repLen * speed;
   var chunkRel = Math.max(0, dur - plan.chunk);
-  var srcStart = (l.offset || 0) + chunkRel * speed;
-  var srcLen = Math.min(plan.chunk, dur) * speed;
+  var chunkStart = (l.offset || 0) + chunkRel * speed;
+  var chunkSrcLen = Math.min(plan.chunk, dur) * speed;
   var baseVol = clamp(l.volume == null ? 1 : l.volume, 0, 1);
   var fadeA = Math.max(audioFadeGain(l, chunkRel), audioFadeGain(l, Math.max(chunkRel, dur - .05)));
+  var cancelled = false;
   function schedule(buf){
-    if (!buf) return;
-    /* se o decode atrasou, a cauda comeca agora — nunca pula tudo */
-    var t0 = Math.max(ctx.currentTime + .01, ctx.currentTime - Math.max(0, overshoot || 0));
+    if (!buf || cancelled) return;
     var conv = null, revWet = null;
     if (ctx.createConvolver){
-      conv = ctx.createConvolver(); conv.buffer = echoImpulse(ctx, 2.4);
+      conv = ctx.createConvolver(); conv.buffer = echoImpulse(ctx, plan.reverbDur);
       revWet = ctx.createGain(); revWet.gain.value = plan.reverb * baseVol;
+      revWet.gain.setValueAtTime(plan.reverb * baseVol, t0);
+      revWet.gain.exponentialRampToValueAtTime(.001, t0 + plan.tail);
       conv.connect(revWet); revWet.connect(ctx.destination);
       if (state.exporting && typeof audioDest !== "undefined" && audioDest){
         try { revWet.connect(audioDest); } catch(e){}
       }
       echoNodes.push(revWet);
+      /* semente do reverb: o finalzinho entra no convolver terminando
+         no corte, pra cauda molhada ja estar soando quando a camada
+         para (antes o reverb so recebia das repeticoes e nascia
+         tarde). So molhado, sem som seco duplicado. */
+      var seedAt = t0 - Math.min(plan.chunk, dur);
+      var seedSkip = Math.max(0, ctx.currentTime - seedAt);
+      if (seedSkip < Math.min(plan.chunk, dur)){
+        var seed = ctx.createBufferSource(); seed.buffer = buf; seed.playbackRate.value = speed;
+        var sg = ctx.createGain();
+        sg.gain.value = Math.max(.02, baseVol * Math.max(fadeA, .35));
+        seed.connect(sg); sg.connect(conv);
+        try { seed.start(Math.max(seedAt, ctx.currentTime),
+          chunkStart + seedSkip * speed, chunkSrcLen - seedSkip * speed); } catch(e){}
+        echoNodes.push(seed); echoNodes.push(sg);
+      }
     }
     plan.repeats.forEach(function(gain, i){
       var at = t0 + i * plan.delay;
+      var repDur = repLen; /* segundos da linha do tempo; a fonte anda speed x */
+      /* se o decode atrasou ou o tick pulou o fim, entra no meio da
+         repeticao mantendo o ritmo a partir do corte, em vez de
+         empurrar a cauda inteira pra depois */
+      var skip = Math.max(0, ctx.currentTime - at);
+      if (skip >= repDur) return;
+      var startAt = at + skip;
       var src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = speed;
       var g = ctx.createGain();
       var peak = Math.max(.02, baseVol * Math.max(fadeA, .35) * gain);
-      g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(peak, at + .025);
-      g.gain.setValueAtTime(peak, at + plan.delay * .75);
-      g.gain.linearRampToValueAtTime(0, at + plan.chunk / speed);
+      var fadeOutAt = at + repDur - .06;
+      g.gain.setValueAtTime(0, startAt);
+      g.gain.linearRampToValueAtTime(peak, startAt + .004);
+      if (fadeOutAt > startAt + .004) g.gain.setValueAtTime(peak, fadeOutAt);
+      g.gain.linearRampToValueAtTime(0, at + repDur);
       src.connect(g); g.connect(ctx.destination);
-      if (conv) g.connect(conv);
+      /* repetição seca e fraca, fora do reverb: quem manda é a sala */
       if (state.exporting && typeof audioDest !== "undefined" && audioDest){
         try { g.connect(audioDest); } catch(e){}
       }
-      try { src.start(at, srcStart, srcLen); } catch(e){ return; }
+      try { src.start(startAt, repStart + skip * speed, repSrcLen - skip * speed); }
+      catch(e){ return; }
       echoNodes.push(src); echoNodes.push(g);
       src.onended = function(){ echoNodes = echoNodes.filter(function(n){ return n !== src; }); };
     });
   }
   if (m.echoBuf) schedule(m.echoBuf);
   else if (m.echoBufP) m.echoBufP.then(schedule);
+  else return false;
+  return true;
+}
+/* agenda as caudas dos proximos 1,65s ANTES do corte, no relogio do
+   AudioContext: t0 = agora + (fim da camada - playhead). Pausar ou
+   procurar chama stopEchoes, que cancela o agendado e limpa as
+   marcas. Chamado a cada tick e ao dar play. */
+function scheduleEchoAhead(nowTime){
+  if (!state.playing && !state.exporting) return;
+  var now = nowTime == null ? state.time : nowTime;
+  layers().forEach(function(l){
+    if (l.type !== "audio" || !(l.audioEcho > 0)) return;
+    var end = l.start + l.duration;
+    var remain = end - now;
+    if (remain <= 0 || remain > 1.65) return;
+    if (state.loopRange && end > state.loopRange.b) return;
+    var key = l.id + "@" + end.toFixed(3);
+    if (echoScheduled[key]) return;
+    var ctx = echoContext(); if (!ctx) return;
+    if (triggerEchoFinal(l, ctx.currentTime + remain)) echoScheduled[key] = 1;
+  });
 }
 function checkEchoCrossing(prev, now){
   if (!(now > prev)) return;
   layers().forEach(function(l){
     if (l.type !== "audio" || !(l.audioEcho > 0)) return;
     var end = l.start + l.duration;
-    if (prev < end && now >= end) triggerEchoFinal(l, now - end);
+    var key = l.id + "@" + end.toFixed(3);
+    if (prev < end && now >= end && !echoScheduled[key]){
+      /* reserva: o tick pulou o fim sem agendar antes (quadro pesado).
+         t0 fica no passado pelo overshoot e a cauda entra no meio da
+         repeticao, no ritmo do corte, sem buraco extra. */
+      var ctx = echoContext(); if (!ctx) return;
+      if (triggerEchoFinal(l, ctx.currentTime - (now - end))) echoScheduled[key] = 1;
+    }
   });
 }
 /* so o volume, sem seek: pra exportacao em tempo real acompanhar o fade
@@ -3177,6 +3391,16 @@ function drawLayer(l, time, W, H){
       } else if (l.shape === "star"){ starPath(ctx, box.w/2); ctx.stroke(); }
       else { roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(3*W/540, box.h/2)); ctx.stroke(); }
     }
+  } else if (l.type === "audio" && l._mediaMissing && !state.exporting){
+    ctx.fillStyle = "rgba(255,90,90,.14)";
+    roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 3*W/540); ctx.fill();
+    ctx.setLineDash([8,7]); ctx.strokeStyle = "rgba(255,120,120,.9)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "700 " + (24*W/540) + 'px Sora, system-ui, sans-serif';
+    ctx.fillText(l.fileName || "Áudio", 0, -14*W/540);
+    ctx.font = "400 " + (19*W/540) + 'px Sora, system-ui, sans-serif';
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    ctx.fillText("mídia não encontrada — toque pra substituir", 0, 20*W/540);
   } else if (l.type === "audio"){
     ctx.fillStyle = "rgba(0,208,180,.16)";
     roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 3*W/540); ctx.fill();
@@ -3224,7 +3448,7 @@ function drawLayer(l, time, W, H){
       ctx.fillText(l.fileName || TYPE_META[l.type].label, 0, -14*W/540);
       ctx.font = "400 " + (20*W/540) + 'px Sora, system-ui, sans-serif';
       ctx.fillStyle = "rgba(255,255,255,.75)";
-      ctx.fillText("importe o arquivo de novo", 0, 20*W/540);
+      ctx.fillText("mídia não encontrada — toque pra substituir", 0, 20*W/540);
     }
   }
   }
@@ -3699,6 +3923,7 @@ function setPlaying(on, keepEcho){
   if (on){
     if (typeof warmAllEchoes === "function") warmAllEchoes();
     if (state.time >= project().duration - .01) state.time = 0;
+    if (typeof scheduleEchoAhead === "function") scheduleEchoAhead();
     lastStamp = null;
     cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
@@ -3716,11 +3941,13 @@ function tick(stamp){
   var prevTime = state.time;
   state.time += dt;
   checkEchoCrossing(prevTime, state.time);
+  scheduleEchoAhead();
   if (state.loopRange && state.time >= state.loopRange.b){
     state.time = state.loopRange.a;
+    echoScheduled = {};
   }
   if (state.time >= project().duration){
-    if (state.loop){ state.time = state.time % project().duration; }
+    if (state.loop){ state.time = state.time % project().duration; echoScheduled = {}; }
     else { state.time = project().duration; setPlaying(false, true); }
   }
   drawFrame();
@@ -4113,7 +4340,7 @@ function renderTimeline(){
           ? '<span data-folder="' + esc(l.id) + '" style="position:absolute;left:0px;top:50%;transform:translateY(-50%);z-index:9;pointer-events:auto;display:grid;place-items:center;width:22px;height:22px;color:#000">' + icon("folder", 16) + '</span>'
           : '<span class="typeic' + (!isMaskSrc && l.type === "text" ? " pencil" : (!isMaskSrc && (l.type === "audio" || l.type === "fxlayer") ? " whiteic" : "")) + '" style="color:' + (isMaskSrc ? "#06333a" : (meta.ink || "#fff")) + '">' + icon(isMaskSrc ? "fxMascara" : (l.type === "text" ? "pencilFill" : meta.icon), 15) + '</span>') +
         (l.type === "group" ? "" : '<span class="handle l" data-handle="l"></span><span class="handle r" data-handle="r"></span>') +
-        '<span class="cname">' + esc(dispName(l)) + '</span>' + kfs +
+        '<span class="cname">' + (l._mediaMissing ? '⚠ ' : '') + esc(dispName(l)) + '</span>' + kfs +
         (l.locked ? '<span class="lockic">' + icon("lock", 14) + '</span>' : "") +
         '</div>';
     }
@@ -5009,8 +5236,10 @@ function catEdit(l){
       '<button class="btn small" data-action="rename-layer" title="Renomear camada" aria-label="Renomear camada" style="flex:none;padding:6px 10px;min-height:36px">' + icon("pencil", 15) + '</button></div></div>' +
       '<div class="ctrl"><label>Arquivo</label><p class="hint" style="margin:2px 0 8px">' +
       esc(l.fileName || l.name || "sem arquivo") + '</p>' +
+      (l._mediaMissing ? '<p class="hint" style="color:#ff9a9a;margin:2px 0 8px">⚠ Mídia não encontrada no aparelho' +
+        (l.mediaSize ? " (" + fmtMB(l.mediaSize) + ")" : "") + '. Toque pra substituir pelo arquivo original.</p>' : '') +
       '<button class="btn primary" data-action="replace-media">' + icon("editMedia",16) +
-      'Substituir mídia</button>' +
+      (l._mediaMissing ? 'Substituir mídia (não encontrada)' : 'Substituir mídia') + '</button>' +
       '<p class="hint" style="margin-top:6px">' +
       (l.type === "audio" ? "Só áudio. Mantém tempo, duração e volume."
                           : "Foto ou vídeo. Mantém tempo, duração, keyframes e efeitos.") +
@@ -5276,6 +5505,11 @@ function catFxCat(l, cat){
       '<div class="row"><button class="btn small" data-action="fx-reset">Restaurar cor</button></div>';
   }
   if (cat === "movimento") h += presetChips();
+  if (cat === "texto" && l.type === "text"){
+    h += '<div class="sec-title">Presets</div><div class="fx-add-grid">' +
+      '<button class="fx-add" data-kit="titles" aria-label="Abrir títulos prontos">' +
+      '<span class="fx-add-txt">✦ Títulos prontos</span><span>›</span></button></div>';
+  }
   /* efeito ja aplicado fica so no topo: sai da lista de adicionar da
      categoria dele. Ao remover do topo, volta pra lista na posicao
      original (ordem do catalogo FX, que e a ordem desta lista). */
@@ -5450,15 +5684,15 @@ function fadeSlider(l, field, label, slope){
 }
 function echoSlider(l){
   var val = Math.round(clamp(l.audioEcho || 0, 0, 1) * 100);
-  return '<div class="sec-title">Eco final</div>' +
+  return '<div class="sec-title">Reverb final</div>' +
     '<div class="ctrl audio-ctrl"><label><span>' +
     '<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" style="color:var(--accent)">' +
     '<path d="M1 3v8M5 5v4M9 6v2M13 6.5v1M16.5 6.8v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>' +
-    'Eco ao cortar</span><output>' + val + '%</output></label>' +
+    'Reverb ao cortar</span><output>' + val + '%</output></label>' +
     '<input type="range" data-kind="audioEcho" data-field="audioEcho" min="0" max="100" step="1" value="' + val +
-    '" data-unit="%" aria-label="Eco final">' +
-    '<div class="audio-marks"><span>sem eco</span><span>50%</span><span>cauda longa</span></div></div>' +
-    '<p class="hint-line">No fim da camada o som não para seco: o finalzinho repete apagando, tipo eco de finalização. A marca listrada no fim do clipe mostra a cauda.</p>';
+    '" data-unit="%" aria-label="Reverb final">' +
+    '<div class="audio-marks"><span>sem reverb</span><span>50%</span><span>sala grande</span></div></div>' +
+    '<p class="hint-line">No fim da camada o som não para seco: o finalzinho entra numa sala grande e a cauda de reverb decai por vários segundos, com só um ecozinho de fundo. A marca listrada no fim do clipe mostra a cauda.</p>';
 }
 function catVolume(l, embedded){
   if (l.type === "audio" && (state.fxParamSel !== "audioFade" || state.fxParamLayer !== l.id)){
@@ -5541,7 +5775,7 @@ function miniBlock(l){
 function sheetLayer(){
   var l = selected();
   if (!l) return sheetHead("Nenhuma camada", "Toque num clipe da linha do tempo");
-  if (!state.cat) return quickRow(l) + catCards(l) + kitLayerRow(l);
+  if (!state.cat) return quickRow(l) + catCards(l);
   var title = state.cat === "edit"
     ? (l.type === "text" ? "Editar texto" : l.type === "shape" ? "Editar forma" : l.type === "audio" ? "Editar áudio" : l.type === "null" ? "Editar ponto nulo" : l.type === "fxlayer" ? "Editar camada de efeito" : "Editar mídia")
     : (state.cat === "cor" && l.type === "audio" ? "Áudio" : CAT_TITLES[state.cat]);
@@ -5799,7 +6033,20 @@ function saveProject(forceThumb){
   var id = isTpl ? state.templateId : state.projectId;
   var key = (isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + id;
   var json;
-  try { json = JSON.stringify(kitStripSfx(JSON.parse(JSON.stringify(state.project)))); }
+  try {
+    var projCopy = kitStripSfx(JSON.parse(JSON.stringify(state.project)));
+    /* mídia guardada no IndexedDB: projeto grava só a referência mediaId.
+       blob: temporário nunca vai pro armazenamento. */
+    (projCopy.layers || []).forEach(function(cl, ci){
+      var orig = layers()[ci];
+      if (cl.dataUrl && (cl.dataUrl.indexOf("blob:") === 0 ||
+          (cl.mediaId && orig && orig._mediaStored !== false && !orig._mediaMigrating)))
+        cl.dataUrl = "";
+      delete cl._mediaStored; delete cl._mediaMissing;
+      delete cl._mediaLoading; delete cl._mediaMigrating;
+    });
+    json = JSON.stringify(projCopy);
+  }
   catch(e){ saveWarn("Não consegui gravar o projeto"); return false; }
   var ok = trySetSaved(key, json), stripped = false;
   if (!ok){ freeThumbSpace(); ok = trySetSaved(key, json); }
@@ -5816,7 +6063,7 @@ function saveProject(forceThumb){
     return false;
   }
   if (stripped)
-    saveWarn("Sem espaço: gravei sem a foto/vídeo embutido. Ao abrir, reimporte a mídia.");
+    saveWarn("Sem espaço: gravei sem a mídia embutida no projeto. Ela continua guardada no aparelho; se sumir, substitua a mídia.");
   captureThumb(isTpl ? "tpl" : "proj", id, forceThumb);
   var list = (isTpl ? listTemplates() : listSaved()).filter(function(x){ return x.id !== id; });
   list.unshift({ id: id, name: project().name || (isTpl ? "Novo template" : "Meu vídeo"), updated: Date.now() });
@@ -5837,7 +6084,7 @@ function projectFingerprint(p){
     if (v && typeof v === "object"){
       var o = {};
       Object.keys(v).forEach(function(k){
-        if (k === "dataUrl" || k === "peaks" || k === "workSeconds" ||
+        if (k === "dataUrl" || k === "peaks" || k === "workSeconds" || k.indexOf("_media") === 0 ||
             k === "duration" || k === "isExample" || k === "open") return;
         o[k] = norm(v[k]);
       });
@@ -5890,6 +6137,10 @@ function saveCurrentAsTemplate(){
   try { copy = JSON.parse(JSON.stringify(project())); }
   catch(e){ toast("Não consegui copiar o projeto pra templates"); return false; }
   copy.isExample = false;
+  (copy.layers || []).forEach(function(cl){
+    if (cl.dataUrl && (cl.dataUrl.indexOf("blob:") === 0 || cl.mediaId)) cl.dataUrl = "";
+    delete cl._mediaStored; delete cl._mediaMissing; delete cl._mediaLoading; delete cl._mediaMigrating;
+  });
   var base = (copy.name || "").trim() || "Meu vídeo";
   var taken = {};
   listTemplates().forEach(function(t){ taken[t.name] = true; });
@@ -6168,9 +6419,13 @@ function openBulk(){
     "grp-mask-out": b("grp-mask-out", "maskOut", "Máscara: excluir o que está dentro da camada de cima", n < 2),
     "bulk-stagger": b("bulk-stagger", "stairs", "Escalonar camadas marcadas", n < 2)
   };
+  var sel = selected();
   openModal('<h2 class="sr">Camadas</h2><p class="sr">' + (multiIds().length ? multiIds().length + ' selecionada(s)' :
     'Nenhuma selecionada: as ações valem para a camada aberta') + '.</p>' +
-    '<div class="ibtns">' + bulkOrder().map(function(k){ return defs[k]; }).join("") + '</div>');
+    '<div class="ibtns">' + bulkOrder().map(function(k){ return defs[k]; }).join("") + '</div>' +
+    '<button class="btn bulk-save-element' + (sel ? '' : ' is-disabled') + '" data-kit="el-save-open" ' +
+    'aria-disabled="' + (!sel) + '" aria-label="Salvar como elemento">' + icon("layers", 19) +
+    '<span>Salvar como elemento</span></button>');
 }
 function openGroupMenu(){
   var t = targetLayers(), hasG = t.some(function(l){ return l.groupId; });
@@ -6700,7 +6955,8 @@ function importOne(file, forceAudio){
     var url = URL.createObjectURL(file);
     var type = isAudio ? "audio" : isVideo ? "video" : "image";
     var l = baseLayer(type, { name: file.name.replace(/\.[^.]+$/, "").slice(0, 60) || TYPE_META[type].label,
-      fileName: file.name, duration: isImage ? 3.5 : 5 });
+      fileName: file.name, duration: isImage ? 3.5 : 5, mediaId: newMediaId(), mediaSize: file.size || 0 });
+    var storedP = mediaStoreBlob(l, file);
     function finish(dur){
       if (dur && isFinite(dur)) l.duration = clamp(dur, .4, 3600);
       commit();
@@ -6717,12 +6973,8 @@ function importOne(file, forceAudio){
       img.onload = function(){
         l.naturalW = img.naturalWidth; l.naturalH = img.naturalHeight;
         state.media.set(l.id, { el: img, url: url });
-        if (file.size < 9 * 1024 * 1024){
-          var reader = new FileReader();
-          reader.onload = function(){ l.dataUrl = String(reader.result || ""); finish(); };
-          reader.onerror = function(){ finish(); };
-          reader.readAsDataURL(file);
-        } else finish();
+        l.dataUrl = url;
+        storedP.then(function(){ finish(); });
       };
       img.onerror = function(){ toast("Não consegui abrir a imagem"); resolve(); };
       img.src = url;
@@ -6734,8 +6986,9 @@ function importOne(file, forceAudio){
         if (metaDone) return; metaDone = true;
         l.naturalW = el.videoWidth || 0; l.naturalH = el.videoHeight || 0;
         state.media.set(l.id, { el: el, url: url });
+        l.dataUrl = url;
         bufferMedia(el, file.name);
-        mediaDur(el, finish);
+        storedP.then(function(){ mediaDur(el, finish); });
       };
       el.onerror = function(){ toast("Não consegui abrir: " + file.name); resolve(); };
     }
@@ -6801,43 +7054,65 @@ function slugFile(name, fallback){
     .replace(/[^a-zA-Z0-9\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase();
   return out || fallback || "projeto";
 }
+/* projeto pra baixar (JSON/ZIP): mídia do IndexedDB volta embutida em dataUrl,
+   pra abrir em outro endereço/aparelho com a mídia junto */
+function projectForExport(proj){
+  var copy = kitStripSfx(JSON.parse(JSON.stringify(proj)));
+  var jobs = (copy.layers || []).map(function(cl){
+    delete cl._mediaStored; delete cl._mediaMissing;
+    delete cl._mediaLoading; delete cl._mediaMigrating;
+    if (cl.dataUrl && cl.dataUrl.indexOf("blob:") === 0) cl.dataUrl = "";
+    if (!cl.dataUrl && cl.mediaId && !cl.sfxId)
+      return mediaDbGet(cl.mediaId).then(function(blob){
+        if (blob) return blobToDataUrl(blob).then(function(u){ cl.dataUrl = u; });
+      });
+    return Promise.resolve();
+  });
+  return Promise.all(jobs).then(function(){ return copy; });
+}
 function downloadAllProjects(){
-  var files = [], used = {};
-  function add(kind, list, folder){
+  var entries = [];
+  function collect(kind, list, folder){
     list.forEach(function(p){
       var raw = null;
       try { raw = localStorage.getItem((kind === "tpl" ? "editor-de-video:t:" : "editor-de-video:p:") + p.id); } catch(e){}
       if (!raw) return;
-      var proj = null;
-      try { proj = JSON.parse(raw); } catch(e){ return; }
-      var base = slugFile(p.name || proj.name, folder), name = base, i = 2;
-      while (used[folder + "/" + name]) name = base + "-" + (i++);
-      used[folder + "/" + name] = 1;
-      files.push({ name: folder + "/" + name + ".json",
-        data: JSON.stringify({ app: "editor-de-video", version: 1, project: proj }, null, 2) });
+      try { entries.push({ name: p.name, folder: folder, proj: JSON.parse(raw) }); } catch(e){}
     });
   }
-  add("proj", listSaved(), "projetos");
-  add("tpl", listTemplates(), "templates");
-  if (!files.length){ toast("Nenhum projeto salvo pra baixar"); return; }
-  files.unshift({ name: "LEIA-ME.txt", data:
-    "Projetos do editor de vídeo\r\n\r\n" +
-    "Cada arquivo .json é um projeto (ou template). Para editar:\r\n" +
-    "1. Abra o editor e crie/abra um projeto.\r\n" +
-    "2. Importe o .json pela opção de importar projeto.\r\n" +
-    "As mídias embutidas vão dentro do JSON. Camadas de vídeo/imagem/áudio\r\n" +
-    "têm o nome do arquivo original e podem ser substituídas em Editar mídia > Substituir mídia.\r\n" });
-  try {
+  collect("proj", listSaved(), "projetos");
+  collect("tpl", listTemplates(), "templates");
+  if (!entries.length){ toast("Nenhum projeto salvo pra baixar"); return; }
+  toast("Preparando o ZIP com as mídias…");
+  var used = {}, files = [];
+  Promise.all(entries.map(function(en){
+    return projectForExport(en.proj).then(function(proj){
+      var base = slugFile(en.name || proj.name, en.folder), name = base, i = 2;
+      while (used[en.folder + "/" + name]) name = base + "-" + (i++);
+      used[en.folder + "/" + name] = 1;
+      files.push({ name: en.folder + "/" + name + ".json",
+        data: JSON.stringify({ app: "editor-de-video", version: 1, project: proj }, null, 2) });
+    });
+  })).then(function(){
+    files.unshift({ name: "LEIA-ME.txt", data:
+      "Projetos do editor de vídeo\r\n\r\n" +
+      "Para restaurar (neste ou em outro endereço/aparelho):\r\n" +
+      "1. Abra o editor.\r\n" +
+      "2. Na tela inicial, toque no ícone de JSON e escolha este ZIP inteiro\r\n" +
+      "   (ou um .json solto, pra abrir um projeto só).\r\n" +
+      "As mídias vão embutidas nos JSON e voltam guardadas no aparelho.\r\n" });
     downloadBlob(makeZip(files), "meus-projetos-editor.zip");
     toast("Baixando " + (files.length - 1) + " projeto(s) em ZIP");
-  } catch(e){ toast("Não consegui gerar o ZIP"); }
+  }).catch(function(){ toast("Não consegui gerar o ZIP"); });
 }
 function downloadProjectJson(){
   layers().forEach(function(l){ delete l.muted; syncAudioFadeKeyframes(l); });
-  var data = JSON.stringify({ app:"editor-de-video", version:1, project: kitStripSfx(JSON.parse(JSON.stringify(project()))) }, null, 2);
-  downloadBlob(new Blob([data], { type:"application/json" }),
-    (project().name || "meu-video").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".json");
-  toast("Projeto salvo em JSON");
+  projectForExport(project()).then(function(proj){
+    var data = JSON.stringify({ app:"editor-de-video", version:1, project: proj }, null, 2);
+    downloadBlob(new Blob([data], { type:"application/json" }),
+      (project().name || "meu-video").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".json");
+    toast("Projeto salvo em JSON (com as mídias)");
+  });
 }
 
 function safeColor(v, fallback){
@@ -6888,6 +7163,8 @@ function sanitizeLayer(raw){
   l.tintAlpha = safeNum(raw.tintAlpha, 0, 0, .8);
   l.fileName = safeStr(raw.fileName, 120);
   l.sfxId = (typeof raw.sfxId === "string" && /^[a-z0-9-]{1,40}$/.test(raw.sfxId)) ? raw.sfxId : undefined;
+  l.mediaId = (typeof raw.mediaId === "string" && /^[a-zA-Z0-9-]{1,60}$/.test(raw.mediaId)) ? raw.mediaId : "";
+  l.mediaSize = safeNum(raw.mediaSize, 0, 0, 2000000000);
   l.guideSize = safeNum(raw.guideSize, 1, .4, 2.5);
   l._rawId = safeStr(raw.id, 80);
   l._rawParentId = safeStr(raw.parentId, 80);
@@ -6908,8 +7185,8 @@ function sanitizeLayer(raw){
   l.parentBase = pb ? { x:safeNum(pb.x,.5,-.5,1.5), y:safeNum(pb.y,.5,-.5,1.5),
     scale:safeNum(pb.scale,1,.02,1000), rotation:safeNum(pb.rotation,0,-720,720),
     opacity:safeNum(pb.opacity,1,0,1) } : null;
-  l.dataUrl = (typeof raw.dataUrl === "string" && (raw.dataUrl.indexOf("data:image/") === 0 || raw.dataUrl.indexOf("data:audio/") === 0) &&
-    raw.dataUrl.length < 12000000) ? raw.dataUrl : "";
+  l.dataUrl = (typeof raw.dataUrl === "string" && (raw.dataUrl.indexOf("data:image/") === 0 || raw.dataUrl.indexOf("data:audio/") === 0 || raw.dataUrl.indexOf("data:video/") === 0) &&
+    raw.dataUrl.length < 60000000) ? raw.dataUrl : "";
   l.naturalW = safeNum(raw.naturalW, 0, 0, 20000);
   l.naturalH = safeNum(raw.naturalH, 0, 0, 20000);
   var ef = (raw.effects && typeof raw.effects === "object") ? raw.effects : {};
@@ -7017,8 +7294,79 @@ function sanitizeProject(raw){
     p.coverTime = safeNum(raw.coverTime, 0, 0, p.duration);
   return p;
 }
+/* ler ZIP (store; deflate via DecompressionStream quando houver) pra
+   importar o ZIP do "baixar todos" de volta */
+function readZipEntries(buf){
+  var dv = new DataView(buf), u8 = new Uint8Array(buf), entries = [], off = 0;
+  while (off + 30 <= u8.length && dv.getUint32(off, true) === 0x04034b50){
+    var method = dv.getUint16(off + 8, true);
+    var compSize = dv.getUint32(off + 18, true);
+    var nameLen = dv.getUint16(off + 26, true), extraLen = dv.getUint16(off + 28, true);
+    var name = new TextDecoder().decode(u8.slice(off + 30, off + 30 + nameLen));
+    var dataStart = off + 30 + nameLen + extraLen;
+    entries.push({ name: name, method: method, data: u8.slice(dataStart, dataStart + compSize) });
+    off = dataStart + compSize;
+  }
+  return entries;
+}
+function zipEntryText(en){
+  if (en.method === 0) return Promise.resolve(new TextDecoder().decode(en.data));
+  if (en.method === 8 && typeof DecompressionStream !== "undefined"){
+    var ds = new DecompressionStream("deflate-raw");
+    return new Response(new Blob([en.data]).stream().pipeThrough(ds)).text();
+  }
+  return Promise.reject(new Error("zip"));
+}
+function importZipProjects(file){
+  return file.arrayBuffer().then(function(buf){
+    var entries = readZipEntries(buf).filter(function(en){ return /\.json$/i.test(en.name); });
+    if (!entries.length) throw new Error("zip vazio");
+    var added = 0, tplAdded = 0;
+    var chain = Promise.resolve();
+    entries.forEach(function(en){
+      chain = chain.then(function(){
+        return zipEntryText(en).then(function(text){
+          var parsed = JSON.parse(text), raw = parsed.project || parsed;
+          if (!raw || !Array.isArray(raw.layers)) return;
+          var proj = sanitizeProject(raw);
+          var isTpl = /^templates\//.test(en.name);
+          /* mídia embutida volta pro IndexedDB; projeto guarda só a referência */
+          var jobs = proj.layers.map(function(l){
+            if (isMediaLayer(l) && l.dataUrl && l.dataUrl.indexOf("data:") === 0 && !l.sfxId){
+              var blob = dataUrlToBlob(l.dataUrl);
+              l.dataUrl = "";
+              if (blob){ l.mediaId = newMediaId(); return mediaStoreBlob(l, blob, true); }
+            }
+            if (l.dataUrl && l.dataUrl.indexOf("blob:") === 0) l.dataUrl = "";
+            return Promise.resolve();
+          });
+          return Promise.all(jobs).then(function(){
+            var id = (isTpl ? "t" : "p") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            var json = JSON.stringify(proj);
+            if (!trySetSaved((isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + id, json)){
+              freeThumbSpace();
+              if (!trySetSaved((isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + id, json)) return;
+            }
+            var list = isTpl ? listTemplates() : listSaved();
+            list.unshift({ id: id, name: proj.name || "Meu vídeo", updated: Date.now() });
+            if (isTpl){ writeTemplates(list); tplAdded++; } else { writeList(list); added++; }
+          });
+        }).catch(function(){});
+      });
+    });
+    return chain.then(function(){
+      if (!added && !tplAdded) throw new Error("zip sem projeto");
+      renderHome();
+      toast("ZIP importado: " + added + " projeto(s)" + (tplAdded ? " e " + tplAdded + " template(s)" : "") + " — mídias guardadas no aparelho");
+    });
+  });
+}
 function openProjectFile(file){
   if (!file) return;
+  if (/\.zip$/i.test(file.name || "") || (file.type || "").indexOf("zip") >= 0){
+    importZipProjects(file).catch(function(){ toast("Não consegui importar esse ZIP"); });
+    return;
+  }
   file.text().then(function(text){
     var parsed = JSON.parse(text);
     var p = parsed.project || parsed;
@@ -7032,10 +7380,7 @@ function openProjectFile(file){
     state.time = 0;
     ensureMediaElements();
     if (fromHome) startEditor(); else renderAll();
-    var missing = layers().filter(function(l){
-      return (l.type === "video" || l.type === "audio") && !state.media.has(l.id);
-    }).length;
-    toast(missing ? "Projeto aberto — reimporte " + missing + " vídeo/áudio" : "Projeto aberto");
+    toast("Projeto aberto");
   }).catch(function(){ toast("Esse arquivo não é um projeto válido"); });
 }
 
@@ -7208,6 +7553,7 @@ function exportVideo(forceWebm, res){
     }
     checkEchoCrossing(state.time, t);
     state.time = t;
+    scheduleEchoAhead(t);
     drawFrame();
     updateMediaVolumes(t);
     if (videoTrack && videoTrack.requestFrame) videoTrack.requestFrame();
@@ -10334,7 +10680,9 @@ function replaceMediaFile(l, file){
     l.type = newType;
     l.fileName = file.name;
     l.name = file.name.replace(/\.[^.]+$/, "").slice(0, 60) || TYPE_META[newType].label;
-    l.dataUrl = dataUrl || "";
+    l.dataUrl = url; l._mediaMissing = false;
+    l.mediaId = newMediaId(); l.mediaSize = file.size || 0;
+    mediaStoreBlob(l, file).then(function(){ if (typeof saveProject === "function") saveProject(); });
     if (newType === "image"){ l.naturalW = el.naturalWidth || 0; l.naturalH = el.naturalHeight || 0; }
     else if (newType === "video"){ l.naturalW = el.videoWidth || 0; l.naturalH = el.videoHeight || 0; }
     state.media.set(l.id, { el: el, url: url, optFlags: {} });
@@ -10342,14 +10690,7 @@ function replaceMediaFile(l, file){
     markEdited(); renderAll(); drawFrame();
     toast("Mídia substituída: " + file.name);
   }
-  function readData(el){
-    if (file.size < 9 * 1024 * 1024){
-      var reader = new FileReader();
-      reader.onload = function(){ apply(el, String(reader.result || "")); };
-      reader.onerror = function(){ apply(el, ""); };
-      reader.readAsDataURL(file);
-    } else apply(el, "");
-  }
+  function readData(el){ apply(el, ""); }
   if (newType === "image"){
     var img = new Image();
     img.onload = function(){ readData(img); };
@@ -10918,7 +11259,10 @@ function saveElemento(name){
     var c = JSON.parse(JSON.stringify(x));
     c.start = Math.max(0, c.start - minStart);
     if (c.sfxId) c.dataUrl = "";
+    else if (c.mediaId){ c.dataUrl = ""; }
+    else if (c.dataUrl && c.dataUrl.indexOf("blob:") === 0){ c.dataUrl = ""; heavy = true; }
     else if (c.dataUrl && c.dataUrl.length > 1500000){ c.dataUrl = ""; heavy = true; }
+    delete c._mediaStored; delete c._mediaMissing; delete c._mediaLoading; delete c._mediaMigrating;
     delete c.peaks;
     return c;
   });
@@ -11016,11 +11360,11 @@ function elementosListHtml(q){
   var meus = listElementos().filter(match), fabrica = builtinElementos().filter(match), h = "";
   if (meus.length) h += '<div class="sec-title">Meus elementos</div>' + meus.map(row).join("");
   if (fabrica.length) h += '<div class="sec-title">Prontos de fábrica</div>' + fabrica.map(row).join("");
-  return h || '<p class="hint-line">Nenhum elemento com esse nome. Selecione uma camada ou grupo e toque em “Salvar como elemento” no painel dela.</p>';
+  return h || '<p class="hint-line">Nenhum elemento com esse nome. Selecione uma camada ou grupo e toque em “Salvar como elemento” no menu hambúrguer.</p>';
 }
 function openElementosKit(){
   openModal('<h2>Elementos reutilizáveis</h2>' +
-    '<p>Inserir coloca uma cópia editável no playhead. Pra criar o seu: selecione a camada/grupo e toque em “Salvar como elemento”.</p>' +
+    '<p>Inserir coloca uma cópia editável no playhead. Pra criar o seu: selecione a camada/grupo e toque em “Salvar como elemento” no menu hambúrguer.</p>' +
     '<input type="search" id="kitElSearch" class="kit-search" placeholder="Buscar elemento..." aria-label="Buscar elemento">' +
     '<div class="kit-scroll" id="kitElList">' + elementosListHtml("") + '</div>' +
     '<div class="row" style="margin-top:12px"><button class="btn" data-modal="close">Fechar</button></div>');
@@ -11035,7 +11379,8 @@ function kitFindElemento(id){
 }
 var kitRenameElId = null;
 function kitSaveElementoModal(){
-  var l = selected(); if (!l) return;
+  var l = selected();
+  if (!l){ toast("Selecione uma camada ou grupo primeiro"); return; }
   kitRenameElId = null;
   openModal('<h2>Salvar como elemento</h2>' +
     '<p>Guarda ' + (l.type === "group" ? "o grupo com as camadas de dentro" : "esta camada") +
@@ -11044,13 +11389,6 @@ function kitSaveElementoModal(){
     '" aria-label="Nome do elemento">' +
     '<div class="row" style="margin-top:12px"><button class="btn" data-modal="close">Cancelar</button>' +
     '<button class="btn primary" data-kit="el-save">Salvar elemento</button></div>');
-}
-function kitLayerRow(l){
-  var h = '<div class="kit-layer-row">';
-  if (l.type === "text")
-    h += '<button class="chip kit-chip" data-kit="titles">✦ Títulos prontos</button>';
-  h += '<button class="chip kit-chip" data-kit="el-save-open">▦ Salvar como elemento</button></div>';
-  return h;
 }
 
 /* ---------- ligação dos 4 kits ---------- */
