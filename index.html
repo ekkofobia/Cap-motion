@@ -44,12 +44,12 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
   font-size:12.5px;font-weight:600;padding:7px 12px 9px;border-radius:9px;pointer-events:none;
   opacity:0;transform:translateY(-4px);transition:.25s;max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #optPill.on{opacity:1;transform:none}
-#vecBar{position:absolute;left:8px;right:8px;bottom:8px;z-index:25;display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:rgba(13,20,28,.92);border:1px solid #1e3a4d;border-radius:14px;padding:8px}
-#vecBar.on{display:flex}
-#vecBar .vec-hint{flex:1 1 100%;text-align:center;font-size:12px;color:#bae6fd;font-weight:600}
-#vecBar button{padding:8px 11px;border-radius:10px;background:var(--panel3);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:13px;min-height:40px}
-#vecBar button.primary{background:var(--accent);color:#04263a;border-color:transparent}
-#vecBar button.on{background:var(--accent-dark);color:var(--accent);border-color:var(--accent)}
+#vecBar,#rigBar{position:absolute;left:8px;right:8px;bottom:8px;z-index:25;display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:rgba(13,20,28,.92);border:1px solid #1e3a4d;border-radius:14px;padding:8px}
+#vecBar.on,#rigBar.on{display:flex}
+#vecBar .vec-hint,#rigBar .vec-hint{flex:1 1 100%;text-align:center;font-size:12px;color:#bae6fd;font-weight:600}
+#vecBar button,#rigBar button{padding:8px 11px;border-radius:10px;background:var(--panel3);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:13px;min-height:40px}
+#vecBar button.primary,#rigBar button.primary{background:var(--accent);color:#04263a;border-color:transparent}
+#vecBar button.on,#rigBar button.on{background:var(--accent-dark);color:var(--accent);border-color:var(--accent)}
 .shape-btn.wide{grid-column:1/-1;aspect-ratio:auto;padding:12px;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800;color:#bae6fd}
 #optPillTrack{height:3px;background:rgba(255,255,255,.18);border-radius:2px;margin-top:6px;overflow:hidden}
 #optPillBar{height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .3s}
@@ -859,7 +859,9 @@ header{transition:height .22s ease}
 .txt-bar button{white-space:nowrap}
 .txt-bar button{border:1px solid var(--line);background:#101016;color:var(--text);border-radius:11px;min-height:42px;padding:0 10px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:5px;justify-content:center}
 .txt-bar button.on{border-color:#FFD60A;color:#FFD60A}
-.txt-bar .tb-trans{border-color:rgba(255,45,150,.65);color:#ff7ac0}
+.txt-bar .tb-trans{border-color:rgba(255,45,150,.65);color:#ff7ac0;font-size:10.5px;padding:0 5px}
+.txt-bar .tb-trans.on{background:#FFD60A;border-color:#FFD60A;color:#111}
+.txt-bar .tb-f{width:40px}.txt-bar .tb-a{width:38px}.txt-bar .tb-ico{width:34px}.txt-bar .tb-color{width:30px;padding:0}
 .txt-bar .tb-ico{width:40px;padding:0;font-size:16px}
 .txt-bar .tb-a{width:42px;padding:0;font-size:15px}
 .txt-bar .tb-it{font-style:italic;font-family:Georgia,serif}
@@ -1156,6 +1158,7 @@ header{transition:height .22s ease}
     <div id="canvasWrap">
       <canvas id="preview" width="540" height="960"></canvas>
       <div id="vecBar" role="toolbar" aria-label="Desenho vetorial"><span class="vec-hint" id="vecHint">Toque pra colocar pontos · arraste pra curvar</span><button data-vec="close">Fechar caminho</button><button data-vec="undo">Desfazer ponto</button><button data-vec="remove">Remover ponto</button><button data-vec="cancel">Cancelar</button><button data-vec="done" class="primary">Concluir</button></div>
+      <div id="rigBar" role="toolbar" aria-label="Personagem"><span class="vec-hint" id="rigHint"></span><button data-rig="mode-pose">Posar</button><button data-rig="mode-bones">Ossos</button><button data-rig="add-part">+ Parte</button><button data-rig="bend">Dobra</button><button data-rig="rest">Repouso</button><button data-rig="mirror">Espelhar</button><button data-rig="done" class="primary">Concluir</button></div>
       <div id="optPill" role="status"><span id="optPillText"></span><div id="optPillTrack"><div id="optPillBar"></div></div></div>
     </div>
   </section>
@@ -1202,6 +1205,7 @@ header{transition:height .22s ease}
       <button class="add-item" data-add="fxlayer"><b>Camada de efeito</b><span class="ic" style="background:#B2A0E8" data-icon="fxLayer"></span></button>
       <button class="add-item" data-add="audio"><b>Áudio</b><span class="ic" style="background:#ffb020" data-icon="music"></span></button>
       <button class="add-item" data-add="forma"><b>Forma</b><span class="ic" style="background:#00d0b4" data-icon="shapes"></span></button>
+      <button class="add-item" data-add="personagem"><b>Personagem</b><span class="ic" style="background:#f2b183" data-icon="rig"></span></button>
       <button class="add-item" data-add="text"><b>Texto</b><span class="ic" style="background:#38bdf8" data-icon="type"></span></button>
       <button class="add-item" data-add="media"><b>Vídeo ou foto</b><span class="ic" style="background:#ff7a7a" data-icon="film"></span></button>
     </nav>
@@ -1339,6 +1343,8 @@ var ICONS = {
   paste:'<rect x="5" y="5" width="14" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13h6M9 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   extendL:'<path d="M4 5v14M9 12h11M9 12l3-3M9 12l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   extendR:'<path d="M20 5v14M15 12H4M15 12l-3-3M15 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  pullL:'<path d="M4 3v18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="7" width="7" height="10" rx="1.5" fill="currentColor" opacity=".45"/><path d="M12 12H6.5M9 9l-2.5 3L9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  pullR:'<path d="M20 3v18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="3" y="7" width="7" height="10" rx="1.5" fill="currentColor" opacity=".45"/><path d="M12 12h5.5M15 9l2.5 3L15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   dupPlus:'<rect x="3" y="3" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="10" width="11" height="11" rx="2.2" fill="currentColor" opacity=".3"/><path d="M15.5 13.5v6M12.5 16.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   flipH:'<path d="M12 3v18" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><path d="M10 7 4 12l6 5z" fill="currentColor"/><path d="M14 7l6 5-6 5z" fill="currentColor" opacity=".5"/>',
   flipV:'<path d="M3 12h18" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><path d="M7 10 12 4l5 6z" fill="currentColor"/><path d="M7 14l5 6 5-6z" fill="currentColor" opacity=".5"/>',
@@ -1370,6 +1376,7 @@ var ICONS = {
   pencil:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m14.5 6.5 3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   clock:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   fxTeste:'<path d="M10 3h4M11 3v6l-5.5 9A2.4 2.4 0 0 0 7.6 21h8.8a2.4 2.4 0 0 0 2.1-3L13 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="18" r="1.2" fill="currentColor"/><circle cx="14.5" cy="16.5" r=".9" fill="currentColor"/>',
+  rig:'<circle cx="12" cy="4.6" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 9.5 6.5 12M12 9.5l5.5 2.5M12 13l-3.5 7M12 13l3.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6.5" cy="12" r="1.5" fill="currentColor"/><circle cx="17.5" cy="12" r="1.5" fill="currentColor"/><circle cx="8.5" cy="20" r="1.5" fill="currentColor"/><circle cx="15.5" cy="20" r="1.5" fill="currentColor"/>',
   back:'<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 function icon(name, size){
@@ -1381,6 +1388,10 @@ function icon(name, size){
 function $(s, r){ return (r||document).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
 function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+/* busca sem acento: "notificacao" acha "Notificação", "camera" acha "Câmera" */
+function foldText(v){
+  return String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
 function uid(){ return "l" + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmt(t){ return (Math.round(t*10)/10).toFixed(1).replace(".",",") + "s"; }
@@ -1725,8 +1736,25 @@ var CURVE_GROUPS = [
 ];
 function groupOfEase(e){ var g = CURVE_GROUPS.filter(function(g){ return g.items.indexOf(e) >= 0; })[0]; return g ? g.id : "basico"; }
 function curveMini(name, w, h){ return '<svg class="cmini" viewBox="0 0 200 110" width="' + w + '" height="' + h + '">' + curveSvg(name) + '</svg>'; }
-var BEZ_PRESET = { linear:"0,0,1,1", suave:"0.45,0,0.55,1", entrada:"0,0,0.58,1", saida:"0.42,0,1,1" };
-function isEase(n){ return typeof n === "string" && (!!EASINGS[n] || /^bez:-?\d*\.?\d+,-?\d*\.?\d+,-?\d*\.?\d+,-?\d*\.?\d+$/.test(n)); }
+/* bezier que desenha a MESMA curva que EASINGS aplica (entrada/saida sao
+   exatas; suave aproxima a cubica com erro < .01): antes o grafico de
+   entrada/saida/suave mostrava outra curva e arrastar a alca trocava a
+   animacao de repente */
+var BEZ_PRESET = { linear:"0,0,1,1", suave:"0.65,0,0.35,1", entrada:"0.333,1,0.667,1", saida:"0.333,0,0.667,0" };
+/* curva transformada: "mir:<curva>" = espelhada no tempo (1 - f(1-p)) e
+   "inv:<curva>" = desvio da reta invertido (2p - f(p)); os dois preservam
+   as pontas 0/1, desfazem um ao outro e empilham (mir:inv:quique).
+   Sem isso, Espelhar/Inverter nao fazia nada nas curvas nomeadas sem par
+   (vaivem3/4, elastico, passo) nem no Inverter da maioria, mas o aviso
+   dizia que tinha espelhado/invertido. */
+function isEase(n){
+  if (typeof n !== "string") return false;
+  var base = n;
+  /* sem teto de profundidade: projeto salvo com a curva empilhada
+     (mir:inv:mir:...) voltava "suave" ao importar */
+  while (base.indexOf("mir:") === 0 || base.indexOf("inv:") === 0) base = base.slice(4);
+  return !!EASINGS[base] || /^bez:-?\d*\.?\d+,-?\d*\.?\d+,-?\d*\.?\d+,-?\d*\.?\d+$/.test(base);
+}
 function bezEase(x1,y1,x2,y2){
   return function(t){
     if (t <= 0) return 0; if (t >= 1) return 1;
@@ -1740,6 +1768,12 @@ function bezEase(x1,y1,x2,y2){
   };
 }
 function easeFn(name){
+  if (typeof name === "string" && (name.indexOf("mir:") === 0 || name.indexOf("inv:") === 0)){
+    var inner = easeFn(name.slice(4));
+    return name.indexOf("mir:") === 0
+      ? function(p){ return 1 - inner(1 - p); }
+      : function(p){ return 2 * p - inner(p); };
+  }
   if (typeof name === "string" && name.indexOf("bez:") === 0){
     var v = name.slice(4).split(",").map(Number);
     return bezEase(clamp(v[0] || 0, 0, 1), clamp(v[1] || 0, -2, 2),
@@ -1794,6 +1828,26 @@ function kfDropTool(l, k, tool){
   }
   k.noTools = (k.noTools || []).concat([tool]);
   return false;
+}
+/* remover efeito levava só o card: os keyframes dele ficavam órfãos na
+   timeline (losango fantasma, snap e exportação carregando chave de
+   efeito que não existe mais). Keyframe que era só desse efeito some
+   junto; o que também é movimento fica, sem a chave órfã. */
+function removeLayerFx(l, fxid){
+  l.fx = (l.fx || []).filter(function(x){ return x.id !== fxid; });
+  var prefix = fxid + "~";
+  l.keyframes = (l.keyframes || []).filter(function(k){
+    [k.fx, k.fxEase].forEach(function(obj){
+      if (obj) Object.keys(obj).forEach(function(key){
+        if (key.indexOf(prefix) === 0) delete obj[key];
+      });
+    });
+    return !(k.mv === "fx" && !(k.fx && Object.keys(k.fx).length));
+  });
+  if (state.fxParamLayer === l.id && state.fxParamSel &&
+      state.fxParamSel.indexOf(prefix) === 0){
+    state.fxParamSel = null; state.fxParamLayer = null;
+  }
 }
 function propsAt(l, relT){
   var base = { x:l.x, y:l.y, scale:l.scale, rotation:l.rotation, opacity:l.opacity };
@@ -1952,14 +2006,27 @@ function bakeParentTransform(child){
     /* o.opacity fica como está: opacidade do pai não herda */
   }
   applyTo(child);
-  (child.keyframes || []).forEach(applyTo);
+  /* keyframe so de efeito/opacidade nao anima posicao: gravar x/y/zoom/giro
+     nele criava valor fantasma que prendia a camada se o parametro entrasse
+     depois (mesmo cuidado da ancora). So grava o que o keyframe anima. */
+  (child.keyframes || []).forEach(function(k){
+    if (k.fade) return;
+    var tools = kfTools(child, k);
+    var q = composeParentBase(k, pp, base, W, H);
+    if (tools.indexOf("move") >= 0){ k.x = q.x; k.y = q.y; }
+    if (tools.indexOf("scale") >= 0) k.scale = q.scale;
+    if (tools.indexOf("rot") >= 0) k.rotation = q.rotation;
+  });
   child.parentId = null; child.parentBase = null;
 }
 /* vincular criaria um ciclo? (ponto nulo dentro do próprio filho) */
 function linkCreatesCycle(child, parent){
-  var cur = parent, guard = 0;
-  while (cur && guard++ < 20){
+  /* sem teto fixo de 20: cadeia longa de pontos nulos (25+) passava da
+     guarda, o ciclo nao era detectado e o vinculo fechava o ciclo */
+  var cur = parent, seen = {};
+  while (cur && !seen[cur.id]){
     if (cur.id === child.id) return true;
+    seen[cur.id] = 1;
     cur = cur.parentId ? layerById(cur.parentId) : null;
   }
   return false;
@@ -2110,6 +2177,7 @@ function ensureMediaElements(){
   });
 }
 function pauseAllMedia(){
+  if (typeof stopTranscribe === "function") stopTranscribe();
   stopEchoes();
   state.media.forEach(function(m){
     if (m.el && m.el.pause) { try { m.el.pause(); } catch(e){} }
@@ -2151,8 +2219,14 @@ function isFadeInnerKf(k){
   return !!(k && ((k.fade === "in" && k.fadeEdge === "end") ||
                   (k.fade === "out" && k.fadeEdge === "start")));
 }
+/* keyframes de verdade, sem os marcadores derivados do fade: aparar/dividir
+   áudio só com fade criava um keyframe de movimento fantasma no corte
+   (losango que o usuário nunca fez, e que ia parar na cópia de keyframes) */
+function realKeyframes(l){
+  return (l.keyframes || []).filter(function(k){ return !k.fade || k.fx || k.fxEase; });
+}
 function syncAudioFadeKeyframes(l){
-  if (!l || l.type !== "audio" || !Array.isArray(l.keyframes)) return;
+  if (!l || (l.type !== "audio" && l.type !== "video") || !Array.isArray(l.keyframes)) return;
   l.audioFadeIn = clamp(l.audioFadeIn || 0, 0, 8);
   l.audioFadeOut = clamp(l.audioFadeOut || 0, 0, 8);
   var rest = l.keyframes.filter(function(k){ return !k.fade; });
@@ -2373,13 +2447,13 @@ function warmEcho(l){
   var m = state.media.get(l.id);
   if (!m || !m.url || m.echoBuf || m.echoBufP) return;
   var ctx = echoContext(); if (!ctx) return;
-  m.echoBufP = fetch(m.url).then(function(r){ return r.arrayBuffer(); })
+  m.echoBufP = (window.fetch ? window.fetch(m.url) : Promise.reject(new Error("sem fetch"))).then(function(r){ return r.arrayBuffer(); })
     .then(function(ab){ return ctx.decodeAudioData(ab); })
     .then(function(buf){ m.echoBuf = buf; return buf; })
     .catch(function(){ m.echoBufP = null; return null; });
 }
 function warmAllEchoes(){
-  layers().forEach(function(l){ if (l.type === "audio") warmEcho(l); });
+  layers().forEach(function(l){ if (l.type === "audio" || l.type === "video") warmEcho(l); });
 }
 /* Agenda a cauda pra nascer EXATAMENTE no fim da camada (t0 no
    relogio do AudioContext). Antes ela so era disparada depois que o
@@ -2507,7 +2581,7 @@ function scheduleEchoAhead(nowTime){
   if (!state.playing && !state.exporting) return;
   var now = nowTime == null ? state.time : nowTime;
   layers().forEach(function(l){
-    if (l.type !== "audio" || !(l.audioEcho > 0)) return;
+    if ((l.type !== "audio" && l.type !== "video") || !(l.audioEcho > 0)) return;
     var end = l.start + l.duration;
     var remain = end - now;
     var plan = audioEchoPlan(l);
@@ -2523,7 +2597,7 @@ function scheduleEchoAhead(nowTime){
 function checkEchoCrossing(prev, now){
   if (!(now > prev)) return;
   layers().forEach(function(l){
-    if (l.type !== "audio" || !(l.audioEcho > 0)) return;
+    if ((l.type !== "audio" && l.type !== "video") || !(l.audioEcho > 0)) return;
     var end = l.start + l.duration;
     var key = l.id + "@" + end.toFixed(3);
     if (prev < end && now >= end && !echoScheduled[key]){
@@ -2962,7 +3036,11 @@ function sanitizeVec(raw){
     return q && typeof q === "object" && isFinite(q.x) && isFinite(q.y);
   }).map(function(q){
     function n(v){ return clamp(isFinite(v) ? v : 0, -2, 2); }
-    return { x:n(q.x), y:n(q.y), ix:n(q.ix), iy:n(q.iy), ox:n(q.ox), oy:n(q.oy) };
+    /* alca e relativa a caixa: desenho pequeno (caixa de .02 da tela) com
+       alca de meia tela vira 25x a caixa; cortar em 2 achatava a curva
+       ao importar/salvar e reabrir */
+    function h(v){ return clamp(isFinite(v) ? v : 0, -60, 60); }
+    return { x:n(q.x), y:n(q.y), ix:h(q.ix), iy:h(q.iy), ox:h(q.ox), oy:h(q.oy) };
   });
   if (pts.length < 2) return null;
   return { pts:pts, closed: raw.closed === true && pts.length >= 3,
@@ -4117,7 +4195,7 @@ function drawFrame(time){
   }
   /* contorno da camada selecionada (só na prévia, fora da exportação) */
   var sel = selected();
-  if (sel && !vecEdit && !state.exporting && sel.visible && sel.type !== "audio" && sel.type !== "fxlayer" &&
+  if (sel && !vecEdit && !(typeof rigEdit !== "undefined" && rigEdit) && !state.exporting && sel.visible && sel.type !== "audio" && sel.type !== "fxlayer" &&
       time >= sel.start && time <= sel.start + sel.duration){
     var p = effectiveProps(sel, time, W, H);
     var box = layerBox(sel, p, W, H);
@@ -4151,6 +4229,7 @@ function drawFrame(time){
     }
   }
   drawVecOverlay(W, H);
+  if (typeof drawRigOverlay === "function") drawRigOverlay(W, H);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -4263,23 +4342,30 @@ function updatePlayhead(){
     if (!sel){ b.disabled = true; return; }
     var rel = state.time - sel.start;
     if (q === "split") b.disabled = !(rel > .08 && rel < sel.duration - .08);
-    else if (q === "trim-start"){
-      var extS = rel < -.05;
-      if (b.dataset.ext !== (extS ? "1" : "")){
-        b.dataset.ext = extS ? "1" : "";
-        b.innerHTML = icon(extS ? "extendL" : "trimL", 22);
-        b.title = extS ? "Estender início até o playhead" : "Aparar início"; b.setAttribute("aria-label", b.title);
+    else if (["trim-start","trim-end","extend-start","extend-end","pull-start","pull-end"].indexOf(q) >= 0){
+      /* linha antes do clipe: Estender início + Puxar início lado a lado;
+         linha depois: Estender fim + Puxar fim; dentro: Aparar início/fim.
+         Estender e puxar coexistem no mesmo sentido, um não substitui o outro */
+      var antes = rel < -.001, depois = rel > sel.duration + .001;
+      var showQ = antes ? (q === "extend-start" || q === "pull-start")
+        : depois ? (q === "extend-end" || q === "pull-end")
+        : (q === "trim-start" || q === "trim-end");
+      b.style.display = showQ ? "" : "none";
+      if (q === "trim-start") b.disabled = !(rel > .08 && rel < sel.duration - .05);
+      else if (q === "trim-end") b.disabled = !(rel > .05 && rel < sel.duration - .08);
+      else if (q === "pull-start") b.disabled = Math.abs(pullDelta(sel, "start")) < .001;
+      else if (q === "pull-end") b.disabled = Math.abs(pullDelta(sel, "end")) < .001;
+      else if (q === "extend-start"){
+        var dExtS = sel.start - state.time;
+        if (sel.type === "video" || sel.type === "audio")
+          dExtS = Math.min(dExtS, (sel.offset || 0) / (sel.speed || 1));
+        b.disabled = dExtS <= .01;
       }
-      b.disabled = extS ? false : !(rel > .08 && rel < sel.duration - .05);
-    }
-    else if (q === "trim-end"){
-      var extE = rel > sel.duration + .05;
-      if (b.dataset.ext !== (extE ? "1" : "")){
-        b.dataset.ext = extE ? "1" : "";
-        b.innerHTML = icon(extE ? "extendR" : "trimR", 22);
-        b.title = extE ? "Estender fim até o playhead" : "Aparar fim"; b.setAttribute("aria-label", b.title);
+      else if (q === "extend-end"){
+        var dExtE = state.time - (sel.start + sel.duration), maxExtE = mediaMaxDur(sel);
+        if (maxExtE) dExtE = Math.min(dExtE, maxExtE - sel.duration);
+        b.disabled = dExtE <= .01;
       }
-      b.disabled = extE ? false : !(rel > .05 && rel < sel.duration - .08);
     }
     else b.disabled = false;
   });
@@ -4362,7 +4448,7 @@ function pruneEmptyGroups(){
   while (changed){
     changed = false;
     var empty = layers().filter(function(g){
-      return g.type === "group" && !layers().some(function(x){ return x.inGroup === g.id; });
+      return g.type === "group" && !g.rig && !layers().some(function(x){ return x.inGroup === g.id; });
     });
     if (!empty.length) break;
     empty.forEach(function(g){
@@ -4409,6 +4495,18 @@ function sanearVinculos(){
         l.parentBase = { x:ppG.x, y:ppG.y, scale:ppG.scale, rotation:ppG.rotation, opacity:ppG.opacity };
       }
     }
+    if (l.parentId){ /* ciclo de pai (grupo dentro de grupo importado em
+       ciclo): solta um elo, senão a posição efetiva gira até o limite de
+       profundidade e a camada some dentro do próprio ciclo */
+      var seenP = {}, curP = l;
+      while (curP && curP.parentId && byId[curP.parentId] && !seenP[curP.id]){
+        seenP[curP.id] = 1; curP = byId[curP.parentId];
+      }
+      if (curP && curP.parentId && seenP[curP.id]){
+        if (l.inGroup === l.parentId) l.inGroup = null;
+        l.parentId = null; l.parentBase = null;
+      }
+    }
     /* máscara só entre camadas que desenham: fonte áudio/ponto nulo/grupo/
        camada de efeito não desenha nada (máscara "dentro" apagava a camada
        inteira) e alvo desses tipos ignorava a máscara em silêncio */
@@ -4425,6 +4523,7 @@ function sanearVinculos(){
         (cur.inGroup || null) !== (l.inGroup || null)) ? null : cur.id;
     }
   });
+  if (typeof rigSanear === "function") rigSanear(byId);
   resolveRowOverlaps();
   pruneEmptyGroups();
   /* solo apontando pra camada apagada/desagrupada escondia a prévia e o
@@ -4636,13 +4735,13 @@ function renderTimeline(){
       var wave = (l.type === "audio" || l.type === "video")
         ? '<span class="wave">' + waveHtml(l) + '</span>' : "";
       var fadeHtml = "";
-      if (l.type === "audio" && ((l.audioFadeIn || 0) > 0 || (l.audioFadeOut || 0) > 0)){
+      if ((l.type === "audio" || l.type === "video") && ((l.audioFadeIn || 0) > 0 || (l.audioFadeOut || 0) > 0)){
         var fiPct = clamp((l.audioFadeIn || 0) / Math.max(.01, l.duration) * 100, 0, 100);
         var foPct = clamp((l.audioFadeOut || 0) / Math.max(.01, l.duration) * 100, 0, 100);
         if (fiPct > 0) fadeHtml += '<span class="fade-ramp in" data-fade-ramp="in" style="width:' + fiPct + '%"></span>';
         if (foPct > 0) fadeHtml += '<span class="fade-ramp out" data-fade-ramp="out" style="width:' + foPct + '%"></span>';
       }
-      if (l.type === "audio" && (l.audioEcho || 0) > 0){
+      if ((l.type === "audio" || l.type === "video") && (l.audioEcho || 0) > 0){
         var echoPct = clamp(audioEchoPlan(l).tail / Math.max(.01, l.duration) * 100, 4, 40);
         fadeHtml += '<span class="echo-mark" data-echo-mark style="width:' + echoPct +
           '%" title="Eco final"></span>';
@@ -4680,6 +4779,7 @@ function renderTimeline(){
   updatePlayhead();
 }
 function selectLayer(id, openSheet){
+  if (typeof stopTranscribe === "function" && typeof recogLayerId !== "undefined" && recogLayerId && recogLayerId !== id) stopTranscribe();
   state.selectedId = id;
   if (openSheet){ state.sheet = "layer"; state.cat = null; }
   renderTimeline();
@@ -4763,6 +4863,7 @@ function openSheet(name){
   renderSheet(); $("#sheetBody").scrollTop = 0; fitCanvas();
 }
 function closeSheet(deselect){
+  if (typeof stopTranscribe === "function") stopTranscribe();
   closeAddMenu();
   keepTimelineX(function(){
     state.sheet = null; state.cat = null;
@@ -5008,7 +5109,7 @@ function sheetSettings(){
 }
 
 /* ---------- Painel contextual da camada ---------- */
-var QUICK_DEFAULT = ["velocidade","trim-start","trim-end","split","duplicate","delete","volume","flip-h","flip-v","cover"];
+var QUICK_DEFAULT = ["velocidade","trim-start","extend-start","pull-start","trim-end","extend-end","pull-end","split","duplicate","delete","volume","flip-h","flip-v","cover"];
 var savedOrders = {};
 function loadOrder(name, key, defaults){
   if (!savedOrders[name]){
@@ -5033,21 +5134,47 @@ function mergeVisibleOrder(full, visible){
   var i = 0;
   return full.map(function(k){ return visible.indexOf(k) >= 0 ? visible[i++] : k; });
 }
+/* ordem salva antiga não tem os botões novos: entram colados no botão do
+   mesmo sentido, não jogados no fim da fila. Depois que o usuário rearranja,
+   a ordem salva já tem os botões e nada é forçado de volta. */
+function orderWithInserted(name, key, defaults, pairs){
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){}
+  var order = loadOrder(name, key, defaults);
+  if (Array.isArray(saved) && saved.length){
+    pairs.forEach(function(pair){
+      if (saved.indexOf(pair[0]) >= 0) return;
+      var i = order.indexOf(pair[0]); if (i >= 0) order.splice(i, 1);
+      var j = order.indexOf(pair[1]);
+      order.splice(j >= 0 ? j + 1 : order.length, 0, pair[0]);
+    });
+  }
+  return order;
+}
 function quickOrder(){
-  return loadOrder("quick", "editor-de-video:ordem-rapida", QUICK_DEFAULT);
+  return orderWithInserted("quick", "editor-de-video:ordem-rapida", QUICK_DEFAULT,
+    [["extend-start","trim-start"],["pull-start","extend-start"],
+     ["extend-end","trim-end"],["pull-end","extend-end"]]);
 }
 function quickRow(l){
   var isMedia = l.type === "video" || l.type === "audio";
+  var relQ = state.time - l.start;
+  var antesQ = relQ < -.001, depoisQ = relQ > l.duration + .001;
+  var hideQ = ' style="display:none"';
+  var dispTrim = (antesQ || depoisQ) ? hideQ : "";
+  var dispStart = antesQ ? "" : hideQ, dispEnd = depoisQ ? "" : hideQ;
   var items = {
     "velocidade": '<button class="quick-btn" data-action="cat" data-cat="velocidade" data-quick="velocidade" title="Velocidade" aria-label="Velocidade">' + icon("gauge",22) + '</button>',
-    "trim-start": '<button class="quick-btn" data-action="trim-start" data-quick="trim-start" title="Aparar início" aria-label="Aparar início">' + icon("trimL",22) + '</button>',
-    "trim-end": '<button class="quick-btn" data-action="trim-end" data-quick="trim-end" title="Aparar fim" aria-label="Aparar fim">' + icon("trimR",22) + '</button>',
+    "trim-start": '<button class="quick-btn" data-action="trim-start" data-quick="trim-start" title="Aparar início" aria-label="Aparar início"' + dispTrim + '>' + icon("trimL",22) + '</button>',
+    "trim-end": '<button class="quick-btn" data-action="trim-end" data-quick="trim-end" title="Aparar fim" aria-label="Aparar fim"' + dispTrim + '>' + icon("trimR",22) + '</button>',
     "split": '<button class="quick-btn" data-action="split" data-quick="split" title="Dividir" aria-label="Dividir">' + icon("scissors",22) + '</button>',
     "duplicate": '<button class="quick-btn" data-action="duplicate" data-quick="duplicate" title="Duplicar" aria-label="Duplicar">' + icon("dupPlus",22) + '</button>',
     "flip-h": '<button class="quick-btn" data-action="flip-h" data-quick="flip-h" title="Inverter horizontal" aria-label="Inverter horizontal">' + icon("flipH",22) + '</button>',
     "flip-v": '<button class="quick-btn" data-action="flip-v" data-quick="flip-v" title="Inverter vertical" aria-label="Inverter vertical">' + icon("flipV",22) + '</button>',
-    "extend-start": '<button class="quick-btn" data-action="extend-start" data-quick="extend-start" title="Estender início até o playhead" aria-label="Estender início até o playhead">' + icon("extendL",22) + '</button>',
-    "extend-end": '<button class="quick-btn" data-action="extend-end" data-quick="extend-end" title="Estender fim até o playhead" aria-label="Estender fim até o playhead">' + icon("extendR",22) + '</button>',
+    "extend-start": '<button class="quick-btn" data-action="extend-start" data-quick="extend-start" title="Estender início até a linha" aria-label="Estender início até a linha"' + dispStart + '>' + icon("extendL",22) + '</button>',
+    "pull-start": '<button class="quick-btn" data-action="pull-start" data-quick="pull-start" title="Puxar início pra linha" aria-label="Puxar início pra linha"' + dispStart + '>' + icon("pullL",22) + '</button>',
+    "extend-end": '<button class="quick-btn" data-action="extend-end" data-quick="extend-end" title="Estender fim até a linha" aria-label="Estender fim até a linha"' + dispEnd + '>' + icon("extendR",22) + '</button>',
+    "pull-end": '<button class="quick-btn" data-action="pull-end" data-quick="pull-end" title="Puxar fim pra linha" aria-label="Puxar fim pra linha"' + dispEnd + '>' + icon("pullR",22) + '</button>',
     "bulk": '<button class="quick-btn" data-action="bulk-tools" data-quick="bulk" title="Ações em várias camadas" aria-label="Ações em várias camadas">' + icon("stack",22) + '</button>',
     "cover": '<button class="quick-btn" data-action="cover" data-quick="cover" title="Expandir até encobrir" aria-label="Expandir até encobrir">' + icon("cover",22) + '</button>',
     "delete": '<button class="quick-btn danger" data-action="delete" data-quick="delete" title="Excluir" aria-label="Excluir">' + icon("trash",22) + '</button>',
@@ -5062,9 +5189,19 @@ function quickRow(l){
   });
   return '<div class="quick-row">' + keys.map(function(k){ return items[k]; }).join("") + '</div>';
 }
-var CAT_DEFAULT = ["cor","borda","blend","move","edit","efeitos"];
+var CAT_DEFAULT = ["personagem","cor","borda","blend","move","edit","efeitos"];
 function catOrder(){
-  return loadOrder("cat", "editor-de-video:ordem-cat", CAT_DEFAULT);
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem("editor-de-video:ordem-cat") || "[]"); } catch(e){}
+  var order = loadOrder("cat", "editor-de-video:ordem-cat", CAT_DEFAULT);
+  /* ordem salva de antes do Personagem: o cartão entra na frente (como
+     nasceu), não jogado no fim; depois que o usuário rearranja, a ordem
+     salva já tem o cartão e a posição dele fica */
+  if (Array.isArray(saved) && saved.length && saved.indexOf("personagem") < 0){
+    var i = order.indexOf("personagem"); if (i >= 0) order.splice(i, 1);
+    order.unshift("personagem");
+  }
+  return order;
 }
 /* painel do ponto nulo tem ordem própria, sem bagunçar a das outras camadas */
 var CAT_NULL_DEFAULT = ["vincular","move","edit"];
@@ -5173,6 +5310,7 @@ function catCards(l){
     ["efeitos", "spark", "Efeitos"]
   ];
   if (l.type === "audio") cards = cards.filter(function(c){ return c[0] !== "move"; });
+  if (typeof isRigLayer === "function" && isRigLayer(l)) cards.unshift(["personagem", "rig", "Personagem"]);
   var order = l.type === "null" ? nullCatOrder() : l.type === "fxlayer" ? fxCatOrder() : catOrder();
   cards.sort(function(a, b){ return order.indexOf(a[0]) - order.indexOf(b[0]); });
   return '<div class="cat-grid' + (l.type === "null" || l.type === "fxlayer" ? " null-grid" : l.type === "audio" ? " audio-grid" : "") + '">' + cards.map(function(c){
@@ -5285,18 +5423,35 @@ function anchorText(l){
   var ax = Math.round((l.ax || 0) * 100), ay = Math.round((l.ay || 0) * 100);
   return "Âncora X " + (ax > 0 ? "+" : "") + ax + "%  ·  Y " + (ay > 0 ? "+" : "") + ay + "%";
 }
-/* muda a âncora sem a camada pular: a posição (e os keyframes) acompanha */
+/* muda a âncora sem a camada pular: a posição acompanha. O deslocamento
+   depende do zoom/rotação de cada momento (e do pai, se tiver): usar só o
+   do playhead fazia a camada pular nos keyframes de outro zoom/rotação,
+   e keyframe que não é de movimento não tem x/y pra deslocar */
 function setAnchor(l, nax, nay){
   if (!isFinite(nax) || !isFinite(nay)) return;
   nax = clamp(nax, -2, 2); nay = clamp(nay, -2, 2);
   var size = canvasSize(), W = size[0], H = size[1];
-  var p = currentProps(l), box = layerBox(l, p, W, H);
   var dax = nax - (l.ax || 0), day = nay - (l.ay || 0);
-  var a = p.rotation * Math.PI / 180;
-  var dx = (dax * box.w) * Math.cos(a) - (day * box.h) * Math.sin(a);
-  var dy = (dax * box.w) * Math.sin(a) + (day * box.h) * Math.cos(a);
-  l.x += dx / W; l.y += dy / H;
-  l.keyframes.forEach(function(k){ k.x += dx / W; k.y += dy / H; });
+  function shiftAt(time){
+    var own = propsAt(l, clamp(time - l.start, 0, l.duration));
+    var eff = effectiveProps(l, time, W, H);
+    var box = layerBox(l, eff, W, H);
+    var a = eff.rotation * Math.PI / 180;
+    var dx = (dax * box.w) * Math.cos(a) - (day * box.h) * Math.sin(a);
+    var dy = (dax * box.w) * Math.sin(a) + (day * box.h) * Math.cos(a);
+    var ratio = own.scale ? eff.scale / own.scale : 1;
+    if (!(ratio > 0) || !isFinite(ratio)) ratio = 1;
+    var pa = (eff.rotation - own.rotation) * Math.PI / 180;
+    return { x:(dx * Math.cos(pa) + dy * Math.sin(pa)) / ratio / W,
+             y:(-dx * Math.sin(pa) + dy * Math.cos(pa)) / ratio / H };
+  }
+  var baseShift = shiftAt(state.time);
+  l.x += baseShift.x; l.y += baseShift.y;
+  (l.keyframes || []).forEach(function(k){
+    if (k.fade || !kfHasTool(l, k, "move")) return;
+    var s = shiftAt(l.start + k.t);
+    k.x += s.x; k.y += s.y;
+  });
   l.ax = nax; l.ay = nay;
 }
 function mvText(p, tool){
@@ -5315,13 +5470,13 @@ function mvKfIndex(l){
   return best;
 }
 function curveSvg(name){
-  var f = EASINGS[name] || EASINGS.suave, pts = [];
+  var f = easeFn(name), pts = [];
   for (var i = 0; i <= 50; i++){ var t = i / 50; pts.push((t*200).toFixed(1) + "," + (100 - f(t)*90).toFixed(1)); }
   return '<line x1="0" y1="100" x2="200" y2="10" class="cv-ref"/><polyline class="cv-line" points="' + pts.join(" ") + '"/>';
 }
 function graphInner(e){
-  if (typeof e === "string" && EASINGS[e] && !BEZ_PRESET[e]){
-    var pts = []; for (var i = 0; i <= 60; i++){ var t = i / 60; pts.push((20 + t*260).toFixed(1) + "," + (200 - EASINGS[e](t)*180).toFixed(1)); }
+  if (typeof e === "string" && ((EASINGS[e] && !BEZ_PRESET[e]) || e.indexOf("mir:") === 0 || e.indexOf("inv:") === 0)){
+    var fnE = easeFn(e), pts = []; for (var i = 0; i <= 60; i++){ var t = i / 60; pts.push((20 + t*260).toFixed(1) + "," + (200 - fnE(t)*180).toFixed(1)); }
     return '<rect x="20" y="20" width="260" height="180" class="gr-box"/>' +
       '<line x1="20" y1="110" x2="280" y2="110" class="gr-grid"/><line x1="150" y1="20" x2="150" y2="200" class="gr-grid"/>' +
       '<line x1="20" y1="200" x2="280" y2="20" class="gr-ref"/>' +
@@ -5461,6 +5616,8 @@ if (window.visualViewport) visualViewport.addEventListener("resize", function(){
   if (!$("#app").classList.contains("kb-open")) return;
   /* teclado fechou (tela visivel voltou ao tamanho cheio): destrava e volta */
   if (window._kbBase && visualViewport.height > window._kbBase * .85){
+    if (typeof stopTranscribe === "function" && !(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("tb-trans")) &&
+        Date.now() - (window._recogStartedAt || 0) > 800) stopTranscribe();
     $("#app").classList.remove("kb-open");
     var ta = document.querySelector('textarea[data-field="text"]');
     if (ta) ta.blur();
@@ -5477,8 +5634,12 @@ document.addEventListener("focusin", function(e){
   }
 });
 document.addEventListener("focusout", function(e){
-  if (e.target.matches && e.target.matches('textarea[data-field="text"]'))
+  if (e.target.matches && e.target.matches('textarea[data-field="text"]')){
+    var rt = e.relatedTarget;
+    if (!(rt && rt.classList && rt.classList.contains("tb-trans")) && typeof stopTranscribe === "function")
+      setTimeout(function(){ if (!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("tb-trans"))) stopTranscribe(); }, 250);
     setTimeout(function(){ $("#app").classList.remove("kb-open"); fitCanvas(); drawFrame(); }, 150);
+  }
 });
 document.addEventListener("input", function(e){
   if (e.target.matches && e.target.matches('textarea[data-field="text"]')){
@@ -5486,29 +5647,275 @@ document.addEventListener("input", function(e){
     ta.style.height = Math.min(Math.max(ta.scrollHeight, 64), innerHeight * .38) + "px";
   }
 });
-var recog = null;
+var recog = null, recogLayerId = null, micStream = null;
+function stopMicTracks(){
+  if (micStream){ try { micStream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){} micStream = null; }
+}
+function recogBtnReset(){
+  document.querySelectorAll(".tb-trans").forEach(function(b){ b.classList.remove("on"); });
+}
+/* desliga o microfone de verdade em qualquer saida: aborta a escuta,
+   encerra tracks se houver, limpa o estado visual e nao reinicia sozinho */
+function stopTranscribe(){
+  var r = recog;
+  recog = null; recogLayerId = null;
+  if (r){
+    r.onresult = null; r.onerror = null; r.onend = null;
+    try { r.abort(); } catch(e){ try { r.stop(); } catch(e2){} }
+  }
+  stopMicTracks();
+  recogBtnReset();
+}
 function startTranscribe(l){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){ toast("Este aparelho não detecta falas no navegador"); return; }
-  if (recog){ recog.stop(); return; }
-  recog = new SR();
-  recog.lang = "pt-BR"; recog.interimResults = false; recog.continuous = true;
-  toast("Ouvindo… fale agora. Toque em Transcrever de novo pra parar");
-  recog.onresult = function(ev){
+  if (recog){ stopTranscribe(); toast("Microfone desligado"); return; }
+  var r = new SR();
+  recog = r; recogLayerId = l.id; window._recogStartedAt = Date.now();
+  r.lang = "pt-BR"; r.interimResults = false; r.continuous = true;
+  document.querySelectorAll(".tb-trans").forEach(function(b){ b.classList.add("on"); });
+  toast("Ouvindo… fale agora. Toque em Fala pra texto de novo pra parar");
+  r.onresult = function(ev){
+    if (recog !== r) return;
     var txt = "";
     for (var i = ev.resultIndex; i < ev.results.length; i++)
       if (ev.results[i].isFinal) txt += ev.results[i][0].transcript;
     txt = txt.trim();
     if (!txt) return;
+    if (!layerById(l.id)){ stopTranscribe(); return; }
     commit();
     l.text = (l.text && l.text !== "Seu texto" ? l.text.replace(/\s+$/, "") + " " : "") + txt;
     markEdited(); renderAll();
   };
-  recog.onerror = function(ev){
-    toast(ev.error === "not-allowed" ? "Permita o microfone pra transcrever" : "Não consegui ouvir (" + ev.error + ")");
+  r.onerror = function(ev){
+    if (recog !== r) return;
+    if (ev.error !== "aborted" && ev.error !== "no-speech")
+      toast(ev.error === "not-allowed" ? "Permita o microfone pra falar" : "Não consegui ouvir (" + ev.error + ")");
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture") stopTranscribe();
   };
-  recog.onend = function(){ recog = null; };
-  try { recog.start(); } catch(e){ recog = null; toast("Não consegui começar a ouvir"); }
+  r.onend = function(){ if (recog === r){ recog = null; recogLayerId = null; stopMicTracks(); recogBtnReset(); } };
+  try { r.start(); } catch(e){ stopTranscribe(); toast("Não consegui começar a ouvir"); }
+}
+
+/* ===== Transcrever falas da midia (legenda automatica) =====
+   Reconhecimento de fala do aparelho (pt-BR), sem biblioteca nem chave.
+   Caminho preferido: alimentar o reconhecimento com a trilha de audio do
+   arquivo (captureStream + recognition.start(track)) onde o navegador
+   suporta. Onde nao suporta, avisa e oferece ouvir pelo microfone com a
+   midia tocando alto (so se ele confirmar) — nunca finge que transcreveu. */
+var captionJob = null;
+function captionRel(job){
+  var ct = job.el ? (job.el.currentTime || 0) : job.offset;
+  return clamp((ct - job.offset) / job.speed, 0, job.layer.duration);
+}
+function captionProgress(job){
+  var bar = document.getElementById("capBar"), txt = document.getElementById("capProg");
+  var pct = job.layer.duration > 0 ? Math.round(captionRel(job) / job.layer.duration * 100) : 100;
+  if (bar) bar.style.width = clamp(pct, 0, 100) + "%";
+  if (txt) txt.textContent = "Transcrevendo as falas… " + clamp(pct, 0, 100) + "%" +
+    (job.segments.length ? " · " + job.segments.length + " trecho(s) ouvido(s)" : "");
+}
+function captionCleanup(job){
+  if (job.timer){ clearInterval(job.timer); job.timer = null; }
+  if (job.recog){
+    var r = job.recog; job.recog = null;
+    r.onresult = null; r.onerror = null; r.onend = null;
+    try { r.abort(); } catch(e){ try { r.stop(); } catch(e2){} }
+  }
+  if (job.el){ try { job.el.pause(); } catch(e){} job.el.removeAttribute("src"); }
+  if (captionJob === job) captionJob = null;
+}
+function cancelCaption(silent){
+  var job = captionJob; if (!job) return;
+  job.cancelled = true;
+  captionCleanup(job);
+  closeModal();
+  if (!silent) toast("Transcrição cancelada — nenhuma legenda foi criada");
+}
+function captionFinish(job, aviso){
+  if (job.done) return; job.done = true;
+  var segs = job.segments.filter(function(x){ return x.text; });
+  captionCleanup(job);
+  closeModal();
+  if (!segs.length){ toast(aviso || "Nenhuma fala encontrada nesse trecho — nenhuma legenda criada"); return; }
+  var l = job.layer;
+  commit(); /* 1 passo de desfazer remove o grupo inteiro */
+  var gStart = Math.min.apply(null, segs.map(function(x){ return x.start; }));
+  var gEnd = Math.max.apply(null, segs.map(function(x){ return x.end; }));
+  var grp = baseLayer("group", { name:"Legendas", start:gStart, duration:Math.max(.4, gEnd - gStart), shadow:0 });
+  var kids = segs.map(function(x, i){
+    var next = segs[i + 1] ? segs[i + 1].start : x.end;
+    var dur = clamp(Math.min(x.end, next) - x.start, .4, Math.max(.4, l.start + l.duration - x.start));
+    return baseLayer("text", { name:"Legenda " + (i + 1), text:x.text, start:x.start, duration:dur,
+      x:.5, y:.88, fontSize:38, color:"#ffffff", bold:true, outline:true, align:"center", shadow:18 });
+  });
+  var idx = layers().indexOf(l);
+  if (idx < 0) idx = 0;
+  layers().splice.apply(layers(), [idx, 0, grp].concat(kids));
+  kids.forEach(function(k){ k.inGroup = grp.id; linkToNull(k, grp); });
+  /* legenda curta ganha duracao minima de .4s e passava do fim do grupo:
+     o grupo acompanha as filhas, como em todo o resto do editor */
+  if (typeof syncGroupBounds === "function") syncGroupBounds();
+  state.selectedId = grp.id; state.sheet = "layer"; state.cat = null;
+  markEdited(); ensureDuration(); renderAll();
+  toast(segs.length + " legenda(s) criada(s) no grupo Legendas — desfazer remove tudo");
+  if (aviso) setTimeout(function(){ toast(aviso); }, 600);
+}
+function captionListen(job, track){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var r = new SR();
+  job.recog = r;
+  r.lang = "pt-BR"; r.interimResults = true; r.continuous = true;
+  r.onresult = function(ev){
+    if (captionJob !== job || job.cancelled) return;
+    for (var i = ev.resultIndex; i < ev.results.length; i++){
+      var res = ev.results[i], txt = (res[0] && res[0].transcript || "").trim();
+      if (!txt) continue;
+      if (!res.isFinal){ if (job.segStart == null) job.segStart = captionRel(job); continue; }
+      var endRel = captionRel(job);
+      var est = clamp(txt.split(/\s+/).length * .38, .7, 6);
+      var startRel = job.segStart != null ? job.segStart : Math.max(job.lastEnd || 0, endRel - est);
+      job.segStart = null;
+      var seg = { start: job.layer.start + clamp(startRel, 0, job.layer.duration),
+                  end: job.layer.start + clamp(Math.max(endRel, startRel + .4), 0, job.layer.duration),
+                  text: txt };
+      if (seg.end > seg.start){ job.segments.push(seg); job.lastEnd = endRel; }
+    }
+    captionProgress(job);
+  };
+  r.onerror = function(ev){
+    if (captionJob !== job || job.cancelled) return;
+    if (ev.error === "no-speech" || ev.error === "aborted") return;
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture"){
+      job.done = true; captionCleanup(job); closeModal();
+      toast("Sem permissão pra ouvir — nenhuma legenda foi criada");
+      return;
+    }
+    job.err = ev.error;
+  };
+  r.onend = function(){
+    if (captionJob !== job || job.cancelled || job.done) return;
+    if (job.elEnded){ captionFinish(job, job.err ? "A escuta falhou no meio (" + job.err + ") — legendas do que deu pra ouvir" : null); return; }
+    /* o reconhecimento do aparelho encerra sozinho de vez em quando:
+       reinicia enquanto a midia ainda toca (so dentro deste trabalho) */
+    try { track ? r.start(track) : r.start(); } catch(e){ job.err = job.err || "restart"; }
+  };
+  if (track) r.start(track); else r.start();
+}
+function captionPlay(job, useMic){
+  var l = job.layer, m = state.media.get(l.id);
+  var el = document.createElement(l.type === "video" ? "video" : "audio");
+  el.src = m.url; el.preload = "auto"; el.playsInline = true;
+  el.playbackRate = job.speed;
+  el.volume = useMic ? 1 : 0; el.muted = !useMic;
+  job.el = el;
+  openModal('<h2>Transcrever falas</h2>' +
+    '<p id="capProg">Transcrevendo as falas… 0%</p>' +
+    '<div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0">' +
+    '<div id="capBar" style="height:100%;width:0;background:#FFD60A;border-radius:99px"></div></div>' +
+    '<p class="hint">' + (useMic
+      ? "Ouvindo pelo microfone: deixe o som alto e o ambiente quieto. A mídia toca do começo ao fim do trecho."
+      : "Ouvindo a trilha do arquivo, sem microfone. A mídia toca do começo ao fim do trecho.") + '</p>' +
+    '<div class="row" style="margin-top:14px"><button class="btn" data-modal="caption-cancel">Cancelar</button></div>');
+  var started = false;
+  /* midia que nao toca (play recusado) ou da erro nao pode deixar a
+     transcricao presa ouvindo pra sempre: encerra, desliga a escuta e
+     aproveita o que ja ouviu, se ouviu algo */
+  function failCaption(){
+    if (captionJob !== job || job.cancelled || job.done) return;
+    if (job.segments.length){ captionFinish(job, "A mídia parou no meio — legendas do que deu pra ouvir"); return; }
+    job.done = true;
+    captionCleanup(job);
+    closeModal();
+    toast("Não consegui tocar essa mídia pra transcrever — nenhuma legenda foi criada");
+  }
+  function begin(){
+    if (started || job.cancelled || job.done) return; started = true;
+    try { el.currentTime = job.offset; } catch(e){}
+    var track = null;
+    if (!useMic){
+      var stream = null;
+      try { stream = el.captureStream ? el.captureStream() : (el.mozCaptureStream ? el.mozCaptureStream() : null); } catch(e){}
+      var tracks = stream && stream.getAudioTracks ? stream.getAudioTracks() : [];
+      track = tracks[0] || null;
+      if (!track){ captionCleanup(job); captionUnsupported(job.layer); return; }
+    }
+    try { captionListen(job, track); }
+    catch(e){
+      if (!useMic){ captionCleanup(job); captionUnsupported(job.layer); return; }
+      captionCleanup(job); closeModal(); toast("Não consegui começar a ouvir pelo microfone"); return;
+    }
+    var pr = el.play();
+    if (pr && pr.catch) pr.catch(function(){ failCaption(); });
+    job.timer = setInterval(function(){ captionProgress(job); }, 250);
+    captionProgress(job);
+  }
+  el.addEventListener("loadedmetadata", begin);
+  el.addEventListener("error", failCaption);
+  el.addEventListener("ended", function(){
+    job.elEnded = true;
+    /* espera os ultimos resultados chegarem antes de fechar */
+    setTimeout(function(){
+      if (captionJob === job && !job.cancelled && !job.done)
+        captionFinish(job, job.err ? "A escuta falhou no meio (" + job.err + ") — legendas do que deu pra ouvir" : null);
+    }, 900);
+  });
+  /* trecho acaba antes do arquivo: para no fim da camada */
+  el.addEventListener("timeupdate", function(){
+    if (captionJob !== job) return;
+    if ((el.currentTime || 0) >= job.offset + job.layer.duration * job.speed - .03 && !job.elEnded){
+      job.elEnded = true;
+      try { el.pause(); } catch(e){}
+      setTimeout(function(){
+        if (captionJob === job && !job.cancelled && !job.done)
+          captionFinish(job, job.err ? "A escuta falhou no meio (" + job.err + ") — legendas do que deu pra ouvir" : null);
+      }, 900);
+    }
+  });
+  setTimeout(begin, 1200); /* metadata demorou: tenta mesmo assim */
+}
+function captionUnsupported(l){
+  openModal('<h2>Transcrever falas</h2>' +
+    '<p>Este aparelho/navegador não deixa o reconhecimento de fala ouvir direto do arquivo — ele só ouve pelo microfone.</p>' +
+    '<p class="hint">Dá pra fazer assim: a mídia toca alto e o microfone ouve. Funciona melhor em ambiente quieto, com o volume no máximo. Ou cancele e nada é criado.</p>' +
+    '<div class="row" style="margin-top:16px"><button class="btn" data-modal="caption-cancel">Cancelar</button>' +
+    '<button class="btn primary" data-modal="caption-mic">Ouvir pelo microfone</button></div>');
+  captionJob = { layer:l, offset:l.offset || 0, speed:l.speed || 1, segments:[], segStart:null, lastEnd:0, awaitingMic:true };
+}
+function startCaption(l, useMic){
+  if (captionJob && !captionJob.awaitingMic){ toast("Já estou transcrevendo…"); return; }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    openModal('<h2>Transcrever falas</h2><p>Este aparelho/navegador não tem reconhecimento de fala, então não dá pra legendar automaticamente aqui. Nada foi criado.</p>' +
+      '<div class="row" style="margin-top:16px"><button class="btn primary" data-modal="close">Entendi</button></div>');
+    return;
+  }
+  var m = state.media.get(l.id);
+  if (!m || !m.url || l._mediaMissing){ toast("Mídia ainda não carregada — substitua ou espere carregar"); return; }
+  if (state.playing) setPlaying(false);
+  stopTranscribe();
+  var job = { layer:l, offset:l.offset || 0, speed:l.speed || 1, segments:[], segStart:null, lastEnd:0 };
+  captionJob = job;
+  if (useMic){ captionPlay(job, true); return; }
+  /* sonda: o elemento consegue entregar a trilha de audio pro reconhecimento? */
+  var probe = document.createElement(l.type === "video" ? "video" : "audio");
+  probe.src = m.url; probe.preload = "metadata"; probe.muted = true;
+  var probed = false;
+  function decide(){
+    if (probed || job.cancelled) return; probed = true;
+    var stream = null;
+    try { stream = probe.captureStream ? probe.captureStream() : (probe.mozCaptureStream ? probe.mozCaptureStream() : null); } catch(e){}
+    var tracks = stream && stream.getAudioTracks ? stream.getAudioTracks() : [];
+    probe.removeAttribute("src");
+    if (!tracks.length){ captionJob = null; captionUnsupported(l); return; }
+    captionPlay(job, false);
+  }
+  probe.addEventListener("loadedmetadata", decide);
+  probe.addEventListener("error", function(){
+    if (probed) return; probed = true; captionJob = null;
+    toast("Não consegui ler essa mídia pra transcrever");
+  });
+  setTimeout(decide, 1500);
 }
 function catEdit(l){
   var h = l.type === "text" ? "" : '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
@@ -5521,7 +5928,7 @@ function catEdit(l){
     };
     var alignNext = l.align === "left" ? "center" : (l.align === "center" ? "right" : "left");
     h += '<div class="txt-bar">' +
-      '<button class="tb-trans" data-action="transcribe" title="Detectar falas e colocar no texto">✦ Transcrever</button>' +
+      '<button class="tb-trans' + (recog && recogLayerId === l.id ? " on" : "") + '" data-action="transcribe" title="Falar e virar texto">✦ Fala pra texto</button>' +
       '<button data-action="font-toggle" class="tb-f' + (state.showFonts ? " on" : "") + '" title="Fonte" aria-label="Fonte">F ▾</button>' +
       '<button class="tb-a" title="Arraste pra baixo pra aumentar, pra cima pra diminuir" aria-label="Tamanho da fonte: arraste pra baixo pra aumentar, pra cima pra diminuir">A<small>' + Math.round(l.fontSize) + '</small></button>' +
       '<button class="tb-ico' + (l.outline ? " on" : "") + '" data-action="toggle-outline" title="Negrito com contorno" aria-label="Negrito com contorno"><b>B</b></button>' +
@@ -5570,6 +5977,15 @@ function catEdit(l){
       (l.type === "audio" ? "Só áudio. Mantém tempo, duração e volume."
                           : "Foto ou vídeo. Mantém tempo, duração, keyframes e efeitos.") +
       '</p></div>';
+    if (l.type === "audio" || l.type === "video"){
+      h += '<div class="sec-title">Falas</div>' +
+        '<div class="row" style="margin:6px 0;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn primary" data-action="caption">Transcrever falas</button>' +
+        (l.type === "video" ? '<button class="btn" data-action="extract-audio">Extrair áudio</button>' : '') +
+        '</div>' +
+        '<p class="hint">Transcrever ouve o trecho desta camada e cria as legendas sincronizadas embaixo da tela, no grupo Legendas. ' +
+        (l.type === "video" ? "Extrair áudio baixa só o som do vídeo, com o corte e a velocidade dele." : "") + '</p>';
+    }
   }
   if (l.type === "video" || l.type === "audio"){
     h += '<div class="row" style="margin:10px 0"><button class="btn small" data-action="cat" data-cat="velocidade">' + icon("gauge",15) + 'Velocidade ' + (l.speed || 1).toFixed(2).replace(".",",") + 'x</button>' +
@@ -5676,7 +6092,7 @@ function animarTextoControls(l, fx){
     '<span class="at-end" style="right:5px;top:50%;transform:translateY(-50%)">→</span>' +
     '<span class="at-end" style="top:4px;left:50%;transform:translateX(-50%)">↑</span>' +
     '<span class="at-end" style="bottom:4px;left:50%;transform:translateX(-50%)">↓</span>' +
-    '<i class="at-dot" style="left:' + (50 + hz / 4) + '%;top:' + (50 + vt / 4) + '%"></i></div>' +
+    '<i class="at-dot" style="left:' + clamp(50 + hz / 4, 0, 100) + '%;top:' + clamp(50 + vt / 4, 0, 100) + '%"></i></div>' +
     '<div class="at-dir-kfs">' +
     '<div class="at-dir-kf"><span>H</span>' + atKfBtns(l, fx, "horizontal", q("horizontal")[1]) + '</div>' +
     '<div class="at-dir-kf"><span>V</span>' + atKfBtns(l, fx, "vertical", q("vertical")[1]) + '</div>' +
@@ -5716,9 +6132,9 @@ function fxPairPad(l, fx, cfg){
   function q(param){ return def.p.filter(function(x){ return x[0] === param; })[0]; }
   function val(param){ var d = q(param); return fx.p[param] == null ? d[5] : fx.p[param]; }
   var vx = val(cfg.px), vy = val(cfg.py);
-  var left = pairPos(vx, cfg.minx, cfg.maxx, cfg.cx) * 100;
-  var top = (cfg.invertY ? 1 - pairPos(vy, cfg.miny, cfg.maxy, cfg.cy)
-                         : pairPos(vy, cfg.miny, cfg.maxy, cfg.cy)) * 100;
+  var left = clamp(pairPos(vx, cfg.minx, cfg.maxx, cfg.cx), 0, 1) * 100;
+  var top = clamp(cfg.invertY ? 1 - pairPos(vy, cfg.miny, cfg.maxy, cfg.cy)
+                         : pairPos(vy, cfg.miny, cfg.maxy, cfg.cy), 0, 1) * 100;
   return '<div class="at-dir"><label>' + cfg.title +
     '<output class="at-dir-val">' + cfg.lx + ' ' + Math.round(vx) + cfg.unit + ' · ' + cfg.ly + ' ' + Math.round(vy) + cfg.unit + '</output></label>' +
     '<div class="at-dir-main">' +
@@ -5866,11 +6282,14 @@ function catVelocidade(l){
 /* extrair audio: baixa o trecho da camada como .mp3 (corte, velocidade e volume dela) */
 function extractAudio(l){
   var m = state.media.get(l.id);
-  if (!m || !m.url){ toast("Áudio ainda não carregado"); return; }
+  if (!m || !m.url){ toast(l.type === "video" ? "Vídeo ainda não carregado" : "Áudio ainda não carregado"); return; }
+  if (l.type === "video" && m.el && m.el.audioTracks && m.el.readyState >= 1 && m.el.audioTracks.length === 0){
+    toast("Este vídeo não tem trilha de áudio"); return;
+  }
   if (state.extracting){ toast("Já estou extraindo um áudio…"); return; }
   state.extracting = true;   /* pausa a otimizacao em segundo plano enquanto extrai */
   toast("Extraindo áudio…");
-  fetch(m.url).then(function(r){ return r.arrayBuffer(); }).then(function(buf){
+  (window.fetch ? window.fetch(m.url) : Promise.reject(new Error("sem fetch"))).then(function(r){ return r.arrayBuffer(); }).then(function(buf){
     var AC = window.AudioContext || window.webkitAudioContext;
     var ctx = new AC();
     return ctx.decodeAudioData(buf).then(function(decoded){
@@ -5896,7 +6315,10 @@ function extractAudio(l){
         try { ctx.close(); } catch(e){}
       });
     });
-  }).catch(function(){ toast("Não consegui extrair esse áudio"); })
+  }).catch(function(){
+    toast(l.type === "video" ? "Não consegui extrair — este vídeo pode não ter trilha de áudio"
+                             : "Não consegui extrair esse áudio");
+  })
     .then(function(){ state.extracting = false; });
 }
 
@@ -6036,7 +6458,7 @@ function echoSlider(l){
     '<p class="hint-line">No fim da camada o som não para seco: o finalzinho entra numa sala grande e a cauda de reverb decai por vários segundos, com o eco repetindo de fundo o número de vezes que você escolher. A marca listrada no fim do clipe mostra a cauda.</p>';
 }
 function catVolume(l, embedded){
-  if (l.type === "audio" && (state.fxParamSel !== "audioFade" || state.fxParamLayer !== l.id)){
+  if ((l.type === "audio" || l.type === "video") && (state.fxParamSel !== "audioFade" || state.fxParamLayer !== l.id)){
     state.fxParamSel = "audioFade"; state.fxParamLayer = l.id;
     requestAnimationFrame(function(){ renderTimeline(); });
   }
@@ -6055,7 +6477,7 @@ function catVolume(l, embedded){
 }
 var CAT_TITLES = { cor:"Cor e preenchimento", borda:"Borda e sombra", blend:"Homogeneização e opacidade",
   move:"Mover", edit:"Editar", efeitos:"Efeitos", velocidade:"Velocidade", volume:"Volume",
-  vincular:"Vincular camadas" };
+  vincular:"Vincular camadas", personagem:"Personagem" };
 /* passo dos números da régua: segundo a segundo quando cabe; no zoom pra
    fora espaça (2, 5, 10...) para os números não se encostarem */
 function rulerLabelStep(pps){
@@ -6131,6 +6553,7 @@ function sheetLayer(){
   else if (state.cat === "vincular") h += catVincular(l);
   else if (state.cat === "velocidade") h += catVelocidade(l);
   else if (state.cat === "volume") h += catVolume(l);
+  else if (state.cat === "personagem" && typeof catPersonagem === "function") h += catPersonagem(l);
   return h;
 }
 /* Rolagem da linha do tempo ao entrar/sair do pdc: dentro do pdc só a
@@ -6314,11 +6737,24 @@ function fitCanvas(){
   $("#app").style.setProperty("--stage-end", ($("header").offsetHeight + canvasH) + "px");
 }
 var LIST_KEY = "editor-de-video:lista", OLD_KEY = "editor-de-video:projeto";
+/* lista guardada antiga/corrompida (nome que não é texto, data inválida,
+   id repetido) quebrava a home inteira na ordenação e trancava o acesso
+   aos projetos: normaliza na leitura, sem tocar no que está certo */
+function cleanHomeList(a){
+  if (!Array.isArray(a)) return [];
+  var seen = {}, out = [];
+  a.forEach(function(x){
+    if (!x || typeof x.id !== "string" || !x.id || seen[x.id]) return;
+    seen[x.id] = 1;
+    out.push({ id:x.id,
+      name:(typeof x.name === "string" && x.name.trim()) ? x.name : "Sem nome",
+      updated:isFinite(x.updated) ? x.updated : 0 });
+  });
+  return out;
+}
 function listSaved(){
-  try {
-    var a = JSON.parse(localStorage.getItem(LIST_KEY) || "[]");
-    return Array.isArray(a) ? a.filter(function(x){ return x && typeof x.id === "string"; }) : [];
-  } catch(e){ return []; }
+  try { return cleanHomeList(JSON.parse(localStorage.getItem(LIST_KEY) || "[]")); }
+  catch(e){ return []; }
 }
 function writeList(a){ try { localStorage.setItem(LIST_KEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
 function pruneUnknownFx(proj){
@@ -6333,7 +6769,7 @@ function pruneUnknownFx(proj){
 }
 function openSaved(id){ try { var t = localStorage.getItem("editor-de-video:p:" + id); return t ? pruneUnknownFx(JSON.parse(t)) : null; } catch(e){ return null; } }
 function deleteSaved(id){
-  try { localStorage.removeItem("editor-de-video:p:" + id); localStorage.removeItem("editor-de-video:thumb:proj:" + id); } catch(e){}
+  try { localStorage.removeItem("editor-de-video:p:" + id); localStorage.removeItem("editor-de-video:thumb:proj:" + id); localStorage.removeItem("editor-de-video:cover:proj:" + id); } catch(e){}
   writeList(listSaved().filter(function(x){ return x.id !== id; }));
 }
 /* salva o projeto atual no aparelho (sem baixar nada) */
@@ -6375,7 +6811,7 @@ function saveProject(forceThumb){
   if (!project() || project().isExample) return true;
   layers().forEach(function(l){ delete l.muted; syncAudioFadeKeyframes(l); });
   var isTpl = !!state.templateId;
-  if (!isTpl && !state.projectId) state.projectId = "p" + Date.now().toString(36);
+  if (!isTpl && !state.projectId) state.projectId = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   var id = isTpl ? state.templateId : state.projectId;
   var key = (isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + id;
   var json;
@@ -6448,7 +6884,7 @@ function migrateOld(){
   try {
     var t = localStorage.getItem(OLD_KEY);
     if (t && !listSaved().length){
-      var id = "p" + Date.now().toString(36);
+      var id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       localStorage.setItem("editor-de-video:p:" + id, t);
       writeList([{ id: id, name: (JSON.parse(t).name || "Meu vídeo"), updated: Date.now() }]);
       localStorage.removeItem(OLD_KEY);
@@ -6464,19 +6900,19 @@ function fmtSheetTitle(){
 }
 var TPL_LIST_KEY = "editor-de-video:templates";
 function listTemplates(){
-  try {
-    var a = JSON.parse(localStorage.getItem(TPL_LIST_KEY) || "[]");
-    return Array.isArray(a) ? a.filter(function(x){ return x && typeof x.id === "string"; }) : [];
-  } catch(e){ return []; }
+  try { return cleanHomeList(JSON.parse(localStorage.getItem(TPL_LIST_KEY) || "[]")); }
+  catch(e){ return []; }
 }
 function writeTemplates(a){ try { localStorage.setItem(TPL_LIST_KEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
 function openTemplate(id){ try { var t = localStorage.getItem("editor-de-video:t:" + id); return t ? pruneUnknownFx(JSON.parse(t)) : null; } catch(e){ return null; } }
 function deleteTemplate(id){
-  try { localStorage.removeItem("editor-de-video:t:" + id); localStorage.removeItem("editor-de-video:thumb:tpl:" + id); } catch(e){}
+  try { localStorage.removeItem("editor-de-video:t:" + id); localStorage.removeItem("editor-de-video:thumb:tpl:" + id); localStorage.removeItem("editor-de-video:cover:tpl:" + id); } catch(e){}
   writeTemplates(listTemplates().filter(function(x){ return x.id !== id; }));
 }
 function addTemplate(name, json){
-  var id = "t" + Date.now().toString(36);
+  /* sufixo aleatorio: 2 templates no mesmo milissegundo geravam o
+     mesmo id e o 2o sobrescrevia o 1o (idem projeto/elemento) */
+  var id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   try { localStorage.setItem("editor-de-video:t:" + id, json); } catch(e){ toast("Sem espaço no aparelho para o template"); return false; }
   var list = listTemplates(); list.unshift({ id: id, name: name, updated: Date.now() }); writeTemplates(list);
   return id;
@@ -6488,8 +6924,13 @@ function saveCurrentAsTemplate(){
   try { copy = JSON.parse(JSON.stringify(project())); }
   catch(e){ toast("Não consegui copiar o projeto pra templates"); return false; }
   copy.isExample = false;
-  (copy.layers || []).forEach(function(cl){
-    if (cl.dataUrl && (cl.dataUrl.indexOf("blob:") === 0 || cl.mediaId)) cl.dataUrl = "";
+  (copy.layers || []).forEach(function(cl, ci){
+    var orig = layers()[ci];
+    /* mídia que não foi guardada no aparelho só existe no dataUrl: tirar
+       aqui fazia o template nascer sem a foto/vídeo, em silêncio */
+    if (cl.dataUrl && (cl.dataUrl.indexOf("blob:") === 0 ||
+        (cl.mediaId && orig && orig._mediaStored !== false && !orig._mediaMigrating)))
+      cl.dataUrl = "";
     delete cl._mediaStored; delete cl._mediaMissing; delete cl._mediaLoading; delete cl._mediaMigrating;
   });
   var base = (copy.name || "").trim() || "Meu vídeo";
@@ -6572,8 +7013,8 @@ function homeCard(p, kind){
     '</div></div>';
 }
 function homeFiltered(list){
-  var q = homeQuery.trim().toLowerCase();
-  var out = list.filter(function(p){ return !q || p.name.toLowerCase().indexOf(q) >= 0; });
+  var q = foldText(homeQuery.trim());
+  var out = list.filter(function(p){ return !q || foldText(p.name).indexOf(q) >= 0; });
   if (homeSort === "old") out.sort(function(a, b){ return a.updated - b.updated; });
   else if (homeSort === "az") out.sort(function(a, b){ return a.name.localeCompare(b.name, "pt-BR"); });
   else if (homeSort === "za") out.sort(function(a, b){ return b.name.localeCompare(a.name, "pt-BR"); });
@@ -6650,6 +7091,11 @@ function renderHome(){
   }
 }
 function renderAll(){
+  /* grupo do personagem sumiu (desfazer, desagrupar, excluir): a barra
+     Posar/Ossos desliga junto, senão fica sobre a prévia com botões mortos
+     e o toque na prévia continua roteado pro personagem que não existe */
+  if (typeof rigEdit !== "undefined" && rigEdit && !layerById(rigEdit.groupId) &&
+      typeof rigStop === "function") rigStop();
   sanearVinculos(); /* antes de salvar: vínculo quebrado não volta pro aparelho */
   ensureDuration();
   if (!$("#home").classList.contains("hidden")) return;
@@ -6784,6 +7230,8 @@ function cloneLayerSet(srcs, delta, keepExternal, suffixIds){
     if (idMap[src.parentId]) copy.parentId = idMap[src.parentId];
     else if (!keepExternal){ copy.parentId = null; copy.parentBase = null; }
     copy.rowWith = idMap[src.rowWith] || null;
+    if (copy.bone) copy.bone.parent = (src.bone && idMap[src.bone.parent]) ||
+      (keepExternal && src.bone ? (src.bone.parent || null) : null);
     if (copy.mask){
       if (idMap[copy.mask.src]) copy.mask.src = idMap[copy.mask.src];
       else if (!keepExternal) copy.mask = null;
@@ -6812,9 +7260,10 @@ function dupLayer(l){
   syncGroupBounds();
   return clones[0];
 }
-var BULK_DEFAULT = ["bulk-all","kf-copy","kf-paste","bulk-copy","bulk-paste","bulk-dup","bulk-del","bulk-trim-l","bulk-trim-r","bulk-ext-start","bulk-ext-end","grp-group","grp-ungroup","grp-mask-in","grp-mask-out","bulk-stagger"];
+var BULK_DEFAULT = ["bulk-all","kf-copy","kf-paste","bulk-copy","bulk-paste","bulk-dup","bulk-del","bulk-trim-l","bulk-trim-r","bulk-ext-start","bulk-pull-start","bulk-ext-end","bulk-pull-end","grp-group","grp-ungroup","grp-mask-in","grp-mask-out","bulk-stagger"];
 function bulkOrder(){
-  return loadOrder("bulk", "editor-de-video:ordem-ferramentas", BULK_DEFAULT);
+  return orderWithInserted("bulk", "editor-de-video:ordem-ferramentas", BULK_DEFAULT,
+    [["bulk-pull-start","bulk-ext-start"],["bulk-pull-end","bulk-ext-end"]]);
 }
 function openBulk(){
   var n = targetLayers().length;
@@ -6831,8 +7280,10 @@ function openBulk(){
     "bulk-del": b("bulk-del", "trash", "Excluir", !n, "danger"),
     "bulk-trim-l": b("bulk-trim-l", "trimL", "Aparar lateral esquerda", !n),
     "bulk-trim-r": b("bulk-trim-r", "trimR", "Aparar lateral direita", !n),
-    "bulk-ext-start": b("bulk-ext-start", "extendL", "Estender início até o playhead", !n),
-    "bulk-ext-end": b("bulk-ext-end", "extendR", "Estender fim até o playhead", !n),
+    "bulk-ext-start": b("bulk-ext-start", "extendL", "Estender início até a linha", !n),
+    "bulk-pull-start": b("bulk-pull-start", "pullL", "Puxar início pra linha", !n),
+    "bulk-ext-end": b("bulk-ext-end", "extendR", "Estender fim até a linha", !n),
+    "bulk-pull-end": b("bulk-pull-end", "pullR", "Puxar fim pra linha", !n),
     "grp-group": b("grp-group", "group", "Agrupar (mover e excluir juntas)", n < 2),
     "grp-ungroup": b("grp-ungroup", "ungroup", "Desagrupar", !targetLayers().some(function(l){ return l.groupId || l.type === "group"; })),
     "grp-mask-in": b("grp-mask-in", "maskIn", "Máscara: mostrar só dentro da camada de cima", n < 2),
@@ -6886,6 +7337,11 @@ function openStagger(){
   });
   var unitBase = units.map(function(u){ return u.map(function(x){ return x.start; }); });
   var unitMin = unitBase.map(function(b){ return Math.min.apply(null, b); });
+  /* vinculo da mesma linha de antes de abrir: arrastar pra cima da dona
+     solta o membro, mas voltar o atraso desfaz o movimento — sem restaurar
+     aqui, o membro ficava fora da linha mesmo com tudo de volta ao lugar */
+  var rowBase = {};
+  layers().forEach(function(x){ rowBase[x.id] = x.rowWith || null; });
   var inv = false, committed = false;
   openModal('<h2>Escalonar</h2><p>' + t.length + ' camadas marcadas. Arraste pra espalhar os inícios em escadinha.</p>' +
     '<div class="row" style="margin-top:14px;align-items:center;gap:10px"><span style="font-size:13px">Atraso</span>' +
@@ -6902,6 +7358,7 @@ function openStagger(){
       var delta = Math.max(base[i] + d * k, base[i] - unitMin[i]) - base[i];
       units[i].forEach(function(x, j){ x.start = unitBase[i][j] + delta; });
     });
+    layers().forEach(function(l){ if (l.id in rowBase) l.rowWith = rowBase[l.id]; });
     /* escalonar não pode sobrepor na mesma linha: quem encostou na dona
        ou em outra membro sai pra linha própria */
     layers().forEach(function(l){
@@ -6931,6 +7388,33 @@ function runListAction(name){
     if (!doneE && state.history.length > hBeforeE){ state.history.pop(); updateUndoBtns(); }
     state.selectedId = keepE; renderAll(); return;
   }
+  if (name === "bulk-pull-start" || name === "bulk-pull-end"){
+    /* puxa todas as marcadas pra linha, duração igual, um só desfazer;
+       filha de grupo marcado e membro de dona marcada já andam com a
+       unidade, não puxam de novo por cima */
+    var keepP = state.selectedId, sideP = name === "bulk-pull-start" ? "start" : "end", doneP = 0;
+    var hBeforeP = state.history.length;
+    commit(); state.noCommit = true;
+    try {
+      t.forEach(function(l){
+        var curP = l, skipP = false, guardP = {};
+        while (curP && curP.inGroup && !guardP[curP.id]){
+          guardP[curP.id] = 1;
+          if (t.some(function(o){ return o.id === curP.inGroup; })){ skipP = true; break; }
+          curP = layerById(curP.inGroup);
+        }
+        if (!skipP && l.rowWith && t.some(function(o){ return o.id === l.rowWith; })) skipP = true;
+        if (skipP) return;
+        state.selectedId = l.id; var beforeP = l.start;
+        pullToLine(sideP);
+        if (l.start !== beforeP) doneP++;
+      });
+    } finally { state.noCommit = false; }
+    if (!doneP && state.history.length > hBeforeP){ state.history.pop(); updateUndoBtns(); }
+    state.selectedId = keepP;
+    toast(doneP ? "Puxado pra linha em " + doneP + " camada(s)" : "Nada pra puxar nas camadas selecionadas");
+    renderAll(); return;
+  }
   if (name === "bulk-trim-l" || name === "bulk-trim-r"){
     /* apara todas as camadas marcadas (ou a aberta), uma a uma, no playhead */
     var keep = state.selectedId, side = name === "bulk-trim-l" ? "start" : "end", done = 0;
@@ -6938,11 +7422,13 @@ function runListAction(name){
     var hBefore = state.history.length;
     commit(); state.noCommit = true;
     try {
-      t.forEach(function(l){ state.selectedId = l.id; var before = l.start + "|" + l.duration; trimSelected(side); if (l.start + "|" + l.duration !== before) done++; });
+      t.forEach(function(l){
+        state.selectedId = l.id; var before = l.start + "|" + l.duration; trimSelected(side); if (l.start + "|" + l.duration !== before) done++;
+      });
     } finally { state.noCommit = false; }
     if (!done && state.history.length > hBefore){ state.history.pop(); updateUndoBtns(); }
     state.selectedId = keep;
-    toast(done ? "Aparado em " + done + " camada(s)" : "Coloque o playhead dentro das camadas selecionadas");
+    toast(done ? "Ajustado em " + done + " camada(s)" : "Nada pra ajustar nas camadas selecionadas");
     renderAll(); return;
   }
   if (name === "bulk-stagger"){ openStagger(); return; }
@@ -6971,7 +7457,50 @@ function runListAction(name){
     commit();
     alvos.forEach(function(l){
       l.keyframes = JSON.parse(JSON.stringify(clipKfs));
-      /* keyframe colado além do fim da camada ficava inalcançável */
+      /* keyframe colado além do fim da camada ficava inalcançável, e valor
+         de efeito que a camada não tem ficava órfão no keyframe colado */
+      var fxIds = {};
+      (l.fx || []).forEach(function(f){ fxIds[f.id] = 1; });
+      l.keyframes.forEach(function(k){
+        ["fx", "fxEase"].forEach(function(field){
+          if (!k[field]) return;
+          Object.keys(k[field]).forEach(function(key){
+            var cut = key.lastIndexOf("~");
+            var owner = cut > 0 ? key.slice(0, cut) : "";
+            if (owner !== "ef" && !fxIds[owner]) delete k[field][key];
+          });
+          if (!Object.keys(k[field]).length) delete k[field];
+        });
+      });
+      /* keyframe que era só do efeito que esta camada não tem virava
+         losango fantasma colado (sem efeito, sem movimento) */
+      l.keyframes = l.keyframes.filter(function(k){
+        return !(k.mv === "fx" && !(k.fx && Object.keys(k.fx).length));
+      });
+      /* colar em camada mais curta grampeava todos os keyframes de além
+         do fim no mesmo tempo do fim (dois losangos empilhados do mesmo
+         parâmetro, um inalcançável): o trecho que passa do fim vira um
+         keyframe de fronteira no fim, com o valor interpolado ali */
+      [0, l.duration].forEach(function(edge){
+        var fora = l.keyframes.some(function(k){
+          return edge === 0 ? k.t < -.001 : k.t > edge + .001;
+        });
+        if (!fora) return;
+        var tmp = { x:l.x, y:l.y, scale:l.scale, rotation:l.rotation,
+          opacity:l.opacity, keyframes:l.keyframes };
+        var borda = cutKeyframe(tmp, edge, edge);
+        l.keyframes = l.keyframes.filter(function(k){
+          return edge === 0 ? k.t >= -.001 : k.t <= edge + .001;
+        });
+        l.keyframes.forEach(function(k){ k.t = clamp(k.t, 0, l.duration); });
+        if (!borda) return;
+        var jaTem = l.keyframes.filter(function(k){
+          return Math.abs(k.t - edge) < .001 &&
+            (borda.mv === "fx" ? k.mv === "fx" : k.mv !== "fx");
+        })[0];
+        if (!jaTem) l.keyframes.push(borda);
+        else if (borda.fx && !jaTem.fx){ jaTem.fx = borda.fx; jaTem.fxEase = borda.fxEase; }
+      });
       l.keyframes.forEach(function(k){ k.t = clamp(k.t, 0, l.duration); });
       syncAudioFadeKeyframes(l);
     });
@@ -6992,7 +7521,14 @@ function runListAction(name){
     /* área de transferência guardada corrompida (entrada nula/sem tempo)
        quebrava o colar no meio */
     clip = clip.filter(function(c){
-      return c && typeof c === "object" && isFinite(c.start) && isFinite(c.duration);
+      /* tipo desconhecido quebrava a timeline (TYPE_META sem a entrada) e
+         duracao negativa/zero colava camada invisivel e invalida */
+      return c && typeof c === "object" && TYPE_META[c.type] &&
+        isFinite(c.start) && isFinite(c.duration) && c.duration > 0;
+    });
+    clip.forEach(function(c){
+      if (!Array.isArray(c.keyframes)) c.keyframes = [];
+      if (c.fx && !Array.isArray(c.fx)) c.fx = [];
     });
     if (!clip.length){ toast("Nada pra colar — a cópia guardada estava corrompida"); return; }
     commit();
@@ -7025,16 +7561,20 @@ function runListAction(name){
   }
   commit();
   if (name === "bulk-dup"){
-    var roots = t.filter(function(l){
-      var cur = l, seenUp = {};
-      while (cur && cur.inGroup && !seenUp[cur.id]){
-        seenUp[cur.id] = 1;
-        if (t.some(function(o){ return o.id === cur.inGroup; })) return false;
-        cur = layerById(cur.inGroup);
-      }
-      return true;
-    });
-    var made = roots.map(dupLayer);
+    /* duplicar cada marcada isolada deixava a cópia mascarada apontando
+       pra máscara original, a vinculada pro ponto nulo original e dona+
+       membro da mesma linha caíam em linhas separadas: o conjunto inteiro
+       (com filhas de grupo) clona junto e os vínculos internos remapeiam
+       pras cópias; vínculo pra fora do conjunto fica como no duplicar só */
+    var roots = rootLayers(t);
+    var srcs = collectWithKids(roots);
+    var minStart = Math.min.apply(null, srcs.map(function(x){ return x.start; }));
+    var clones = cloneLayerSet(srcs, clamp(.4, -minStart, 3600 - minStart), true,
+      roots.map(function(l){ return l.id; }));
+    var idx = Math.min.apply(null, roots.map(function(l){ return layers().indexOf(l); }));
+    clones.slice().reverse().forEach(function(c){ layers().splice(idx, 0, c); });
+    syncGroupBounds();
+    var made = roots.map(function(r){ return clones[srcs.indexOf(r)]; });
     state.multi = made.map(function(l){ return l.id; }); state.selectedId = made[0].id;
     markEdited(); renderAll(); return;
   }
@@ -7182,12 +7722,39 @@ function fxAtCut(l, rel){
     if (k.fx) Object.keys(k.fx).forEach(function(key){ keys[key] = 1; });
   });
   Object.keys(keys).forEach(function(key){
-    fx[key] = fxAnim(l, key, rel, 0); any = true;
     var pts = sortedKfs(l).filter(function(k){ return k.fx && typeof k.fx[key] === "number"; });
+    if (!pts.length) return; /* valor não numérico não interpola: não vira 0 no corte */
+    fx[key] = fxAnim(l, key, rel, 0); any = true;
     var seg = pts.filter(function(k){ return k.t <= rel; }).pop();
     if (seg && seg.fxEase && seg.fxEase[key]) fxEase[key] = seg.fxEase[key];
   });
   return any ? { fx:fx, fxEase:Object.keys(fxEase).length ? fxEase : undefined } : null;
+}
+/* keyframe da fronteira ao dividir/aparar: carrega só o que a camada já
+   tinha. Camada só com keyframe de efeito ganhava um de movimento que
+   prendia a posição; só com opacidade ganhava movimento/zoom/rotação
+   junto; e a curva do trecho cortado voltava pra "suave" */
+function cutKeyframe(l, rel, t){
+  var pAt = propsAt(l, rel), cutFx = fxAtCut(l, rel);
+  var tools = [], segEase = null;
+  sortedKfs(l).forEach(function(k){
+    if (k.fade || k.mv === "fx") return;
+    kfTools(l, k).forEach(function(tool){
+      if (tool !== "fx" && tools.indexOf(tool) < 0) tools.push(tool);
+    });
+    if (k.t <= rel + .001) segEase = k.easing;
+  });
+  if (!tools.length && !cutFx) return null;
+  var nk = kf(t, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, segEase || "suave");
+  if (cutFx){ nk.fx = JSON.parse(JSON.stringify(cutFx.fx)); nk.fxEase = cutFx.fxEase; }
+  if (!tools.length){ nk.mv = "fx"; nk.split = 1; }
+  else if (tools.length < 4){
+    nk.mv = tools[0];
+    nk.noTools = ["move", "scale", "rot", "op"].filter(function(x){
+      return tools.indexOf(x) < 0;
+    });
+  }
+  return nk;
 }
 function splitLayerAt(l, cut){
   var rel = cut - l.start;
@@ -7196,25 +7763,57 @@ function splitLayerAt(l, cut){
   second.start = cut;
   second.duration = l.duration - rel;
   second.offset = (l.offset || 0) + rel * (l.speed || 1);
-  if (l.keyframes.length){
-    var pAt = propsAt(l, rel), cutFx = fxAtCut(l, rel);
-    second.keyframes = l.keyframes.filter(function(k){ return k.t > rel; })
+  var realKfs = realKeyframes(l);
+  if (realKfs.length){
+    second.keyframes = realKfs.filter(function(k){ return k.t > rel; })
       .map(function(k){ var c = Object.assign({}, k); c.t = k.t - rel; return c; });
-    var kSecond = kf(0, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave");
-    if (cutFx){ kSecond.fx = JSON.parse(JSON.stringify(cutFx.fx)); kSecond.fxEase = cutFx.fxEase; }
-    second.keyframes.unshift(kSecond);
-    l.keyframes = l.keyframes.filter(function(k){ return k.t < rel; });
-    var kFirst = kf(rel, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave");
-    if (cutFx){ kFirst.fx = JSON.parse(JSON.stringify(cutFx.fx)); kFirst.fxEase = cutFx.fxEase; }
-    l.keyframes.push(kFirst);
+    var kSecond = cutKeyframe(l, rel, 0);
+    if (kSecond) second.keyframes.unshift(kSecond);
+    var kFirst = cutKeyframe(l, rel, rel);
+    l.keyframes = realKfs.filter(function(k){ return k.t < rel; });
+    if (kFirst) l.keyframes.push(kFirst);
+  } else {
+    /* só marcadores de fade: somem aqui e o sync abaixo recria os de cada
+       metade a partir dos valores de fade, sem losango fantasma no corte */
+    second.keyframes = []; l.keyframes = [];
   }
   l.duration = rel;
   /* fade é das pontas do clipe inteiro: a 1ª metade não ganha fade-out
-     nem a 2ª fade-in no corte (o volume mergulhava no meio) */
-  if (l.type === "audio"){
+     nem a 2ª fade-in no corte (o volume mergulhava no meio). O mesmo vale
+     pra transição visual e pros efeitos Surgir/Sumir: sem tirar, a camada
+     sumia e reaparecia no meio ao dividir um clipe com entrada/saída. */
+  if (l.transOut) l.transOut = { type:"none", dur:l.transOut.dur };
+  if (second.transIn) second.transIn = { type:"none", dur:second.transIn.dur };
+  [ [l, "fadeOut"], [second, "fadeIn"] ].forEach(function(par){
+    var half = par[0];
+    if (!Array.isArray(half.fx)) return;
+    var gone = half.fx.filter(function(f){ return f && f.kind === par[1]; })
+      .map(function(f){ return f.id; });
+    if (!gone.length) return;
+    half.fx = half.fx.filter(function(f){ return !f || f.kind !== par[1]; });
+    /* keyframe do efeito tirado não vira losango fantasma na metade */
+    (half.keyframes || []).forEach(function(k){
+      ["fx", "fxEase"].forEach(function(field){
+        if (!k[field]) return;
+        Object.keys(k[field]).forEach(function(key){
+          if (gone.indexOf(key.slice(0, key.lastIndexOf("~"))) >= 0) delete k[field][key];
+        });
+        if (!Object.keys(k[field]).length) delete k[field];
+      });
+    });
+    half.keyframes = (half.keyframes || []).filter(function(k){
+      return !(k.mv === "fx" && !(k.fx && Object.keys(k.fx).length));
+    });
+  });
+  if (l.type === "audio" || l.type === "video"){
     second.audioFadeIn = 0; l.audioFadeOut = 0;
     syncAudioFadeKeyframes(l); syncAudioFadeKeyframes(second);
   }
+  /* dividir a dona da mesma linha jogava a 2ª metade pra linha própria
+     (a timeline ganhava uma linha): ela entra como membro da mesma linha,
+     sem sobrepor ninguém porque é pedaço do trecho da dona */
+  if (!second.rowWith && layers().some(function(x){ return x.rowWith === l.id; }))
+    second.rowWith = l.id;
   cloneMediaFor(l, second);
   layers().splice(layers().indexOf(l), 0, second);
   syncGroupBounds();
@@ -7300,58 +7899,82 @@ function extendSelected(side){
   syncGroupBounds();
   ensureDuration(); markEdited(); renderAll(); drawFrame();
 }
+/* unidade que anda junto ao puxar: grupo leva as filhas, dona da mesma
+   linha leva as membros (e as filhas delas) */
+function pullUnit(l){
+  var unit = collectWithKids([l]), seen = {};
+  unit.forEach(function(x){ seen[x.id] = 1; });
+  var changed = true;
+  while (changed){
+    changed = false;
+    layers().forEach(function(x){
+      if (!seen[x.id] && x.rowWith && seen[x.rowWith]){
+        collectWithKids([x]).forEach(function(y){
+          if (!seen[y.id]){ seen[y.id] = 1; unit.push(y); }
+        });
+        changed = true;
+      }
+    });
+  }
+  return unit;
+}
+/* quanto a camada anda pra encostar a borda na linha vertical, sem
+   expandir e sem gerar tempo negativo (para no 0) */
+function pullDelta(l, side){
+  var d = side === "start" ? state.time - l.start
+    : state.time - (l.start + l.duration);
+  var minStart = Math.min.apply(null, pullUnit(l).map(function(x){ return x.start; }));
+  return Math.max(d, -minStart);
+}
+function pullToLine(side){
+  var l = selected(); if (!l) return false;
+  var d = pullDelta(l, side);
+  if (Math.abs(d) < .001) return false;
+  commit();
+  pullUnit(l).forEach(function(x){ x.start += d; });
+  /* membro puxada pra cima da dona sai pra linha própria, como no resto */
+  resolveRowOverlaps();
+  syncGroupBounds();
+  ensureDuration(); markEdited(); renderAll(); drawFrame();
+  if (!state.noCommit) toast(side === "start"
+    ? "Início encostado na linha em " + fmtClock(l.start)
+    : "Fim encostado na linha em " + fmtClock(l.start + l.duration));
+  return true;
+}
 function trimSelected(side){
   var l = selected(); if (!l) return;
+  var rel = state.time - l.start;
+  /* aparar só dentro do clipe; fora dele quem age são os botões
+     Estender e Puxar do mesmo sentido, lado a lado */
+  var canTrim = side === "start"
+    ? (rel > .08 && rel < l.duration - .05)
+    : (rel > .05 && rel < l.duration - .08);
+  if (!canTrim) return;
   if (l.type === "group"){
     if (!state.noCommit) toast("Grupo acompanha as camadas de dentro — apare as filhas");
     return;
   }
-  var rel = state.time - l.start;
   if (side === "start"){
-    if (rel < -.05){ /* playhead antes do clipe: estende o início até ele */
-      var dExt = l.start - state.time;
-      /* sem midia antes do inicio nao estende (o aparar estendia pra dentro do nada) */
-      if (l.type === "video" || l.type === "audio")
-        dExt = Math.min(dExt, (l.offset || 0) / (l.speed || 1));
-      if (dExt <= .01){ toast("Sem mídia antes do início desta camada"); return; }
-      commit();
-      l.keyframes.forEach(function(k){ k.t += dExt; });
-      l.offset = Math.max(0, (l.offset || 0) - dExt * (l.speed || 1));
-      l.duration += dExt; l.start -= dExt;
-      syncGroupBounds();
-      markEdited(); renderAll(); toast("Início estendido até " + fmtClock(state.time)); return;
-    }
-    if (rel < .08 || rel > l.duration - .05){ toast("Coloque o playhead dentro do clipe para aparar o início"); return; }
     commit();
-    if (l.keyframes.length){
-      var pAt = propsAt(l, rel), cutFx = fxAtCut(l, rel);
-      l.keyframes = l.keyframes.filter(function(k){ return k.t > rel; })
+    var realKfsStart = realKeyframes(l);
+    if (realKfsStart.length){
+      var kTrim = cutKeyframe(l, rel, 0);
+      l.keyframes = realKfsStart.filter(function(k){ return k.t > rel; })
         .map(function(k){ var c = Object.assign({}, k); c.t = k.t - rel; return c; });
-      var kTrim = kf(0, pAt.x, pAt.y, pAt.scale, pAt.rotation, pAt.opacity, "suave");
-      if (cutFx){ kTrim.fx = cutFx.fx; kTrim.fxEase = cutFx.fxEase; }
-      l.keyframes.unshift(kTrim);
-    }
+      if (kTrim) l.keyframes.unshift(kTrim);
+    } else l.keyframes = []; /* só fade: marcadores voltam no render, sem fantasma */
     l.offset = (l.offset || 0) + rel * (l.speed || 1);
     l.start = state.time;
     l.duration = l.duration - rel;
     toast("Início aparado em " + fmtClock(state.time));
   } else {
-    if (rel > l.duration + .05){ /* playhead depois do clipe: estende o fim até ele */
-      var maxRel = mediaMaxDur(l);
-      if (maxRel && maxRel <= l.duration + .01){ toast("Sem mídia depois do fim desta camada"); return; }
-      commit(); l.duration = maxRel ? Math.min(rel, maxRel) : rel;
-      syncGroupBounds();
-      markEdited(); renderAll(); toast("Fim estendido até " + fmtClock(state.time)); return;
-    }
-    if (rel < .05 || rel > l.duration - .08){ toast("Coloque o playhead dentro do clipe para aparar o fim"); return; }
     commit();
-    if (l.keyframes.length){
-      var pEnd = propsAt(l, rel), cutFxEnd = fxAtCut(l, rel);
-      l.keyframes = l.keyframes.filter(function(k){ return k.t < rel; });
-      var kTrimEnd = kf(rel, pEnd.x, pEnd.y, pEnd.scale, pEnd.rotation, pEnd.opacity, "suave");
-      if (cutFxEnd){ kTrimEnd.fx = cutFxEnd.fx; kTrimEnd.fxEase = cutFxEnd.fxEase; }
-      l.keyframes.push(kTrimEnd);
-    }
+    var realKfsEnd = realKeyframes(l);
+    if (realKfsEnd.length){
+      var kTrimEnd = cutKeyframe(l, rel, rel);
+      l.keyframes = realKfsEnd.filter(function(k){ return k.t < rel; });
+      if (kTrimEnd) l.keyframes.push(kTrimEnd);
+    } else l.keyframes = []; /* só fade: marcadores voltam no render, sem fantasma */
     l.duration = rel;
     toast("Fim aparado em " + fmtClock(state.time));
   }
@@ -7530,7 +8153,13 @@ function applyPreset(name){
   var d = l.duration, e = Math.min(.8, d * .35);
   var K = [];
   if (name === "subir") K = [kf(0,p.x,p.y+.28,p.scale,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
-  else if (name === "zoom") K = [kf(0,p.x,p.y,p.scale*.25,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale*1.06,p.rotation,p.opacity,"suave"), kf(Math.min(d,e+.25),p.x,p.y,p.scale,p.rotation,p.opacity,"suave") /* camada curta: o assentamento do zoom caía depois do fim do clipe */, kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
+  else if (name === "zoom"){
+    K = [kf(0,p.x,p.y,p.scale*.25,p.rotation,0,"entrada"), kf(e,p.x,p.y,p.scale*1.06,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
+    /* assentamento (volta ao tamanho certo e segura até o fim) só se couber
+       antes do fim: em clipe curto ele caía no mesmo tempo do keyframe final
+       e nasciam dois losangos empilhados do mesmo parâmetro no canto */
+    if (e + .25 < d - .01) K.splice(2, 0, kf(e + .25,p.x,p.y,p.scale,p.rotation,p.opacity,"suave"));
+  }
   else if (name === "quique") K = [kf(0,p.x,p.y-.4,p.scale,p.rotation,0,"quique"), kf(Math.min(1.1,d*.5),p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation,p.opacity,"suave")];
   else if (name === "girar") K = [kf(0,p.x,p.y,p.scale,p.rotation-180,0,"entrada"), kf(Math.min(1,d*.5),p.x,p.y,p.scale,p.rotation,p.opacity,"suave"), kf(d,p.x,p.y,p.scale,p.rotation+360,p.opacity,"suave")];
   else if (name === "flutuar"){
@@ -7853,6 +8482,15 @@ function sanitizeLayer(raw){
   l._rawMaskSrc = (raw.mask && typeof raw.mask === "object") ? safeStr(raw.mask.src, 80) : "";
   l._rawMaskMode = (raw.mask && raw.mask.mode === "out") ? "out" : "in";
   l.flipH = raw.flipH === true; l.flipV = raw.flipV === true;
+  l.rig = (type === "group" && raw.rig && typeof raw.rig === "object") ? { v:1 } : undefined;
+  l.bone = (raw.bone && typeof raw.bone === "object" && type !== "group" && type !== "audio" && type !== "fxlayer") ? {
+    bend: raw.bone.bend === -1 ? -1 : 1,
+    tx: safeNum(raw.bone.tx, 1, -2, 2), ty: safeNum(raw.bone.ty, 0, -2, 2),
+    rest: (raw.bone.rest && typeof raw.bone.rest === "object") ? {
+      x: safeNum(raw.bone.rest.x, l.x, -.5, 1.5), y: safeNum(raw.bone.rest.y, l.y, -.5, 1.5),
+      rotation: safeNum(raw.bone.rest.rotation, l.rotation, -720, 720),
+      scale: safeNum(raw.bone.rest.scale, l.scale, .02, 1000) } : null } : undefined;
+  l._rawBoneParent = (raw.bone && typeof raw.bone === "object") ? safeStr(raw.bone.parent, 80) : "";
   if (raw.anchors && typeof raw.anchors === "object"){
     l.anchors = {};
     ["move","scale","rot"].forEach(function(tool){
@@ -7882,23 +8520,29 @@ function sanitizeLayer(raw){
                dur: safeNum(tr.dur, .5, .05, 3) };
   });
   var fxIdMap = {};
-  l.fx = (Array.isArray(raw.fx) ? raw.fx.slice(0, 40) : [])
+  l.fx = (Array.isArray(raw.fx) ? raw.fx.slice(0, 100) : [])
     .filter(function(f){ return f && typeof f === "object" && FX[f.kind]; })
     .map(function(f){
       var nid = uid();
       if (typeof f.id === "string" && f.id) fxIdMap[f.id] = nid;
       var params = {};
       FX[f.kind].p.forEach(function(q){
+        /* a faixa do slider nao e teto do projeto: preset de titulo usa
+           horizontal +-220 (slider +-200) e o exemplo sy:900 (slider 300);
+           cortar na faixa mudava o projeto ao importar/salvar e reabrir.
+           Parametro de escolha (q[7]) continua na faixa exata. */
+        var span = Math.abs(q[3] - q[2]);
         params[q[0]] = typeof q[5] === "string"
           ? safeColor(f.p && f.p[q[0]], q[5])
-          : safeNum(f.p && f.p[q[0]], q[5], q[2], q[3]);
+          : safeNum(f.p && f.p[q[0]], q[5],
+              q[7] ? q[2] : q[2] - span * 3, q[7] ? q[3] : q[3] + span * 3);
       });
       return { id: nid, kind: f.kind, p: params, open: false };
     });
   function remapFxKeys(obj, keep){
     if (!obj || typeof obj !== "object") return undefined;
     var out = {};
-    Object.keys(obj).slice(0, 60).forEach(function(key){
+    Object.keys(obj).slice(0, 200).forEach(function(key){
       var cut = key.lastIndexOf("~");
       var oldId = cut > 0 ? key.slice(0, cut) : "";
       if (!keep(obj[key])) return;
@@ -7911,7 +8555,7 @@ function sanitizeLayer(raw){
     });
     return Object.keys(out).length ? out : undefined;
   }
-  l.keyframes = (Array.isArray(raw.keyframes) ? raw.keyframes.slice(0, 200) : [])
+  l.keyframes = (Array.isArray(raw.keyframes) ? raw.keyframes.slice(0, 1000) : [])
     .filter(function(k){ return k && typeof k === "object"; })
     .map(function(k){
       return { t: safeNum(k.t, 0, 0, l.duration), x: safeNum(k.x, .5, -.5, 1.5), /* keyframe além do fim do clipe ficava inalcançável */
@@ -7926,7 +8570,8 @@ function sanitizeLayer(raw){
           ? k.noTools.filter(function(t){ return ["move","scale","rot","op"].indexOf(t) >= 0; }) : undefined,
         fx: remapFxKeys(k.fx, function(v){ return typeof v === "number" && isFinite(v); }),
         fxEase: remapFxKeys(k.fxEase, function(v){ return isEase(v); }) };
-    });
+    })
+    .filter(function(k){ return !(k.mv === "fx" && !(k.fx && Object.keys(k.fx).length)); });
   syncAudioFadeKeyframes(l);
   return l;
 }
@@ -7947,6 +8592,16 @@ function remapImportedLinks(layersList, idMap){
     delete l._rawId; delete l._rawParentId; delete l._rawInGroup;
     delete l._rawRowWith; delete l._rawMaskSrc; delete l._rawMaskMode;
   });
+  /* osso do personagem numa segunda passada: o pai pode vir depois da
+     filha na lista e o inGroup dele ainda nao estava traduzido */
+  layersList.forEach(function(l){
+    if (l.bone){
+      var bp = l._rawBoneParent ? idMap[l._rawBoneParent] : null;
+      l.bone.parent = (bp && bp.bone && bp !== l &&
+        (bp.inGroup || null) === (l.inGroup || null)) ? bp.id : null;
+    }
+    delete l._rawBoneParent;
+  });
 }
 function sanitizeProject(raw){
   var p = blankProject();
@@ -7958,16 +8613,21 @@ function sanitizeProject(raw){
   p.bg2 = safeColor(raw.bg2, "");
   p.isExample = false;
   p.workSeconds = Math.floor(safeNum(raw.workSeconds, 0, 0, 100000000));
-  p.markers = (Array.isArray(raw.markers) ? raw.markers.slice(0, 200) : [])
+  p.markers = (Array.isArray(raw.markers) ? raw.markers.slice(0, 1000) : [])
     .map(function(m){ return safeNum(m, -1, 0, 3600); })
     .filter(function(m){ return m >= 0; })
     .sort(function(a,b){ return a-b; })
     .filter(function(m, i, a){ return i === 0 || m - a[i - 1] > .001; }); /* marcação duplicada importava em dobro */
-  p.beatMarkers = (Array.isArray(raw.beatMarkers) ? raw.beatMarkers.slice(0, 200) : [])
+  p.beatMarkers = (Array.isArray(raw.beatMarkers) ? raw.beatMarkers.slice(0, 1000) : [])
     .map(function(m){ return safeNum(m, -1, 0, 3600); })
     .filter(function(m){ return m >= 0 && p.markers.indexOf(m) >= 0; });
   var seen = {};
-  p.layers = (Array.isArray(raw.layers) ? raw.layers.slice(0, 80) : []).map(function(rawLayer){
+  /* tetos antigos (80 camadas/200 keyframes) cortavam projeto grande em
+     silêncio na importação — legenda automática gera camada por fala e
+     passa fácil disso; entrada nula/lixo virava texto fantasma */
+  p.layers = (Array.isArray(raw.layers) ? raw.layers.filter(function(x){
+    return x && typeof x === "object" && !Array.isArray(x);
+  }).slice(0, 400) : []).map(function(rawLayer){
     var l = sanitizeLayer(rawLayer);
     if (seen[l.id]) l.id = uid();
     seen[l.id] = true;
@@ -7983,7 +8643,7 @@ function sanitizeProject(raw){
   while (pruned){
     pruned = false;
     var emptyIds = p.layers.filter(function(g){
-      return g.type === "group" && !p.layers.some(function(x){ return x.inGroup === g.id; });
+      return g.type === "group" && !g.rig && !p.layers.some(function(x){ return x.inGroup === g.id; });
     }).map(function(g){ return g.id; });
     if (!emptyIds.length) break;
     p.layers.forEach(function(x){
@@ -8007,15 +8667,42 @@ function sanitizeProject(raw){
 /* ler ZIP (store; deflate via DecompressionStream quando houver) pra
    importar o ZIP do "baixar todos" de volta */
 function readZipEntries(buf){
-  var dv = new DataView(buf), u8 = new Uint8Array(buf), entries = [], off = 0;
-  while (off + 30 <= u8.length && dv.getUint32(off, true) === 0x04034b50){
-    var method = dv.getUint16(off + 8, true);
-    var compSize = dv.getUint32(off + 18, true);
-    var nameLen = dv.getUint16(off + 26, true), extraLen = dv.getUint16(off + 28, true);
-    var name = new TextDecoder().decode(u8.slice(off + 30, off + 30 + nameLen));
-    var dataStart = off + 30 + nameLen + extraLen;
+  var dv = new DataView(buf), u8 = new Uint8Array(buf), entries = [];
+  /* diretorio central primeiro: ZIP gerado em fluxo (data descriptor)
+     grava tamanho 0 no cabecalho local e o tamanho real so aparece no
+     diretorio central — ler so o local importava zero projetos */
+  var eocd = -1;
+  for (var i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--){
+    if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd >= 0){
+    var count = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true);
+    for (var n = 0; n < count && off + 46 <= u8.length &&
+         dv.getUint32(off, true) === 0x02014b50; n++){
+      var methodC = dv.getUint16(off + 10, true);
+      var compC = dv.getUint32(off + 20, true);
+      var nameLenC = dv.getUint16(off + 28, true), extraLenC = dv.getUint16(off + 30, true),
+          commentLenC = dv.getUint16(off + 32, true), localOff = dv.getUint32(off + 42, true);
+      var nameC = new TextDecoder().decode(u8.slice(off + 46, off + 46 + nameLenC));
+      if (localOff + 30 <= u8.length && dv.getUint32(localOff, true) === 0x04034b50){
+        var dataStartC = localOff + 30 + dv.getUint16(localOff + 26, true) +
+                         dv.getUint16(localOff + 28, true);
+        entries.push({ name: nameC, method: methodC,
+                       data: u8.slice(dataStartC, dataStartC + compC) });
+      }
+      off += 46 + nameLenC + extraLenC + commentLenC;
+    }
+    if (entries.length) return entries;
+  }
+  var offL = 0;
+  while (offL + 30 <= u8.length && dv.getUint32(offL, true) === 0x04034b50){
+    var method = dv.getUint16(offL + 8, true);
+    var compSize = dv.getUint32(offL + 18, true);
+    var nameLen = dv.getUint16(offL + 26, true), extraLen = dv.getUint16(offL + 28, true);
+    var name = new TextDecoder().decode(u8.slice(offL + 30, offL + 30 + nameLen));
+    var dataStart = offL + 30 + nameLen + extraLen;
     entries.push({ name: name, method: method, data: u8.slice(dataStart, dataStart + compSize) });
-    off = dataStart + compSize;
+    offL = dataStart + compSize;
   }
   return entries;
 }
@@ -8105,8 +8792,18 @@ function confirmModal(title, text, okLabel, cb){
     '<button class="btn danger" data-modal="ok">' + okLabel + '</button></div>');
 }
 $("#modalBack").addEventListener("click", function(e){
-  if (e.target === this && !state.exporting){ if (renameTarget) applyRenameCard(); closeModal(); }
+  if (e.target === this && !state.exporting){
+    if (typeof captionJob !== "undefined" && captionJob){ cancelCaption(); return; }
+    if (renameTarget) applyRenameCard(); closeModal();
+  }
   var rb = e.target.closest("[data-modal]");
+  if (rb && rb.dataset.modal === "caption-cancel"){ cancelCaption(); return; }
+  if (rb && rb.dataset.modal === "caption-mic"){
+    var capL = captionJob && captionJob.layer;
+    captionJob = null; closeModal();
+    if (capL) startCaption(capL, true);
+    return;
+  }
   if (rb && rb.dataset.modal === "rename-save"){ applyRenameCard(); closeModal(); return; }
   if (rb && rb.dataset.modal === "rename-cancel"){ renameTarget = null; closeModal(); return; }
   if (rb && rb.dataset.modal === "rename-layer-save"){ applyRenameLayer(); closeModal(); return; }
@@ -8420,7 +9117,7 @@ function exportDuration(){
 var AUDIO_CFG = { codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
 function needsAudio(){
   return layers().some(function(l){
-    return (l.type === "audio" || l.type === "video") && state.media.has(l.id);
+    return (l.type === "audio" || l.type === "video") && l.visible && state.media.has(l.id);
   });
 }
 async function audioSupported(){
@@ -8434,7 +9131,7 @@ async function renderAudioMix(dur){
   var SR = 48000, frames = Math.max(1, Math.ceil(dur * SR));
   var off = new AC(2, frames, SR), placed = 0;
   var list = layers().filter(function(l){
-    return (l.type === "audio" || l.type === "video") && state.media.has(l.id);
+    return (l.type === "audio" || l.type === "video") && l.visible && state.media.has(l.id);
   });
   for (var i = 0; i < list.length; i++){
     var l = list[i], m = state.media.get(l.id);
@@ -8450,7 +9147,7 @@ async function renderAudioMix(dur){
     applyAudioFadeCurve(g, l, Math.max(0, l.start),
       Math.max(.01, Math.min(l.duration, dur - l.start)), l.volume == null ? 1 : l.volume);
     src.connect(g); g.connect(off.destination);
-    if (l.type === "audio") connectEchoFinal(off, g, off.destination, l,
+    connectEchoFinal(off, g, off.destination, l,
       Math.max(0, l.start), Math.max(.01, Math.min(l.duration, dur - l.start)));
     src.start(Math.max(0, l.start), Math.max(0, l.offset || 0));
     src.stop(Math.min(dur, l.start + l.duration));
@@ -8859,6 +9556,7 @@ canvas.addEventListener("dblclick", function(){
 canvas.addEventListener("pointerdown", function(e){
   canvas.setPointerCapture(e.pointerId);
   if (vecEdit){ vecPointerDown(e); return; }
+  if (typeof rigEdit !== "undefined" && rigEdit){ rigPointerDown(e); return; }
   pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
   var pt = canvasPoint(e);
   if (pointers.size === 2 && selected() && !selected().locked){
@@ -8886,6 +9584,7 @@ canvas.addEventListener("pointerdown", function(e){
 });
 canvas.addEventListener("pointermove", function(e){
   if (vecEdit){ vecPointerMove(e); return; }
+  if (typeof rigEdit !== "undefined" && rigEdit){ rigPointerMove(e); return; }
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
   if (!dragState) return;
@@ -8938,6 +9637,7 @@ canvas.addEventListener("pointermove", function(e){
 });
 function endPointer(e){
   if (vecEdit){ vecEdit.drag = null; return; }
+  if (typeof rigEdit !== "undefined" && rigEdit){ rigPointerUp(e); return; }
   pointers.delete(e.pointerId);
   if (pointers.size > 0) return;
   snapGuides = [];
@@ -10085,14 +10785,14 @@ panelBody.addEventListener("click", function(e){
       break;
     }
     case "close-sheet": closeSheet(state.sheet === "layer"); break;
-    case "back-cat": state.cat = (state.cat && state.cat.indexOf("fxc-") === 0) ? "efeitos" : null; renderSheet(); panelBody.scrollTop = 0; break;
+    case "back-cat": stopTranscribe(); state.cat = (state.cat && state.cat.indexOf("fxc-") === 0) ? "efeitos" : null; renderSheet(); panelBody.scrollTop = 0; break;
     case "fx-color-open":
       state.fxColorOpen = state.fxColorOpen === btn.dataset.fxid ? null : btn.dataset.fxid;
       renderSheet(); break;
     case "fx-remove": {
       if (!l) break;
       commit();
-      l.fx = (l.fx || []).filter(function(x){ return x.id !== btn.dataset.fxid; });
+      removeLayerFx(l, btn.dataset.fxid);
       markEdited(); renderSheet(); renderTimeline(); drawFrame(); toast("Efeito removido");
       break;
     }
@@ -10122,7 +10822,7 @@ panelBody.addEventListener("click", function(e){
         [[0, 0], [Math.min(1, l.duration), 100]].forEach(function(par){
           var ppP = propsAt(l, par[0]);
           var nkP = kf(par[0], ppP.x, ppP.y, ppP.scale, ppP.rotation, ppP.opacity, "suave");
-          nkP.fx = {}; nkP.fx[progKey] = par[1];
+          nkP.mv = "fx"; nkP.split = 1; nkP.fx = {}; nkP.fx[progKey] = par[1];
           l.keyframes.push(nkP);
         });
         state.fxParamSel = progKey; state.fxParamLayer = l.id;
@@ -10136,7 +10836,7 @@ panelBody.addEventListener("click", function(e){
         [[0, 0], [Math.min(1, l.duration), 100]].forEach(function(par){
           var ppF = propsAt(l, par[0]);
           var nkF = kf(par[0], ppF.x, ppF.y, ppF.scale, ppF.rotation, ppF.opacity, "suave");
-          nkF.fx = {}; nkF.fx[faseKey] = par[1];
+          nkF.mv = "fx"; nkF.split = 1; nkF.fx = {}; nkF.fx[faseKey] = par[1];
           l.keyframes.push(nkF);
         });
         state.fxParamSel = faseKey; state.fxParamLayer = l.id;
@@ -10155,7 +10855,7 @@ panelBody.addEventListener("click", function(e){
       markEdited(); renderSheet(); drawFrame();
       break;
     }
-    case "cat": state.cat = btn.dataset.cat; renderSheet(); panelBody.scrollTop = 0; break;
+    case "cat": stopTranscribe(); state.cat = btn.dataset.cat; renderSheet(); panelBody.scrollTop = 0; break;
     case "mv-tool":
       state.mvTool = btn.dataset.tool;
       state.anchorTool = btn.dataset.tool;
@@ -10197,6 +10897,8 @@ panelBody.addEventListener("click", function(e){
     case "bulk-tools": openBulk(); break;
     case "extend-start": extendSelected("start"); break;
     case "extend-end": extendSelected("end"); break;
+    case "pull-start": pullToLine("start"); break;
+    case "pull-end": pullToLine("end"); break;
     case "speed-preset": setSpeed(l, parseFloat(btn.dataset.speed)); break;
     case "blend": if (l){ commit(); l.blend = btn.dataset.blend; markEdited(); renderAll(); } break;
     case "tint-off": if (l){ commit(); l.tintAlpha = 0; markEdited(); renderAll(); } break;
@@ -10256,6 +10958,7 @@ panelBody.addEventListener("click", function(e){
       detectBeats(l, state.lastBeatLevel);
     } break;
     case "extract-audio": if (l) extractAudio(l); break;
+    case "caption": if (l) startCaption(l, false); break;
     case "beats-clear": {
       commit();
       var olds = project().beatMarkers || [];
@@ -10453,7 +11156,10 @@ function endMv(){
 panelBody.addEventListener("dblclick", function(e){
   var z = e.target.closest('[data-mv="anchor"]'), l = selected();
   if (!z || !l) return;
-  commit(); setAnchor(l, 0, 0); markEdited(); renderSheet(); drawFrame();
+  commit(); setAnchor(l, 0, 0);
+  l.anchors = l.anchors || {};
+  l.anchors[state.anchorTool || "move"] = [0, 0];
+  markEdited(); renderSheet(); drawFrame();
   toast("Âncora de volta ao centro");
 });
 document.addEventListener("pointerup", endMv);
@@ -10545,6 +11251,8 @@ function grPoint(svg, e){
 panelBody.addEventListener("pointerdown", function(e){
   var svg = e.target.closest("#grSvg"), l = selected();
   if (!svg || !l || !l.keyframes[state.mvKf]) return;
+  var curEase = l.keyframes[state.mvKf].easing;
+  if (!(typeof curEase === "string" && (curEase.indexOf("bez:") === 0 || BEZ_PRESET[curEase]))) return;
   e.preventDefault();
   try { svg.setPointerCapture(e.pointerId); } catch(err){}
   commit();
@@ -10755,7 +11463,7 @@ function endFxSwipe(canRemove){
   fxSwipeSuppressUntil = Date.now() + 350;
   if (canRemove && sw.dx < -60){
     var l = selected();
-    if (l){ commit(); l.fx = (l.fx || []).filter(function(x){ return x.id !== sw.id; }); markEdited(); renderSheet(); drawFrame(); toast("Efeito removido"); }
+    if (l){ commit(); removeLayerFx(l, sw.id); markEdited(); renderSheet(); drawFrame(); toast("Efeito removido"); }
   }
 }
 document.addEventListener("pointerup", function(){ endFxSwipe(true); });
@@ -11256,9 +11964,20 @@ function duplicateHomeCard(kind, id){
   try { copy = JSON.parse(raw); }
   catch(e){ toast("Esse projeto está corrompido e não dá pra duplicar"); return; }
   copy.name = (src.name || "Meu vídeo") + " cópia";
-  var nid = (isTpl ? "t" : "p") + Date.now().toString(36);
+  /* sufixo aleatorio igual ao da importacao: duplicar 2x no mesmo
+     milissegundo gerava o mesmo id e a 2a copia sobrescrevia a 1a */
+  var nid = (isTpl ? "t" : "p") + Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 6);
   try { localStorage.setItem((isTpl ? "editor-de-video:t:" : "editor-de-video:p:") + nid, JSON.stringify(copy)); }
   catch(e){ toast("Sem espaço no aparelho para duplicar"); return; }
+  /* previa e capa acompanham a copia: sem isso o card duplicado nascia
+     sem imagem e a capa definida sumia na copia */
+  try {
+    ["thumb", "cover"].forEach(function(what){
+      var img = localStorage.getItem("editor-de-video:" + what + ":" + kind + ":" + id);
+      if (img) localStorage.setItem("editor-de-video:" + what + ":" + kind + ":" + nid, img);
+    });
+  } catch(e){}
   list.unshift({ id: nid, name: copy.name, updated: Date.now() });
   if (isTpl) writeTemplates(list); else writeList(list);
   renderHome(); toast(isTpl ? "Template duplicado" : "Projeto duplicado");
@@ -11407,7 +12126,7 @@ $("#home").addEventListener("click", function(e){
     state.project = blankProject(); state.project.format = c.dataset.fmt; state.projectId = null;
     if (creatingTemplate){
       state.project.name = "Novo template";
-      state.templateId = "t" + Date.now().toString(36);
+      state.templateId = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       creatingTemplate = false;
       startEditor();
       toast("Editando o template — ele salva sozinho");
@@ -11419,6 +12138,7 @@ $("#home").addEventListener("click", function(e){
   if (e.target.closest("#homeExample")){ state.project = exampleProject(); state.projectId = null; state.templateId = null; startEditor(); }
 });
 function startEditor(){
+  if (typeof rigStop === "function") rigStop(); /* modo Posar não vaza de um projeto pro outro */
   state._exampleFingerprint = (state.project && state.project.isExample)
     ? projectFingerprint(state.project) : null;
   $("#home").classList.add("hidden");
@@ -11558,6 +12278,9 @@ $("#fabSettings").addEventListener("click", function(){
 });
 $("#homeBtn").innerHTML = icon("back", 23);
 $("#homeBtn").addEventListener("click", function(){
+  if (typeof rigStop === "function") rigStop();
+  if (typeof stopTranscribe === "function") stopTranscribe();
+  if (typeof captionJob !== "undefined" && captionJob && !captionJob.awaitingMic) cancelCaption(true);
   setPlaying(false);
   if (project() && project().isExample && exampleWasEdited()){
     project().isExample = false; state.projectId = null; state.templateId = null;
@@ -11571,7 +12294,11 @@ $("#homeBtn").addEventListener("click", function(){
   $("#home").classList.remove("hidden"); renderHome();
 });
 /* fechar o arquivo/app com o editor aberto também grava antes */
-function saveOnHide(){ if ($("#home").classList.contains("hidden")){ commitFabName(); saveProject(false); } }
+function saveOnHide(){
+  if (typeof stopTranscribe === "function") stopTranscribe();
+  if (typeof captionJob !== "undefined" && captionJob && !captionJob.awaitingMic) cancelCaption(true);
+  if ($("#home").classList.contains("hidden")){ commitFabName(); saveProject(false); }
+}
 document.addEventListener("visibilitychange", function(){ if (document.hidden) saveOnHide(); });
 window.addEventListener("pagehide", saveOnHide);
 $("#undoBtn").addEventListener("click", undo);
@@ -11631,6 +12358,9 @@ $("#fullBtn").addEventListener("click", function(){
     if (b == null && m > state.time + .001) b = m;
   });
   if (a == null && ms.length >= 2){ a = ms[0]; b = ms[1]; }
+  /* playhead depois da última marcação: repete o último trecho (antes
+     pedia "coloque 2 marcadores" mesmo já tendo 2) */
+  if (b == null && ms.length >= 2){ a = ms[ms.length - 2]; b = ms[ms.length - 1]; }
   if (a == null || b == null){
     toast("Coloque 2 marcadores para repetir o trecho entre eles");
     return;
@@ -11665,10 +12395,29 @@ function replaceMediaFile(l, file){
     mediaStoreBlob(l, file).then(function(){ if (typeof saveProject === "function") saveProject(); });
     if (newType === "image"){ l.naturalW = el.naturalWidth || 0; l.naturalH = el.naturalHeight || 0; }
     else if (newType === "video"){ l.naturalW = el.videoWidth || 0; l.naturalH = el.videoHeight || 0; }
+    /* arquivo novo mais curto que o trecho aparado: o offset ficava alem do
+       fim (previa presa no fim, onda repetindo o ultimo pico, extrair gerando
+       silencio). Recua o offset e, se nem a duracao couber, encurta a camada */
+    var trechoAjustado = false;
+    if (newType !== "image" && isFinite(el.duration) && el.duration > 0){
+      var spR = l.speed || 1;
+      if ((l.offset || 0) + l.duration * spR > el.duration){
+        trechoAjustado = true;
+        l.offset = Math.max(0, el.duration - l.duration * spR);
+        if (l.duration * spR > el.duration){
+          l.offset = 0;
+          l.duration = Math.max(.1, el.duration / spR);
+          l.keyframes = (l.keyframes || []).filter(function(k){ return k.t <= l.duration + .001; });
+        }
+      }
+    }
     state.media.set(l.id, { el: el, url: url, optFlags: {} });
     if (newType !== "image") bufferMedia(el, file.name);
+    if (newType === "audio") syncAudioFadeKeyframes(l);
+    syncGroupBounds();
     markEdited(); renderAll(); drawFrame();
-    toast("Mídia substituída: " + file.name);
+    toast("Mídia substituída: " + file.name +
+      (trechoAjustado ? " (trecho ajustado ao tamanho do arquivo novo)" : ""));
   }
   function readData(el){ apply(el, ""); }
   if (newType === "image"){
@@ -11876,7 +12625,7 @@ function sfxInsert(id){
   return l;
 }
 function sfxListHtml(q){
-  q = (q || "").trim().toLowerCase();
+  q = foldText((q || "").trim());
   var favs = sfxFavs();
   function row(s){
     var fav = favs.indexOf(s.id) >= 0;
@@ -11894,7 +12643,7 @@ function sfxListHtml(q){
     h += '<div class="sec-title">★ Favoritos</div>' + favList.map(row).join("");
   SFX_CATS.forEach(function(cat){
     var items = SFX_LIB.filter(function(s){
-      return s.cat === cat && (!q || s.name.toLowerCase().indexOf(q) >= 0 || cat.toLowerCase().indexOf(q) >= 0);
+      return s.cat === cat && (!q || foldText(s.name).indexOf(q) >= 0 || foldText(cat).indexOf(q) >= 0);
     });
     if (items.length) h += '<div class="sec-title">' + esc(cat) + '</div>' + items.map(row).join("");
   });
@@ -11913,21 +12662,48 @@ function openSfxKit(){
 }
 
 /* ---------- CurveKit: espelhar, inverter, aplicar a todos ---------- */
+/* Espelhar e inverter comutam e cada um desfaz a si mesmo, entao qualquer
+   pilha mir:/inv: reduz a no maximo "mir:inv:<base>". Sem reduzir, alternar
+   Espelhar/Inverter empilhava prefixo ate a curva deixar de ser aceita e o
+   botao parar de fazer efeito (com aviso de sucesso). */
+function curveParts(e){
+  var mir = false, inv = false, base = e;
+  while (typeof base === "string" &&
+         (base.indexOf("mir:") === 0 || base.indexOf("inv:") === 0)){
+    if (base.indexOf("mir:") === 0) mir = !mir; else inv = !inv;
+    base = base.slice(4);
+  }
+  return { mir:mir, inv:inv, base:base };
+}
+function curveBuild(p){
+  return (p.mir ? "mir:" : "") + (p.inv ? "inv:" : "") + p.base;
+}
 function curveMirror(e){
   var pair = { quique:"quique2", quique2:"quique", entrada:"saida", saida:"entrada",
     entradaForte:"saidaForte", saidaForte:"entradaForte", antecipa:"exagera", exagera:"antecipa",
-    linear:"linear", suave:"suave", suaveForte:"suaveForte", quique3:"quique3" };
+    linear:"linear", suave:"suave", suaveForte:"suaveForte", quique3:"quique3",
+    vaivem1:"vaivem1", vaivem2:"vaivem2" }; /* vaivem1/2 ja sao simetricas no tempo */
   if (pair[e]) return pair[e];
-  if (typeof e !== "string" || (e.indexOf("bez:") !== 0 && !BEZ_PRESET[e])) return e;
-  var v = bezOf(e);
-  return "bez:" + [1 - v[2], 1 - v[3], 1 - v[0], 1 - v[1]]
-    .map(function(n){ return Math.round(n * 1000) / 1000; }).join(",");
+  if (typeof e !== "string" || !isEase(e)) return e;
+  var p = curveParts(e);
+  if (p.mir || p.inv){ p.mir = !p.mir; return curveBuild(p); }
+  if (e.indexOf("bez:") === 0 || BEZ_PRESET[e]){
+    var v = bezOf(e);
+    return "bez:" + [1 - v[2], 1 - v[3], 1 - v[0], 1 - v[1]]
+      .map(function(n){ return Math.round(n * 1000) / 1000; }).join(",");
+  }
+  return "mir:" + e;
 }
 function curveInvert(e){
-  if (typeof e !== "string" || (e.indexOf("bez:") !== 0 && !BEZ_PRESET[e])) return e;
-  var v = bezOf(e);
-  return "bez:" + [v[2], 1 - v[3], v[0], 1 - v[1]]
-    .map(function(n){ return Math.round(n * 1000) / 1000; }).join(",");
+  if (typeof e !== "string" || !isEase(e)) return e;
+  var p = curveParts(e);
+  if (p.mir || p.inv){ p.inv = !p.inv; return curveBuild(p); }
+  if (e.indexOf("bez:") === 0 || BEZ_PRESET[e]){
+    var v = bezOf(e);
+    return "bez:" + [v[2], 1 - v[3], v[0], 1 - v[1]]
+      .map(function(n){ return Math.round(n * 1000) / 1000; }).join(",");
+  }
+  return "inv:" + e;
 }
 function curveToolsHtml(prefix){
   return '<div class="kit-curve-tools">' +
@@ -11939,7 +12715,14 @@ function kitCurveApply(mode){
   var l = selected(); if (!l || !l.keyframes[state.mvKf]) return;
   var k = l.keyframes[state.mvKf];
   commit();
-  if (mode === "all") l.keyframes.forEach(function(x){ x.easing = k.easing; });
+  if (mode === "all") l.keyframes.forEach(function(x){
+    /* curva do Mover nao e a do efeito: keyframe so-de-efeito (e o de fade)
+       guarda a curva dele no mesmo campo, e aplicar a todos mudava a
+       animacao do efeito sem ele pedir */
+    if (x.fade) return;
+    var tools = kfTools(l, x);
+    if (tools.some(function(t){ return t !== "fx"; })) x.easing = k.easing;
+  });
   else k.easing = mode === "mirror" ? curveMirror(k.easing) : curveInvert(k.easing);
   markEdited(); renderSheet(); drawFrame();
   toast(mode === "all" ? "Curva aplicada a todos os keyframes"
@@ -11953,7 +12736,11 @@ function kitFxCurveApply(mode){
   commit();
   if (mode === "all"){
     l.keyframes.forEach(function(x){
-      if (key && key.indexOf("mv~") === 0) x.easing = cur;
+      if (key && key.indexOf("mv~") === 0){
+        /* so os keyframes da ferramenta aberta: os de outra ferramenta, os
+           so-de-efeito e os de fade guardam a curva deles no mesmo campo */
+        if (!x.fade && kfHasTool(l, x, key.slice(3))) x.easing = cur;
+      }
       else if (x.fx && typeof x.fx[key] === "number"){
         if (!x.fxEase) x.fxEase = {}; x.fxEase[key] = cur;
       }
@@ -11978,11 +12765,15 @@ function kitEnsureFx(l, kind, params){
 }
 function kitProgressKfs(l, fx, param, durAnim, de, ate){
   var key = fx.id + "~" + param, t1 = Math.min(durAnim || 1, Math.max(.2, l.duration));
-  l.keyframes.forEach(function(k){ if (k.fx) delete k.fx[key]; });
+  l.keyframes = l.keyframes.filter(function(k){
+    if (k.fx) delete k.fx[key];
+    if (k.fxEase) delete k.fxEase[key];
+    return !(k.mv === "fx" && !(k.fx && Object.keys(k.fx).length));
+  });
   [[0, de == null ? 0 : de], [t1, ate == null ? 100 : ate]].forEach(function(par){
     var pp = propsAt(l, par[0]);
     var nk = kf(par[0], pp.x, pp.y, pp.scale, pp.rotation, pp.opacity, "suave");
-    nk.fx = {}; nk.fx[key] = par[1];
+    nk.mv = "fx"; nk.split = 1; nk.fx = {}; nk.fx[key] = par[1];
     l.keyframes.push(nk);
   });
   state.fxParamSel = key; state.fxParamLayer = l.id;
@@ -12123,7 +12914,18 @@ function applyTitlePreset(id, mode){
   commit();
   var antes = {};
   l.keyframes.forEach(function(k){ var j = JSON.stringify(k); antes[j] = (antes[j] || 0) + 1; });
+  var idsAntes = {}; layers().forEach(function(x){ idsAntes[x.id] = 1; });
   preset.apply(l);
+  if (mode !== "in"){
+    /* camada que o preset cria (a barra do lower third) nascia com
+       transicao de entrada mesmo no modo Saida: o texto saia e a barra
+       continuava entrando no comeco e ficava ate o corte seco */
+    layers().forEach(function(x){
+      if (idsAntes[x.id] || !x.transIn || x.transIn.type === "none") return;
+      x.transOut = { type: x.transIn.type, dur: x.transIn.dur };
+      if (mode === "out") x.transIn = { type: "none", dur: x.transIn.dur };
+    });
+  }
   if (mode !== "in"){
     var novos = l.keyframes.filter(function(k){
       var j = JSON.stringify(k);
@@ -12141,6 +12943,14 @@ function applyTitlePreset(id, mode){
     } else { /* both: entrada + saida espelhada no fim */
       l.keyframes = l.keyframes.concat(espelhados);
     }
+    if (!novos.length){
+      /* preset continuo (neon, flicker, glitch, onda de letras) nao cria
+         keyframe: Saida/Entrada+Saida nao fazia nada alem do aviso. A
+         entrada/saida vira transicao fade editavel no cartao de transicao */
+      var tdur = Math.min(.5, Math.max(.1, dur / 3));
+      l.transOut = { type:"fade", dur:tdur };
+      if (mode === "both") l.transIn = { type:"fade", dur:tdur };
+    }
   }
   markEdited(); closeModal(); renderAll();
   toast("Título: " + preset.nome +
@@ -12149,7 +12959,7 @@ function applyTitlePreset(id, mode){
   return true;
 }
 function titleKitListHtml(texto, q){
-  q = (q || "").trim().toLowerCase();
+  q = foldText((q || "").trim());
   var favs = titleFavs();
   function card(p){
     var fav = favs.indexOf(p.id) >= 0;
@@ -12161,7 +12971,7 @@ function titleKitListHtml(texto, q){
       '" aria-label="Favoritar ' + esc(p.nome) + '">' + (fav ? "★" : "☆") + '</button></div>';
   }
   function match(p){
-    return !q || p.nome.toLowerCase().indexOf(q) >= 0 || p.grupo.toLowerCase().indexOf(q) >= 0;
+    return !q || foldText(p.nome).indexOf(q) >= 0 || foldText(p.grupo).indexOf(q) >= 0;
   }
   var h = "";
   var favList = TITLE_PRESETS.filter(function(p){ return favs.indexOf(p.id) >= 0 && match(p); });
@@ -12246,14 +13056,20 @@ function saveElemento(name){
     var c = JSON.parse(JSON.stringify(x));
     c.start = Math.max(0, c.start - minStart);
     if (c.sfxId) c.dataUrl = "";
-    else if (c.mediaId){ c.dataUrl = ""; }
+    /* mediaId so vale se a midia esta guardada no IndexedDB: se nao
+       guardou (sem espaco/migrando), tirar o dataUrl perdia a midia do
+       elemento em silencio — mantem embutida ou avisa que ficou sem */
+    else if (c.mediaId && x._mediaStored !== false && !x._mediaMigrating){ c.dataUrl = ""; }
+    else if (c.mediaId && !(c.dataUrl && c.dataUrl.indexOf("data:") === 0)){
+      c.dataUrl = ""; heavy = true;
+    }
     else if (c.dataUrl && c.dataUrl.indexOf("blob:") === 0){ c.dataUrl = ""; heavy = true; }
     else if (c.dataUrl && c.dataUrl.length > 1500000){ c.dataUrl = ""; heavy = true; }
     delete c._mediaStored; delete c._mediaMissing; delete c._mediaLoading; delete c._mediaMigrating;
     delete c.peaks;
     return c;
   });
-  var el = { id:"el" + Date.now().toString(36), name:(name || dispName(l) || "Elemento").slice(0, 60),
+  var el = { id:"el" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name:(name || dispName(l) || "Elemento").slice(0, 60),
     created:Date.now(), thumb:kitElementThumb(), layers:rawLayers };
   var list = listElementos(); list.unshift(el);
   if (!writeElementos(list)){
@@ -12330,8 +13146,8 @@ function builtinElementos(){
   ];
 }
 function elementosListHtml(q){
-  q = (q || "").trim().toLowerCase();
-  function match(e){ return !q || e.name.toLowerCase().indexOf(q) >= 0; }
+  q = foldText((q || "").trim());
+  function match(e){ return !q || foldText(e.name).indexOf(q) >= 0; }
   function row(e){
     var n = (e.layers || []).length;
     return '<div class="kit-row">' +
@@ -12445,6 +13261,707 @@ if (kitAddMenu) kitAddMenu.addEventListener("click", function(e){
   if (!b) return;
   if (b.dataset.add === "sfx") openSfxKit();
   else if (b.dataset.add === "elementos") openElementosKit();
+  else if (b.dataset.add === "personagem") openPersonagemModal();
+});
+
+
+/* ================= Personagem: animação esquelética 2D =================
+   O personagem é um grupo normal (group.rig) e cada parte é uma camada
+   normal (forma/vetorial/imagem/vídeo/texto) dentro dele, com
+   bone = { parent, bend, tx, ty, rest }.
+   A articulação da parte é o ponto âncora dela (x/y); a ponta do osso é
+   joint + (tx*largura, ty*altura) girado pela rotação da parte.
+   Posar não cria um motor novo de desenho: FK/IK calculam posição e
+   rotação de cada parte e gravam keyframes normais de mover/girar no
+   tempo atual. Prévia e exportação seguem idênticas, ossos e
+   controladores só existem no overlay da prévia, nunca exportam. */
+var rigEdit = null; /* {groupId, mode:"pose"|"bones", sel, drag} */
+
+function isRigGroup(l){ return !!(l && l.type === "group" && l.rig); }
+function rigGroupOf(l){
+  if (!l) return null;
+  if (isRigGroup(l)) return l;
+  var g = l.inGroup ? layerById(l.inGroup) : null;
+  return isRigGroup(g) ? g : null;
+}
+/* só dentro do grupo do personagem: parte que saiu (desagrupar, excluir
+   o grupo, arrastar pra fora, colar sozinha) mantém o osso guardado, mas
+   vira camada normal — sem cartão Personagem com botões mortos */
+function isRigLayer(l){ return !!(l && rigGroupOf(l)); }
+function rigParts(group, activeOnly){
+  if (!group) return [];
+  return layers().filter(function(l){
+    return l.inGroup === group.id && l.bone &&
+      (!activeOnly || (state.time >= l.start - .001 && state.time <= l.start + l.duration + .001));
+  });
+}
+function rigActive(l){ return state.time >= l.start - .001 && state.time <= l.start + l.duration + .001; }
+/* pai do osso; se a parte foi dividida, a metade ativa com mesmo nome e
+   mesmo pai assume o papel da metade inativa */
+function rigParent(part){
+  if (!part || !part.bone || !part.bone.parent) return null;
+  var p = layerById(part.bone.parent);
+  if (p && rigActive(p)) return p;
+  if (p){
+    var twin = layers().filter(function(x){
+      return x !== p && x.bone && x.inGroup === part.inGroup && x.name === part.name &&
+        x.bone.parent === part.bone.parent && rigActive(x);
+    })[0];
+    /* gemea da metade dividida do pai: mesmo nome/pai do pai original */
+    var twinP = layers().filter(function(x){
+      return x !== p && x.bone && x.inGroup === part.inGroup && x.name === p.name &&
+        x.bone.parent === (p.bone && p.bone.parent) && rigActive(x);
+    })[0];
+    if (twinP) return twinP;
+    if (twin) return null;
+  }
+  return p && p.bone ? p : null;
+}
+function rigChildren(part){
+  var group = rigGroupOf(part);
+  return rigParts(group, true).filter(function(x){ return rigParent(x) === part; });
+}
+function rigSubtree(part){
+  var out = [], seen = {};
+  (function add(p){
+    if (!p || seen[p.id]) return;
+    seen[p.id] = 1; out.push(p);
+    rigChildren(p).forEach(add);
+  })(part);
+  return out;
+}
+function rigIsDescendant(part, maybeAncestor){
+  var cur = part, guard = 0;
+  while (cur && guard++ < 60){
+    if (cur === maybeAncestor) return true;
+    cur = rigParent(cur);
+  }
+  return false;
+}
+/* saneamento: osso órfão, pai fora do grupo ou ciclo solta a articulação
+   sem apagar a camada */
+function rigSanear(byId){
+  layers().forEach(function(l){
+    if (l.rig && l.type !== "group") delete l.rig;
+    if (!l.bone) return;
+    if (l.type === "group" || l.type === "audio" || l.type === "fxlayer"){ delete l.bone; return; }
+    var p = l.bone.parent ? byId[l.bone.parent] : null;
+    if (l.bone.parent && (!p || !p.bone || p === l ||
+        (p.inGroup || null) !== (l.inGroup || null))) l.bone.parent = null;
+    var seen = {}, cur = l;
+    while (cur && cur.bone && cur.bone.parent && byId[cur.bone.parent] && !seen[cur.id]){
+      seen[cur.id] = 1; cur = byId[cur.bone.parent];
+    }
+    if (cur && cur.bone && cur.bone.parent && seen[cur.id]) l.bone.parent = null;
+    if (l.bone.bend !== -1) l.bone.bend = 1;
+    if (!isFinite(l.bone.tx)) l.bone.tx = 1;
+    if (!isFinite(l.bone.ty)) l.bone.ty = 0;
+  });
+}
+
+/* cápsula vetorial: caixa lenPx x thickPx, caminho arredondado nas pontas */
+function rigCapsuleVec(lenPx, thickPx, W, H){
+  var r = clamp(thickPx / (2 * Math.max(1, lenPx)), .01, .5), ry = .5;
+  function pt(x, y, ix, iy, ox, oy){ return { x:x, y:y, ix:ix||0, iy:iy||0, ox:ox||0, oy:oy||0 }; }
+  var k = .5523;
+  return { closed:true, w:lenPx / W, h:thickPx / H, pts:[
+    pt(-.5 + r, -ry, 0, 0, 0, 0),
+    pt(.5 - r, -ry, 0, 0, r * k, 0),
+    pt(.5, 0, 0, -ry * k, 0, ry * k),
+    pt(.5 - r, ry, r * k, 0, 0, 0),
+    pt(-.5 + r, ry, 0, 0, -r * k, 0),
+    pt(-.5, 0, 0, ry * k, 0, -ry * k)
+  ]};
+}
+function rigPartLayer(group, name, jointPx, angleDeg, lenPx, thickPx, color, parent, bend, W, H, extra){
+  var l = baseLayer("shape", {
+    name:name, shape:"vector", vec:rigCapsuleVec(lenPx, thickPx, W, H),
+    color:color, borderW:0, shadow:0,
+    x:.5 + jointPx[0] / W, y:.5 + jointPx[1] / H, rotation:angleDeg, scale:1,
+    start:group.start, duration:group.duration, ax:-.5, ay:0
+  });
+  if (extra) for (var k in extra) l[k] = extra[k];
+  l.inGroup = group.id; l.parentId = group.id;
+  l.parentBase = { x:group.x, y:group.y, scale:group.scale, rotation:group.rotation, opacity:group.opacity };
+  l.bone = { parent: parent ? parent.id : null, bend: bend || 1, tx:1, ty:0,
+    rest:{ x:l.x, y:l.y, rotation:l.rotation, scale:1 } };
+  return l;
+}
+function openPersonagemModal(){
+  openModal('<h2>Personagem</h2>' +
+    '<p>Animação esquelética 2D: partes de forma ligadas por ossos e articulações. ' +
+    'Arraste as pontas (mão, pé) e o cotovelo/joelho dobra sozinho; pose em tempos ' +
+    'diferentes e vira animação nos keyframes.</p>' +
+    '<div class="row" style="margin-top:14px;flex-direction:column">' +
+    '<button class="btn primary" data-rig="create-ready">Personagem pronto</button>' +
+    '<button class="btn" data-rig="create-empty">Montar do zero</button>' +
+    '<button class="btn" data-modal="cancel">Cancelar</button></div>');
+}
+function createPersonagem(ready){
+  commit();
+  var size = canvasSize(), W = size[0], H = size[1];
+  var u = Math.min(W, H) / 540;
+  var dur = Math.round(clamp(project().duration - state.time, 3, 3600) * 10) / 10;
+  var n = layers().filter(function(l){ return isRigGroup(l); }).length;
+  var group = baseLayer("group", { name:"Personagem" + (n ? " " + (n + 1) : ""),
+    start:clamp(state.time, 0, 3600), duration:dur, shadow:0, x:.5, y:.5 });
+  group.rig = { v:1 };
+  var parts = [];
+  if (ready){
+    var pele = "#f2b183", camisa = "#38bdf8", calca = "#334155", sapato = "#ef4444";
+    function P(name, jx, jy, ang, len, thick, color, parent, bend, extra){
+      var l = rigPartLayer(group, name, [jx * u, jy * u], ang, len * u, thick * u,
+        color, parent, bend, W, H, extra);
+      parts.push(l); return l;
+    }
+    var tronco = P("Tronco", 0, 40, -90, 150, 74, camisa, null, 1);
+    var cabeca = P("Cabeça", 0, -110, 0, 90, 90, pele, tronco, 1,
+      { shape:"circle", vec:null, ax:0, ay:.5, scale:90 * u / (190 * (W / 540)) });
+    cabeca.bone.tx = 0; cabeca.bone.ty = -.5; cabeca.bone.rest.scale = cabeca.scale;
+    function braco(lado, sgn){
+      var ombro = [38 * sgn, -100];
+      var a1 = sgn < 0 ? 117 : 63;
+      var cot = [ombro[0] + 95 * Math.cos(a1 * Math.PI / 180),
+                 ombro[1] + 95 * Math.sin(a1 * Math.PI / 180)];
+      var a2 = sgn < 0 ? 100 : 80;
+      var pulso = [cot[0] + 85 * Math.cos(a2 * Math.PI / 180),
+                   cot[1] + 85 * Math.sin(a2 * Math.PI / 180)];
+      var sup = P("Braço " + lado, ombro[0], ombro[1], a1, 95, 34, camisa, tronco, -sgn);
+      var ant = P("Antebraço " + lado, cot[0], cot[1], a2, 85, 28, pele, sup, -sgn);
+      var mao = P("Mão " + lado, pulso[0], pulso[1], 0, 36, 36, pele, ant, -sgn,
+        { shape:"circle", vec:null, ax:0, ay:0, scale:36 * u / (190 * (W / 540)) });
+      mao.bone.tx = 0; mao.bone.ty = 0; mao.bone.rest.scale = mao.scale;
+      return [sup, ant, mao];
+    }
+    function perna(lado, sgn){
+      var quadril = [24 * sgn, 48];
+      var a1 = sgn < 0 ? 95 : 85;
+      var joelho = [quadril[0] + 110 * Math.cos(a1 * Math.PI / 180),
+                    quadril[1] + 110 * Math.sin(a1 * Math.PI / 180)];
+      var tornozelo = [joelho[0], joelho[1] + 105];
+      var coxa = P("Coxa " + lado, quadril[0], quadril[1], a1, 110, 42, calca, tronco, -sgn);
+      var canela = P("Canela " + lado, joelho[0], joelho[1], 90, 105, 34, calca, coxa, -sgn);
+      var pe = P("Pé " + lado, tornozelo[0], tornozelo[1], sgn < 0 ? 180 : 0, 56, 24, sapato, canela, -sgn);
+      return [coxa, canela, pe];
+    }
+    var bE = braco("E", -1), bD = braco("D", 1);
+    var pE = perna("E", -1), pD = perna("D", 1);
+    /* frente -> trás: cabeça, mãos/braços, tronco, pés/pernas */
+    parts = [cabeca, bE[2], bE[1], bE[0], bD[2], bD[1], bD[0], tronco,
+             pE[2], pE[1], pE[0], pD[2], pD[1], pD[0]];
+  }
+  project().layers = [group].concat(parts, project().layers);
+  state.openGroups = state.openGroups || {};
+  state.openGroups[group.id] = true;
+  state.selectedId = group.id;
+  ensureDuration(); markEdited(); renderAll();
+  startRig(group, ready ? "pose" : "bones");
+  toast(ready
+    ? "Personagem pronto: arraste mão, pé e cabeça pra posar. Mude o tempo e pose de novo pra animar"
+    : "Personagem vazio: toque em + Parte pra criar a primeira parte");
+  return group;
+}
+function rigAddPart(group, parent){
+  if (!group) return null;
+  commit();
+  var size = canvasSize(), W = size[0], H = size[1], u = Math.min(W, H) / 540;
+  var parts = rigParts(group, false);
+  var joint = [0, 0], angle = parent ? currentProps(parent).rotation + 35 : -90;
+  if (parent){
+    var map = rigPoseMap(group), m = map[parent.id];
+    if (m){
+      var ownTip = displayToOwn(parent, { x:m.tx / W, y:m.ty / H });
+      joint = [(ownTip.x - .5) * W, (ownTip.y - .5) * H];
+    }
+  }
+  var cores = ["#38bdf8", "#f2b183", "#3ddc84", "#ffd23f", "#ff6fb5", "#8b5cf6"];
+  var l = rigPartLayer(group, "Parte " + (parts.length + 1), joint, angle,
+    90 * u, 34 * u, cores[parts.length % cores.length], parent, 1, W, H);
+  l.start = group.start; l.duration = group.duration;
+  var idx = layers().indexOf(group);
+  layers().splice(idx + 1, 0, l);
+  state.selectedId = l.id;
+  if (rigEdit && rigEdit.groupId === group.id) rigEdit.sel = l.id;
+  ensureDuration(); markEdited(); renderAll(); rigBarSync();
+  toast(parent ? "Osso filho criado em " + parent.name + " — arraste a articulação no modo Ossos"
+               : "Parte criada — arraste a articulação no modo Ossos");
+  return l;
+}
+function rigMakePart(l){
+  var group = rigGroupOf(l);
+  if (!group || l.bone) return;
+  commit();
+  var p = currentProps(l);
+  var root = rigParts(group, false).filter(function(x){ return !x.bone.parent; })[0];
+  l.bone = { parent: root && root !== l ? root.id : null, bend:1,
+    tx: .5 - (l.ax || 0), ty: -(l.ay || 0),
+    rest:{ x:p.x, y:p.y, rotation:p.rotation, scale:p.scale } };
+  markEdited(); renderAll();
+  toast(l.name + " virou parte do personagem");
+}
+function rigConnect(part, parentId){
+  if (!part || !part.bone) return;
+  var parent = parentId ? layerById(parentId) : null;
+  if (parent && (parent === part || !parent.bone ||
+      parent.inGroup !== part.inGroup || rigIsDescendant(parent, part))){
+    toast("Essa ligação criaria um ciclo"); return;
+  }
+  commit();
+  part.bone.parent = parent ? parent.id : null;
+  markEdited(); renderAll(); rigBarSync();
+  toast(parent ? part.name + " conectada em " + parent.name
+               : part.name + " desconectada — virou raiz");
+}
+function rigRemovePart(part){
+  if (!part || !part.bone) return;
+  commit();
+  var up = part.bone.parent;
+  layers().forEach(function(x){
+    if (x.bone && x.bone.parent === part.id) x.bone.parent = up;
+  });
+  project().layers = layers().filter(function(x){ return x.id !== part.id; });
+  if (state.selectedId === part.id) state.selectedId = part.inGroup;
+  if (rigEdit && rigEdit.sel === part.id) rigEdit.sel = null;
+  syncGroupBounds(); markEdited(); renderAll(); rigBarSync();
+  toast(part.name + " removida — as filhas ligaram no osso de cima");
+}
+
+/* ---------- pose: mapa em pixels da tela e gravação em keyframes ---------- */
+function rigPoseMap(group){
+  var size = canvasSize(), W = size[0], H = size[1], map = {};
+  rigParts(group, true).forEach(function(l){
+    var p = effectiveProps(l, state.time, W, H);
+    var box = layerBox(l, p, W, H);
+    var lx = (l.bone.tx || 0) * box.w, ly = (l.bone.ty || 0) * box.h;
+    var a = p.rotation * Math.PI / 180;
+    map[l.id] = { l:l, jx:p.x * W, jy:p.y * H, rot:p.rotation,
+      tx:p.x * W + lx * Math.cos(a) - ly * Math.sin(a),
+      ty:p.y * H + lx * Math.sin(a) + ly * Math.cos(a) };
+  });
+  return map;
+}
+function rigCloneMap(map){
+  var out = {};
+  Object.keys(map).forEach(function(id){
+    var m = map[id];
+    out[id] = { l:m.l, jx:m.jx, jy:m.jy, rot:m.rot, tx:m.tx, ty:m.ty };
+  });
+  return out;
+}
+function rigWritePoseOwn(l, x, y, rot){
+  var rel = clamp(state.time - l.start, 0, l.duration);
+  function kfTool(tool){
+    var k = l.keyframes.filter(function(q){
+      return Math.abs(q.t - rel) < .02 && kfHasTool(l, q, tool);
+    })[0];
+    if (!k){
+      var p = propsAt(l, rel);
+      k = kf(rel, p.x, p.y, p.scale, p.rotation, p.opacity, "suave");
+      k.mv = tool; k.split = 1;
+      l.keyframes.push(k);
+    }
+    return k;
+  }
+  var km = kfTool("move"); km.x = clamp(x, -.6, 1.6); km.y = clamp(y, -.6, 1.6);
+  kfTool("rot").rotation = rot;
+}
+function rigWriteMap(map, bonesNoKf){
+  var size = canvasSize(), W = size[0], H = size[1];
+  Object.keys(map).forEach(function(id){
+    var m = map[id], l = m.l;
+    var own = displayToOwn(l, { x:m.jx / W, y:m.jy / H, rotation:m.rot });
+    m.own = own;
+    if (bonesNoKf && bonesNoKf[id]){
+      l.x = own.x; l.y = own.y; l.rotation = own.rotation;
+    } else rigWritePoseOwn(l, own.x, own.y, own.rotation);
+  });
+}
+function rigRotateMap(map, parts, deltaDeg, px, py){
+  var a = deltaDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  parts.forEach(function(l){
+    var m = map[l.id]; if (!m) return;
+    [[ "jx", "jy" ], [ "tx", "ty" ]].forEach(function(keys){
+      var dx = m[keys[0]] - px, dy = m[keys[1]] - py;
+      m[keys[0]] = px + dx * c - dy * s;
+      m[keys[1]] = py + dx * s + dy * c;
+    });
+    m.rot += deltaDeg;
+  });
+}
+function rigTranslateMap(map, parts, dx, dy){
+  parts.forEach(function(l){
+    var m = map[l.id]; if (!m) return;
+    m.jx += dx; m.jy += dy; m.tx += dx; m.ty += dy;
+  });
+}
+function rigAngleDeg(x, y){ return Math.atan2(y, x) * 180 / Math.PI; }
+/* IK de 2 ossos: A (ombro/quadril) e B (cotovelo/joelho), ponta em endPt */
+function rigSolveIK(map, A, B, target, endPt){
+  var mA = map[A.id], mB = map[B.id];
+  if (!mA || !mB) return;
+  var Sx = mA.jx, Sy = mA.jy, Ex = mB.jx, Ey = mB.jy;
+  var L1 = Math.hypot(Ex - Sx, Ey - Sy), L2 = Math.hypot(endPt.x - Ex, endPt.y - Ey);
+  if (L1 < 2 || L2 < 2) return;
+  var dx = target.x - Sx, dy = target.y - Sy;
+  var d = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + .5, L1 + L2 - .5);
+  var ux = dx / Math.max(.001, Math.hypot(dx, dy)), uy = dy / Math.max(.001, Math.hypot(dx, dy));
+  var a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+  var h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  var bend = B.bone && B.bone.bend === -1 ? -1 : 1;
+  var nEx = Sx + a * ux + h * (-uy) * bend;
+  var nEy = Sy + a * uy + h * (ux) * bend;
+  var nTx = Sx + d * ux, nTy = Sy + d * uy;
+  var deltaA = rigAngleDeg(nEx - Sx, nEy - Sy) - rigAngleDeg(Ex - Sx, Ey - Sy);
+  rigRotateMap(map, rigSubtree(A), deltaA, Sx, Sy);
+  var endNow = { x:endPt.x, y:endPt.y };
+  var ra = deltaA * Math.PI / 180;
+  var ex = endNow.x - Sx, ey = endNow.y - Sy;
+  endNow = { x:Sx + ex * Math.cos(ra) - ey * Math.sin(ra),
+             y:Sy + ex * Math.sin(ra) + ey * Math.cos(ra) };
+  var deltaB = rigAngleDeg(nTx - nEx, nTy - nEy) - rigAngleDeg(endNow.x - nEx, endNow.y - nEy);
+  rigRotateMap(map, rigSubtree(B), deltaB, nEx, nEy);
+}
+function rigRestPose(group){
+  var parts = rigParts(group, false);
+  if (!parts.length){ toast("O personagem ainda não tem partes"); return; }
+  commit();
+  parts.forEach(function(l){
+    var r = l.bone.rest || { x:l.x, y:l.y, rotation:l.rotation, scale:l.scale };
+    rigWritePoseOwn(l, r.x, r.y, r.rotation);
+    if (r.scale && Math.abs(r.scale - currentProps(l).scale) > .001) setProp(l, "scale", r.scale);
+  });
+  markEdited(); renderAll(); rigBarSync();
+  toast("Pose de repouso gravada em keyframe no tempo atual");
+}
+function rigMirrorPose(group){
+  var parts = rigParts(group, true);
+  if (!parts.length){ toast("O personagem ainda não tem partes"); return; }
+  commit();
+  var map = rigPoseMap(group);
+  var root = parts.filter(function(l){ return !rigParent(l); })[0] || parts[0];
+  var cx = map[root.id] ? map[root.id].jx : canvasSize()[0] / 2;
+  Object.keys(map).forEach(function(id){
+    var m = map[id];
+    m.jx = 2 * cx - m.jx; m.tx = 2 * cx - m.tx;
+    m.rot = 180 - m.rot;
+    if (m.l.bone) m.l.bone.bend = m.l.bone.bend === -1 ? 1 : -1;
+  });
+  rigWriteMap(map);
+  markEdited(); renderAll(); rigBarSync();
+  toast("Pose espelhada em keyframe no tempo atual");
+}
+
+/* ---------- modo Posar / Ossos sobre a prévia ---------- */
+function startRig(group, mode){
+  if (!group) return;
+  if (state.playing) setPlaying(false);
+  if (state.time < group.start || state.time > group.start + group.duration)
+    seek(group.start + Math.min(.01, group.duration / 2));
+  closeSheet(false);
+  state.selectedId = group.id;
+  rigEdit = { groupId:group.id, mode:mode || "pose", sel:null, drag:null };
+  rigBarSync(); drawFrame();
+}
+/* desliga o modo Posar/Ossos sem abrir painel: sair do projeto, abrir
+   outro, desfazer a criação ou desagrupar/excluir o grupo */
+function rigStop(){
+  if (!rigEdit) return;
+  rigEdit = null; rigBarSync();
+}
+function rigDone(){
+  if (!rigEdit) return;
+  var gid = rigEdit.groupId;
+  rigEdit = null; rigBarSync();
+  state.selectedId = gid;
+  renderAll(); openLayerSheet();
+}
+function rigBarSync(){
+  var bar = $("#rigBar"); if (!bar) return;
+  bar.classList.toggle("on", !!rigEdit);
+  if (!rigEdit) return;
+  var group = layerById(rigEdit.groupId);
+  var sel = rigEdit.sel ? layerById(rigEdit.sel) : null;
+  $("#rigHint").textContent = (rigEdit.mode === "pose"
+    ? "Posar: arraste mão, pé e cabeça (dobra sozinho) · articulação gira · quadril move tudo"
+    : "Ossos: arraste a articulação pra reposicionar · ponta pra tamanho/giro · toque num osso pra selecionar")
+    + (sel ? " · " + sel.name : "") + (group && !rigParts(group, false).length ? " · toque em + Parte" : "");
+  bar.querySelector('[data-rig="mode-pose"]').classList.toggle("on", rigEdit.mode === "pose");
+  bar.querySelector('[data-rig="mode-bones"]').classList.toggle("on", rigEdit.mode === "bones");
+}
+function drawRigOverlay(W, H){
+  if (!rigEdit || state.exporting) return;
+  var group = layerById(rigEdit.groupId); if (!group) return;
+  var map = rigPoseMap(group), u = Math.max(1, W / 540);
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  Object.keys(map).forEach(function(id){
+    var m = map[id], parent = rigParent(m.l);
+    ctx.strokeStyle = "rgba(10,16,24,.85)"; ctx.lineWidth = 7 * u;
+    ctx.beginPath(); ctx.moveTo(m.jx, m.jy); ctx.lineTo(m.tx, m.ty); ctx.stroke();
+    ctx.strokeStyle = id === rigEdit.sel ? "#FFD60A" : "#7dd3fc"; ctx.lineWidth = 3.4 * u;
+    ctx.beginPath(); ctx.moveTo(m.jx, m.jy); ctx.lineTo(m.tx, m.ty); ctx.stroke();
+    if (parent && map[parent.id]){
+      ctx.strokeStyle = "rgba(125,211,252,.55)"; ctx.lineWidth = 2.2 * u;
+      ctx.setLineDash([6 * u, 6 * u]);
+      ctx.beginPath(); ctx.moveTo(map[parent.id].tx, map[parent.id].ty);
+      ctx.lineTo(m.jx, m.jy); ctx.stroke(); ctx.setLineDash([]);
+    }
+  });
+  Object.keys(map).forEach(function(id){
+    var m = map[id], sel = id === rigEdit.sel;
+    /* articulação */
+    ctx.fillStyle = sel ? "#FFD60A" : "#ffffff";
+    ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.6 * u;
+    ctx.beginPath(); ctx.arc(m.jx, m.jy, (sel ? 13 : 11) * u, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath(); ctx.arc(m.jx, m.jy, 3.4 * u, 0, Math.PI * 2); ctx.fill();
+    /* ponta / controlador */
+    if (Math.hypot(m.tx - m.jx, m.ty - m.jy) > 16 * u){
+      ctx.fillStyle = sel ? "#FFD60A" : "#38bdf8";
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4 * u;
+      var r = 10 * u;
+      ctx.beginPath();
+      ctx.moveTo(m.tx, m.ty - r); ctx.lineTo(m.tx + r, m.ty);
+      ctx.lineTo(m.tx, m.ty + r); ctx.lineTo(m.tx - r, m.ty);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (sel){
+      ctx.font = "800 " + Math.round(15 * u) + 'px Sora, system-ui, sans-serif';
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 5 * u;
+      ctx.fillStyle = "#FFD60A";
+      ctx.fillText(m.l.name, m.jx, m.jy - 17 * u);
+      ctx.shadowBlur = 0;
+    }
+  });
+  ctx.restore();
+}
+function rigCssDist(x, y, e){
+  var size = canvasSize(), pt = canvasPoint(e), r = canvas.getBoundingClientRect();
+  return Math.hypot((x - pt.x) / size[0] * r.width, (y - pt.y) / size[1] * r.height);
+}
+function rigPointerDown(e){
+  var group = layerById(rigEdit.groupId); if (!group){ rigEdit = null; rigBarSync(); return; }
+  canvas.setPointerCapture(e.pointerId);
+  var map = rigPoseMap(group), pt = canvasPoint(e);
+  var best = null, bestD = 34;
+  Object.keys(map).forEach(function(id){
+    var m = map[id];
+    var dj = rigCssDist(m.jx, m.jy, e);
+    if (dj < bestD){ bestD = dj; best = { part:m.l, kind:"joint" }; }
+    if (Math.hypot(m.tx - m.jx, m.ty - m.jy) > 16){
+      var dt = rigCssDist(m.tx, m.ty, e);
+      if (dt < bestD){ bestD = dt; best = { part:m.l, kind:"tip" }; }
+    }
+  });
+  if (!best){
+    /* toque no osso seleciona a parte */
+    var segBest = null, segD = 22;
+    Object.keys(map).forEach(function(id){
+      var m = map[id];
+      var vx = m.tx - m.jx, vy = m.ty - m.jy, len2 = vx * vx + vy * vy;
+      if (len2 < 100) return;
+      var t = clamp(((pt.x - m.jx) * vx + (pt.y - m.jy) * vy) / len2, 0, 1);
+      var d = rigCssDist(m.jx + vx * t, m.jy + vy * t, e);
+      if (d < segD){ segD = d; segBest = m.l; }
+    });
+    if (segBest){
+      rigEdit.sel = segBest.id; state.selectedId = segBest.id;
+      rigBarSync(); drawFrame();
+    }
+    return;
+  }
+  var part = best.part, m0 = map[part.id];
+  rigEdit.sel = part.id; state.selectedId = part.id;
+  var noKf = {};
+  rigParts(group, true).forEach(function(l){ if (!l.keyframes.length) noKf[l.id] = 1; });
+  rigEdit.drag = {
+    part:part, kind:best.kind, origMap:map, startPt:pt, committed:false, moved:false,
+    noKf:noKf, origScale:currentProps(part).scale,
+    grabAngle: Math.hypot(pt.x - m0.jx, pt.y - m0.jy) < 12
+      ? rigAngleDeg(m0.tx - m0.jx, m0.ty - m0.jy)
+      : rigAngleDeg(pt.x - m0.jx, pt.y - m0.jy),
+    endOffset: { x:(best.kind === "tip" ? m0.tx : m0.jx) - pt.x,
+                 y:(best.kind === "tip" ? m0.ty : m0.jy) - pt.y }
+  };
+  rigBarSync(); drawFrame();
+}
+function rigPointerMove(e){
+  if (!rigEdit || !rigEdit.drag) return;
+  var group = layerById(rigEdit.groupId); if (!group) return;
+  var d = rigEdit.drag, part = d.part, pt = canvasPoint(e);
+  if (!d.moved && Math.hypot(pt.x - d.startPt.x, pt.y - d.startPt.y) < 3) return;
+  if (!d.committed){ commit(); d.committed = true; }
+  d.moved = true;
+  var map = rigCloneMap(d.origMap);
+  var m0 = d.origMap[part.id];
+  if (!m0) return;
+  var parent = rigParent(part), grand = parent ? rigParent(parent) : null;
+  var dx = pt.x - d.startPt.x, dy = pt.y - d.startPt.y;
+  if (rigEdit.mode === "bones"){
+    if (d.kind === "joint"){
+      rigTranslateMap(map, rigSubtree(part), dx, dy);
+    } else {
+      var delta = rigAngleDeg(pt.x - m0.jx, pt.y - m0.jy) -
+                  rigAngleDeg(m0.tx - m0.jx, m0.ty - m0.jy);
+      rigRotateMap(map, rigSubtree(part), delta, m0.jx, m0.jy);
+      var oldLen = Math.max(8, Math.hypot(m0.tx - m0.jx, m0.ty - m0.jy));
+      var newLen = clamp(Math.hypot(pt.x - m0.jx, pt.y - m0.jy), 12, 4000);
+      setProp(part, "scale", clamp(d.origScale * newLen / oldLen, .02, 1000));
+      var mm = map[part.id];
+      var tipDx = (mm.tx - mm.jx) * (newLen / oldLen) - (mm.tx - mm.jx);
+      var tipDy = (mm.ty - mm.jy) * (newLen / oldLen) - (mm.ty - mm.jy);
+      mm.tx += tipDx; mm.ty += tipDy;
+      rigChildren(part).forEach(function(child){
+        rigTranslateMap(map, rigSubtree(child), tipDx, tipDy);
+      });
+    }
+    rigWriteMap(map, d.noKf);
+  } else if (d.kind === "joint" && !parent){
+    /* quadril/raiz: move o personagem inteiro */
+    rigTranslateMap(map, rigParts(group, true), dx, dy);
+    rigWriteMap(map);
+  } else if (d.kind === "joint" && parent && grand && !rigChildren(part).length){
+    /* mão/pé: IK da cadeia de 2 ossos até a articulação */
+    rigSolveIK(map, grand, parent,
+      { x:pt.x + d.endOffset.x, y:pt.y + d.endOffset.y }, { x:m0.jx, y:m0.jy });
+    rigWriteMap(map);
+  } else if (d.kind === "tip" && parent && grand){
+    /* ponta do antebraço/canela: IK */
+    rigSolveIK(map, grand, parent,
+      { x:pt.x + d.endOffset.x, y:pt.y + d.endOffset.y }, { x:m0.tx, y:m0.ty });
+    rigWriteMap(map);
+  } else {
+    /* articulação gira o osso (FK); ponta sem cadeia gira a parte */
+    var delta2 = rigAngleDeg(pt.x - m0.jx, pt.y - m0.jy) - d.grabAngle;
+    rigRotateMap(map, rigSubtree(part), delta2, m0.jx, m0.jy);
+    rigWriteMap(map);
+  }
+  d.lastMap = map;
+  drawFrame();
+}
+function rigPointerUp(e){
+  if (!rigEdit || !rigEdit.drag) return;
+  var d = rigEdit.drag;
+  rigEdit.drag = null;
+  if (!d.moved){ drawFrame(); return; }
+  if (rigEdit.mode === "bones" && d.lastMap){
+    /* pose de descanso acompanha o novo esqueleto */
+    Object.keys(d.lastMap).forEach(function(id){
+      var m = d.lastMap[id], o = d.origMap[id], l = m.l;
+      if (!l.bone || !l.bone.rest || !m.own) return;
+      var size = canvasSize();
+      var own0 = displayToOwn(l, { x:o.jx / size[0], y:o.jy / size[1], rotation:o.rot });
+      l.bone.rest.x += m.own.x - own0.x;
+      l.bone.rest.y += m.own.y - own0.y;
+      l.bone.rest.rotation += m.own.rotation - own0.rotation;
+      if (l === d.part) l.bone.rest.scale = currentProps(l).scale;
+    });
+  }
+  markEdited(); renderTimeline(); drawFrame(); rigBarSync();
+}
+
+/* ---------- painel Personagem ---------- */
+function catPersonagem(l){
+  var group = rigGroupOf(l);
+  if (!group)
+    return '<p class="hint">Esta camada não está dentro de um personagem. ' +
+      'Crie um pelo botão + → Personagem e ponha a camada dentro do grupo dele.</p>';
+  var h = "";
+  if (isRigGroup(l)){
+    var parts = rigParts(l, false);
+    h += '<p class="hint">Animação esquelética 2D: <b>' + parts.length + ' parte(s)</b> ligadas por ossos. ' +
+      'Pose em tempos diferentes pra animar — cada pose vira keyframe das partes.</p>' +
+      '<div class="row" style="margin:10px 0;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn primary" data-rig="open-pose">' + icon("rig", 16) + 'Posar</button>' +
+      '<button class="btn" data-rig="open-bones">Editar ossos</button>' +
+      '<button class="btn" data-rig="add-part">+ Parte</button>' +
+      '<button class="btn" data-rig="rest">Repouso</button>' +
+      '<button class="btn" data-rig="mirror">Espelhar pose</button></div>';
+    if (parts.length){
+      h += '<div class="sec-title">Partes</div><div class="chip-row">' + parts.map(function(p){
+        return '<button class="chip" data-rig="select-part" data-id="' + esc(p.id) + '">' +
+          esc(p.name) + '</button>';
+      }).join("") + '</div>';
+    } else h += '<p class="hint">Sem partes ainda: toque em + Parte ou em Editar ossos.</p>';
+    return h;
+  }
+  if (!l.bone){
+    return '<p class="hint">Esta camada está dentro do personagem, mas ainda não é uma parte com osso.</p>' +
+      '<div class="row" style="margin:10px 0"><button class="btn primary" data-rig="make-part">' +
+      icon("rig", 16) + 'Virar parte do personagem</button></div>';
+  }
+  var others = rigParts(group, false).filter(function(x){
+    return x !== l && !rigIsDescendant(x, l);
+  });
+  h += '<p class="hint">Parte do personagem. Forma, cor e borda ficam nos cartões normais; ' +
+    'a articulação é o ponto âncora dela.</p>' +
+    '<div class="row" style="margin:10px 0;gap:8px;flex-wrap:wrap">' +
+    '<button class="btn primary" data-rig="open-pose">' + icon("rig", 16) + 'Posar</button>' +
+    '<button class="btn" data-rig="open-bones">Editar ossos</button>' +
+    '<button class="btn" data-rig="add-child">+ Osso filho</button></div>' +
+    '<div class="ctrl"><label>Conectada em</label>' +
+    '<select data-rig-parent aria-label="Osso pai">' +
+    '<option value=""' + (!l.bone.parent ? " selected" : "") + '>Nenhum (raiz)</option>' +
+    others.map(function(x){
+      return '<option value="' + esc(x.id) + '"' +
+        (l.bone.parent === x.id ? " selected" : "") + '>' + esc(x.name) + '</option>';
+    }).join("") + '</select></div>' +
+    '<div class="row" style="margin:10px 0;gap:8px;flex-wrap:wrap">' +
+    '<button class="btn" data-rig="bend">Inverter dobra (' + (l.bone.bend === -1 ? "pra um lado" : "pro outro") + ')</button>' +
+    '<button class="btn" data-rig="disconnect">Desconectar</button>' +
+    '<button class="btn" data-action="rename-layer">' + icon("pencil", 15) + 'Renomear</button>' +
+    '<button class="btn danger" data-rig="remove-part">Remover parte</button></div>';
+  return h;
+}
+document.addEventListener("change", function(e){
+  var sel = e.target.closest && e.target.closest("[data-rig-parent]");
+  if (!sel) return;
+  var l = selected();
+  if (l) rigConnect(l, sel.value || null);
+});
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-rig]");
+  if (!b) return;
+  var act = b.dataset.rig;
+  var group = rigEdit ? layerById(rigEdit.groupId) : rigGroupOf(selected());
+  var selPart = rigEdit && rigEdit.sel ? layerById(rigEdit.sel) : selected();
+  if (act === "create-ready"){ closeModal(); createPersonagem(true); }
+  else if (act === "create-empty"){ closeModal(); createPersonagem(false); }
+  else if (act === "done") rigDone();
+  else if (act === "mode-pose" || act === "mode-bones"){
+    if (rigEdit){ rigEdit.mode = act === "mode-pose" ? "pose" : "bones"; rigBarSync(); drawFrame(); }
+  }
+  else if (act === "open-pose" && group) startRig(group, "pose");
+  else if (act === "open-bones" && group) startRig(group, "bones");
+  else if (act === "add-part" && group){
+    var parent = selPart && selPart.bone && selPart.inGroup === group.id ? selPart
+      : rigParts(group, false).filter(function(x){ return !x.bone.parent; })[0] || null;
+    rigAddPart(group, parent);
+  }
+  else if (act === "add-child" && group && selPart) rigAddPart(group, selPart);
+  else if (act === "make-part" && selPart) rigMakePart(selPart);
+  else if (act === "disconnect" && selPart) rigConnect(selPart, null);
+  else if (act === "remove-part" && selPart) rigRemovePart(selPart);
+  else if (act === "rest" && group) rigRestPose(group);
+  else if (act === "mirror" && group) rigMirrorPose(group);
+  else if (act === "bend"){
+    var alvo = selPart;
+    /* mão/pé: quem dobra é o antebraço/canela */
+    if (alvo && alvo.bone && !rigChildren(alvo).length && rigParent(alvo) &&
+        rigParent(rigParent(alvo))) alvo = rigParent(alvo);
+    if (alvo && alvo.bone){
+      commit();
+      alvo.bone.bend = alvo.bone.bend === -1 ? 1 : -1;
+      markEdited(); renderAll(); rigBarSync();
+      toast("Dobra de " + alvo.name + " invertida — arraste a ponta de novo");
+    } else toast("Selecione uma parte primeiro");
+  }
+  else if (act === "select-part"){
+    var p = layerById(b.dataset.id);
+    if (p){ state.selectedId = p.id; state.cat = "personagem"; renderAll(); }
+  }
 });
 
 </script>
