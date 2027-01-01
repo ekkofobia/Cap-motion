@@ -5704,6 +5704,22 @@ function startTranscribe(l){
    suporta. Onde nao suporta, avisa e oferece ouvir pelo microfone com a
    midia tocando alto (so se ele confirmar) — nunca finge que transcreveu. */
 var captionJob = null;
+function captionErrPt(err){
+  var m = {
+    "not-allowed":"sem permissão pra ouvir (libere o microfone nas permissões do navegador)",
+    "service-not-allowed":"o serviço de reconhecimento foi bloqueado neste aparelho/navegador",
+    "audio-capture":"não achei microfone/áudio pra ouvir neste aparelho",
+    "network":"sem rede pro reconhecimento de fala (ele precisa de internet)",
+    "language-not-supported":"o idioma português não é suportado pelo reconhecimento deste aparelho",
+    "no-speech":"não ouvi fala nesse trecho",
+    "aborted":"a escuta foi interrompida",
+    "restart":"a escuta encerrou e não conseguiu reiniciar"
+  };
+  return m[err] || ("o reconhecimento falhou (" + err + ")");
+}
+/* a midia toca em 1x pra transcrever (velocidade da camada confunde o
+   reconhecimento); o tempo ouvido volta pra linha do tempo dividindo
+   pela velocidade da camada */
 function captionRel(job){
   var ct = job.el ? (job.el.currentTime || 0) : job.offset;
   return clamp((ct - job.offset) / job.speed, 0, job.layer.duration);
@@ -5714,6 +5730,22 @@ function captionProgress(job){
   if (bar) bar.style.width = clamp(pct, 0, 100) + "%";
   if (txt) txt.textContent = "Transcrevendo as falas… " + clamp(pct, 0, 100) + "%" +
     (job.segments.length ? " · " + job.segments.length + " trecho(s) ouvido(s)" : "");
+  var live = document.getElementById("capLive");
+  if (live) live.textContent = job.liveText ? "“" + job.liveText + "”" :
+    (job.heardAny ? "Ouvindo…" : "Esperando a primeira fala aparecer aqui…");
+  var lvl = document.getElementById("capLevel");
+  if (lvl){
+    var v = 0;
+    if (job.analyser){
+      var buf = job.levelBuf || (job.levelBuf = new Uint8Array(job.analyser.fftSize));
+      job.analyser.getByteTimeDomainData(buf);
+      var sum = 0;
+      for (var i = 0; i < buf.length; i++){ var d = (buf[i] - 128) / 128; sum += d * d; }
+      v = Math.min(1, Math.sqrt(sum / buf.length) * 3.2);
+      job.levelSeen = Math.max(job.levelSeen || 0, v);
+    }
+    lvl.style.width = Math.round(v * 100) + "%";
+  }
 }
 function captionCleanup(job){
   if (job.timer){ clearInterval(job.timer); job.timer = null; }
@@ -5723,6 +5755,9 @@ function captionCleanup(job){
     try { r.abort(); } catch(e){ try { r.stop(); } catch(e2){} }
   }
   if (job.el){ try { job.el.pause(); } catch(e){} job.el.removeAttribute("src"); }
+  if (job.graphNodes){ job.graphNodes.forEach(function(n){ try { n.disconnect(); } catch(e){} }); job.graphNodes = null; }
+  job.speakerGain = null;
+  if (job.audioCtx){ try { job.audioCtx.close(); } catch(e){} job.audioCtx = null; job.analyser = null; }
   if (captionJob === job) captionJob = null;
 }
 function cancelCaption(silent){
@@ -5737,7 +5772,12 @@ function captionFinish(job, aviso){
   var segs = job.segments.filter(function(x){ return x.text; });
   captionCleanup(job);
   closeModal();
-  if (!segs.length){ toast(aviso || "Nenhuma fala encontrada nesse trecho — nenhuma legenda criada"); return; }
+  if (!segs.length){
+    toast(aviso || (job.err ? "Não deu pra transcrever: " + captionErrPt(job.err) + " — nenhuma legenda criada"
+      : (job.levelSeen > .04 ? "O som chegou, mas nenhuma fala foi reconhecida nesse trecho — nenhuma legenda criada"
+        : "Nenhum som chegou ao reconhecimento — nenhuma legenda criada. Tente de novo e use Ouvir pelo microfone, com o volume no máximo")));
+    return;
+  }
   var l = job.layer;
   commit(); /* 1 passo de desfazer remove o grupo inteiro */
   var gStart = Math.min.apply(null, segs.map(function(x){ return x.start; }));
@@ -5765,12 +5805,13 @@ function captionListen(job, track){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var r = new SR();
   job.recog = r;
-  r.lang = "pt-BR"; r.interimResults = true; r.continuous = true;
+  r.lang = "pt-BR"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
   r.onresult = function(ev){
     if (captionJob !== job || job.cancelled) return;
     for (var i = ev.resultIndex; i < ev.results.length; i++){
       var res = ev.results[i], txt = (res[0] && res[0].transcript || "").trim();
       if (!txt) continue;
+      job.heardAny = true; job.liveText = txt;
       if (!res.isFinal){ if (job.segStart == null) job.segStart = captionRel(job); continue; }
       var endRel = captionRel(job);
       var est = clamp(txt.split(/\s+/).length * .38, .7, 6);
@@ -5786,19 +5827,25 @@ function captionListen(job, track){
   r.onerror = function(ev){
     if (captionJob !== job || job.cancelled) return;
     if (ev.error === "no-speech" || ev.error === "aborted") return;
-    if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture"){
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture" ||
+        ev.error === "network" || ev.error === "language-not-supported"){
+      if (job.segments.length){ captionFinish(job, "A escuta parou: " + captionErrPt(ev.error)); return; }
       job.done = true; captionCleanup(job); closeModal();
-      toast("Sem permissão pra ouvir — nenhuma legenda foi criada");
+      toast("Não deu pra transcrever: " + captionErrPt(ev.error) + " — nenhuma legenda foi criada");
       return;
     }
     job.err = ev.error;
   };
   r.onend = function(){
     if (captionJob !== job || job.cancelled || job.done) return;
-    if (job.elEnded){ captionFinish(job, job.err ? "A escuta falhou no meio (" + job.err + ") — legendas do que deu pra ouvir" : null); return; }
+    if (job.elEnded){ captionFinish(job, job.err ? "A escuta falhou no meio: " + captionErrPt(job.err) + " — legendas do que deu pra ouvir" : null); return; }
     /* o reconhecimento do aparelho encerra sozinho de vez em quando:
        reinicia enquanto a midia ainda toca (so dentro deste trabalho) */
-    try { track ? r.start(track) : r.start(); } catch(e){ job.err = job.err || "restart"; }
+    setTimeout(function(){
+      if (captionJob !== job || job.cancelled || job.done || job.elEnded) return;
+      try { track ? r.start(track) : r.start(); }
+      catch(e){ try { captionListen(job, track); } catch(e2){ job.err = job.err || "restart"; } }
+    }, 180);
   };
   if (track) r.start(track); else r.start();
 }
@@ -5806,17 +5853,27 @@ function captionPlay(job, useMic){
   var l = job.layer, m = state.media.get(l.id);
   var el = document.createElement(l.type === "video" ? "video" : "audio");
   el.src = m.url; el.preload = "auto"; el.playsInline = true;
-  el.playbackRate = job.speed;
-  el.volume = useMic ? 1 : 0; el.muted = !useMic;
-  job.el = el;
+  /* 1x sempre (tempo mapeado em captionRel). Elemento NAO mutado,
+     volume 1 — mutar entrega trilha silenciosa no Android. O silencio
+     vem do roteamento interno (WebAudio): a saida do elemento vai pra
+     trilha do reconhecimento e pro alto-falante com ganho 0. */
+  el.playbackRate = 1;
+  el.volume = 1; el.muted = false;
+  job.el = el; job.useMic = !!useMic; job.silent = !useMic;
   openModal('<h2>Transcrever falas</h2>' +
     '<p id="capProg">Transcrevendo as falas… 0%</p>' +
     '<div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0">' +
     '<div id="capBar" style="height:100%;width:0;background:#FFD60A;border-radius:99px"></div></div>' +
-    '<p class="hint">' + (useMic
-      ? "Ouvindo pelo microfone: deixe o som alto e o ambiente quieto. A mídia toca do começo ao fim do trecho."
-      : "Ouvindo a trilha do arquivo, sem microfone. A mídia toca do começo ao fim do trecho.") + '</p>' +
-    '<div class="row" style="margin-top:14px"><button class="btn" data-modal="caption-cancel">Cancelar</button></div>');
+    '<p class="hint" style="margin:2px 0 4px">Som chegando:</p>' +
+    '<div style="height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 10px">' +
+    '<div id="capLevel" style="height:100%;width:0;background:#28B77A;border-radius:99px;transition:width .12s"></div></div>' +
+    '<p id="capLive" style="min-height:44px;font-size:17px;line-height:1.35">Esperando a primeira fala aparecer aqui…</p>' +
+    '<p class="hint" id="capHint">' + (useMic
+      ? "Ouvindo pelo microfone: aumente o volume no máximo e deixe o ambiente quieto. A mídia toca do começo ao fim do trecho."
+      : "Transcrevendo em silêncio: nada sai no alto-falante. A barra verde mexendo = som chegando ao reconhecimento.") + '</p>' +
+    '<div class="row" style="margin-top:14px">' +
+    (useMic ? "" : '<button class="btn" id="capSoundBtn" data-modal="caption-sound">Ouvir junto</button>') +
+    '<button class="btn" data-modal="caption-cancel">Cancelar</button></div>');
   var started = false;
   /* midia que nao toca (play recusado) ou da erro nao pode deixar a
      transcricao presa ouvindo pra sempre: encerra, desliga a escuta e
@@ -5832,22 +5889,97 @@ function captionPlay(job, useMic){
   function begin(){
     if (started || job.cancelled || job.done) return; started = true;
     try { el.currentTime = job.offset; } catch(e){}
-    var track = null;
+    el.volume = 1; el.muted = false;
+    var track = null, stream = null;
+    var AC = window.AudioContext || window.webkitAudioContext;
     if (!useMic){
-      var stream = null;
-      try { stream = el.captureStream ? el.captureStream() : (el.mozCaptureStream ? el.mozCaptureStream() : null); } catch(e){}
-      var tracks = stream && stream.getAudioTracks ? stream.getAudioTracks() : [];
-      track = tracks[0] || null;
+      /* caminho silencioso: elemento -> trilha do reconhecimento +
+         medidor + alto-falante com ganho 0. Nada sai no alto-falante,
+         mas a trilha carrega o som de verdade (elemento nao mutado).
+         O elemento e novo a cada transcricao, entao createMediaElement
+         Source 1x por elemento nao conflita com eco/onda da previa. */
+      try {
+        if (!AC) throw new Error("sem WebAudio");
+        job.audioCtx = new AC();
+        var srcNode = job.audioCtx.createMediaElementSource(el);
+        var dest = job.audioCtx.createMediaStreamDestination();
+        job.analyser = job.audioCtx.createAnalyser();
+        job.analyser.fftSize = 512;
+        job.speakerGain = job.audioCtx.createGain();
+        job.speakerGain.gain.value = 0;
+        srcNode.connect(dest);
+        srcNode.connect(job.analyser);
+        srcNode.connect(job.speakerGain);
+        job.speakerGain.connect(job.audioCtx.destination);
+        job.graphNodes = [srcNode, dest, job.speakerGain];
+        stream = dest.stream;
+        track = stream && stream.getAudioTracks ? (stream.getAudioTracks()[0] || null) : null;
+        if (job.audioCtx.resume) job.audioCtx.resume();
+      } catch(e){ track = null; }
+      if (!track){
+        /* WebAudio nao rolou: captureStream do elemento nao-mutado
+           (audivel, avisado no modal) antes de desistir */
+        if (job.graphNodes){ job.graphNodes.forEach(function(n){ try { n.disconnect(); } catch(e){} }); job.graphNodes = null; }
+        job.speakerGain = null; job.analyser = null;
+        if (job.audioCtx){ try { job.audioCtx.close(); } catch(e){} job.audioCtx = null; }
+        try { stream = el.captureStream ? el.captureStream() : (el.mozCaptureStream ? el.mozCaptureStream() : null); } catch(e){}
+        track = stream && stream.getAudioTracks ? (stream.getAudioTracks()[0] || null) : null;
+        if (track){
+          job.silent = false;
+          var hint = document.getElementById("capHint");
+          if (hint) hint.textContent = "Neste aparelho o caminho silencioso não abriu, então a mídia toca audível enquanto transcreve. A barra verde mexendo = som chegando.";
+          var sb = document.getElementById("capSoundBtn");
+          if (sb) sb.style.display = "none";
+        }
+      }
       if (!track){ captionCleanup(job); captionUnsupported(job.layer); return; }
+      try { track.enabled = true; } catch(e){}
+      /* medidor no caminho captureStream (no silencioso ja esta ligado) */
+      if (!job.analyser && AC && stream){
+        try {
+          job.audioCtx = new AC();
+          var msrc = job.audioCtx.createMediaStreamSource(stream);
+          job.analyser = job.audioCtx.createAnalyser();
+          job.analyser.fftSize = 512;
+          msrc.connect(job.analyser);
+          if (job.audioCtx.resume) job.audioCtx.resume();
+        } catch(e){ job.analyser = null; }
+      }
+    } else {
+      /* microfone: midia audivel direta; captureStream so pro medidor */
+      try { stream = el.captureStream ? el.captureStream() : (el.mozCaptureStream ? el.mozCaptureStream() : null); } catch(e){}
+      if (AC && stream && stream.getAudioTracks && stream.getAudioTracks().length){
+        try {
+          job.audioCtx = new AC();
+          var msrc2 = job.audioCtx.createMediaStreamSource(stream);
+          job.analyser = job.audioCtx.createAnalyser();
+          job.analyser.fftSize = 512;
+          msrc2.connect(job.analyser);
+          if (job.audioCtx.resume) job.audioCtx.resume();
+        } catch(e){ job.analyser = null; }
+      }
     }
     try { captionListen(job, track); }
     catch(e){
       if (!useMic){ captionCleanup(job); captionUnsupported(job.layer); return; }
       captionCleanup(job); closeModal(); toast("Não consegui começar a ouvir pelo microfone"); return;
     }
+    job.playStartedAt = Date.now();
     var pr = el.play();
     if (pr && pr.catch) pr.catch(function(){ failCaption(); });
-    job.timer = setInterval(function(){ captionProgress(job); }, 250);
+    job.timer = setInterval(function(){
+      captionProgress(job);
+      /* 6s tocando e nenhum resultado (nem parcial): o caminho da trilha
+         nao esta entregando audio neste aparelho — troca sozinho pra
+         explicacao + botao do microfone, sem recomecar do zero */
+      if (!useMic && !job.heardAny && !job.elEnded && !job.done && !job.cancelled &&
+          job.playStartedAt && Date.now() - job.playStartedAt > 6000 &&
+          (el.currentTime || 0) > job.offset + 2){
+        var l2 = job.layer;
+        captionCleanup(job);
+        captionUnsupported(l2, true);
+      }
+    }, 250);
     captionProgress(job);
   }
   el.addEventListener("loadedmetadata", begin);
@@ -5857,7 +5989,7 @@ function captionPlay(job, useMic){
     /* espera os ultimos resultados chegarem antes de fechar */
     setTimeout(function(){
       if (captionJob === job && !job.cancelled && !job.done)
-        captionFinish(job, job.err ? "A escuta falhou no meio (" + job.err + ") — legendas do que deu pra ouvir" : null);
+        captionFinish(job, job.err ? "A escuta falhou no meio: " + captionErrPt(job.err) + " — legendas do que deu pra ouvir" : null);
     }, 900);
   });
   /* trecho acaba antes do arquivo: para no fim da camada */
@@ -5868,18 +6000,32 @@ function captionPlay(job, useMic){
       try { el.pause(); } catch(e){}
       setTimeout(function(){
         if (captionJob === job && !job.cancelled && !job.done)
-          captionFinish(job, job.err ? "A escuta falhou no meio (" + job.err + ") — legendas do que deu pra ouvir" : null);
+          captionFinish(job, job.err ? "A escuta falhou no meio: " + captionErrPt(job.err) + " — legendas do que deu pra ouvir" : null);
       }, 900);
     }
   });
   setTimeout(begin, 1200); /* metadata demorou: tenta mesmo assim */
 }
-function captionUnsupported(l){
+function captionToggleSound(){
+  var job = captionJob;
+  if (!job || job.useMic || !job.speakerGain) return;
+  job.silent = !job.silent;
+  try { job.speakerGain.gain.value = job.silent ? 0 : 1; } catch(e){}
+  var sb = document.getElementById("capSoundBtn");
+  if (sb) sb.textContent = job.silent ? "Ouvir junto" : "Silêncio";
+  var hint = document.getElementById("capHint");
+  if (hint) hint.textContent = job.silent
+    ? "Transcrevendo em silêncio: nada sai no alto-falante. A barra verde mexendo = som chegando ao reconhecimento."
+    : "Ouvindo junto: a mídia toca no alto-falante enquanto transcreve.";
+}
+function captionUnsupported(l, silentFail){
   openModal('<h2>Transcrever falas</h2>' +
-    '<p>Este aparelho/navegador não deixa o reconhecimento de fala ouvir direto do arquivo — ele só ouve pelo microfone.</p>' +
-    '<p class="hint">Dá pra fazer assim: a mídia toca alto e o microfone ouve. Funciona melhor em ambiente quieto, com o volume no máximo. Ou cancele e nada é criado.</p>' +
-    '<div class="row" style="margin-top:16px"><button class="btn" data-modal="caption-cancel">Cancelar</button>' +
-    '<button class="btn primary" data-modal="caption-mic">Ouvir pelo microfone</button></div>');
+    '<p>' + (silentFail
+      ? "Tentei em silêncio direto do arquivo por 6 segundos e nenhuma fala chegou ao reconhecimento neste aparelho — o problema é o caminho do áudio, não a sua mídia."
+      : "Este aparelho/navegador não deixa o reconhecimento de fala ouvir direto do arquivo — ele só ouve pelo microfone.") + '</p>' +
+    '<p class="hint">Dá pra fazer assim: a mídia toca alto e o microfone ouve. Aumente o volume no máximo e deixe o ambiente quieto. Ou cancele e nada é criado.</p>' +
+    '<button class="btn primary" data-modal="caption-mic" style="width:100%;justify-content:center;min-height:54px;font-size:17px;margin-top:16px">Ouvir pelo microfone</button>' +
+    '<div class="row" style="margin-top:10px"><button class="btn" data-modal="caption-cancel">Cancelar</button></div>');
   captionJob = { layer:l, offset:l.offset || 0, speed:l.speed || 1, segments:[], segStart:null, lastEnd:0, awaitingMic:true };
 }
 function startCaption(l, useMic){
@@ -5896,26 +6042,9 @@ function startCaption(l, useMic){
   stopTranscribe();
   var job = { layer:l, offset:l.offset || 0, speed:l.speed || 1, segments:[], segStart:null, lastEnd:0 };
   captionJob = job;
-  if (useMic){ captionPlay(job, true); return; }
-  /* sonda: o elemento consegue entregar a trilha de audio pro reconhecimento? */
-  var probe = document.createElement(l.type === "video" ? "video" : "audio");
-  probe.src = m.url; probe.preload = "metadata"; probe.muted = true;
-  var probed = false;
-  function decide(){
-    if (probed || job.cancelled) return; probed = true;
-    var stream = null;
-    try { stream = probe.captureStream ? probe.captureStream() : (probe.mozCaptureStream ? probe.mozCaptureStream() : null); } catch(e){}
-    var tracks = stream && stream.getAudioTracks ? stream.getAudioTracks() : [];
-    probe.removeAttribute("src");
-    if (!tracks.length){ captionJob = null; captionUnsupported(l); return; }
-    captionPlay(job, false);
-  }
-  probe.addEventListener("loadedmetadata", decide);
-  probe.addEventListener("error", function(){
-    if (probed) return; probed = true; captionJob = null;
-    toast("Não consegui ler essa mídia pra transcrever");
-  });
-  setTimeout(decide, 1500);
+  /* sem sonda: captionPlay ja cai pro modal do microfone se nao houver
+     trilha, e comecar direto mantem o gesto do toque perto da escuta */
+  captionPlay(job, !!useMic);
 }
 function catEdit(l){
   var h = l.type === "text" ? "" : '<div class="row"><div class="ctrl" style="flex:1"><label>Início (s)</label><input type="number" data-kind="timing" data-field="start" min="0" step="0.001" value="' + l.start.toFixed(3) + '"></div>' +
@@ -8798,6 +8927,7 @@ $("#modalBack").addEventListener("click", function(e){
   }
   var rb = e.target.closest("[data-modal]");
   if (rb && rb.dataset.modal === "caption-cancel"){ cancelCaption(); return; }
+  if (rb && rb.dataset.modal === "caption-sound"){ captionToggleSound(); return; }
   if (rb && rb.dataset.modal === "caption-mic"){
     var capL = captionJob && captionJob.layer;
     captionJob = null; closeModal();
@@ -12933,6 +13063,13 @@ function applyTitlePreset(id, mode){
       return true;
     });
     var dur = l.duration; /* espelhar com piso de .4s punha keyframe depois do fim de texto curto */
+    if (mode === "both" && novos.some(function(k){ return k.t >= dur - .001; })){
+      /* texto curto: a entrada ocupava o clipe inteiro e a saida espelhada
+         caia nos mesmos tempos com valores opostos (fase 0 e 100 em t=0):
+         a animacao pulava pro fim ja no comeco. Entrada na primeira
+         metade, saida na segunda. */
+      novos.forEach(function(k){ k.t = Math.round(k.t * .5 * 1000) / 1000; });
+    }
     var espelhados = novos.map(function(k){
       var c = JSON.parse(JSON.stringify(k));
       c.t = Math.round(clamp(dur - k.t, 0, dur) * 1000) / 1000;
@@ -12941,6 +13078,16 @@ function applyTitlePreset(id, mode){
     if (mode === "out"){
       l.keyframes = l.keyframes.filter(function(k){ return novos.indexOf(k) < 0; }).concat(espelhados);
     } else { /* both: entrada + saida espelhada no fim */
+      /* o ponto do meio (fim da entrada = comeco da saida) nao duplica */
+      espelhados = espelhados.filter(function(c){
+        return !l.keyframes.some(function(k){
+          if (Math.abs(k.t - c.t) > 1e-6) return false;
+          if (k.fx && c.fx) return Object.keys(c.fx).every(function(key){ return k.fx[key] === c.fx[key]; });
+          return !k.fx && !c.fx && (k.mv || "") === (c.mv || "") &&
+            k.x === c.x && k.y === c.y && k.scale === c.scale &&
+            k.rotation === c.rotation && k.opacity === c.opacity;
+        });
+      });
       l.keyframes = l.keyframes.concat(espelhados);
     }
     if (!novos.length){
