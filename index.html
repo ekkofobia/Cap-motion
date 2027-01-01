@@ -3706,7 +3706,16 @@ function drawGrain(c, x, y, w, h, alpha){
     grainPattern = c.createPattern(gc, "repeat");
   }
   c.save();
-  c.globalAlpha = Math.min(.5, alpha);
+  /* sem sombra: o grao herdava a sombra da camada (cartao Borda ou
+     efeito Sombra) e o retangulo do grao projetava uma segunda sombra
+     retangular deslocada, alem da do conteudo. Filtro com tint ja
+     zerava antes; grao sem tint (Filme antigo, Anos 90, P&B com grao)
+     nao. Na camada de efeito a sombra ja vinha zerada. */
+  c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+  /* multiplica a opacidade atual (camada/transicao): atribuir direto
+     fazia o grao aparecer cheio mesmo com a camada em opacidade 0.
+     Na camada de efeito o alfa atual e 1 e a forca ja vem no alpha. */
+  c.globalAlpha = c.globalAlpha * Math.min(.5, alpha);
   c.globalCompositeOperation = "overlay";
   c.fillStyle = grainPattern;
   c.fillRect(x, y, w, h);
@@ -4294,6 +4303,10 @@ function drawLayer(l, time, W, H){
     ctx.shadowOffsetY = l.shadow * .28 * W/540;
   }
 
+  /* foto/video so tem conteudo quando a midia desenha: faltando ou
+     carregando, o banho de cor/grao/vinheta pintavam o retangulo da
+     caixa sozinhos (na exportacao, sem nem o aviso de faltando) */
+  var midiaDesenhada = l.type !== "image" && l.type !== "video";
   function drawContent(){
   if (l.type === "text"){
     ctx.font = (l.italic ? "italic " : "") + (l.bold ? "800 " : "400 ") + box.fs + 'px "' + (l.font || "Sora") + '", Sora, system-ui, sans-serif';
@@ -4387,6 +4400,7 @@ function drawLayer(l, time, W, H){
     if (waiting){
       /* mídia carregando ou posicionando: não mostra o aviso de arquivo faltando */
     } else if (src){
+      midiaDesenhada = true;
       ctx.save();
       roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, 3*W/540);
       ctx.clip();
@@ -4426,24 +4440,69 @@ function drawLayer(l, time, W, H){
   }
   var testeFx = fxs.teste || [];
   function testeDe(kind){ return testeFx.filter(function(x){ return x.kind === kind; })[0]; }
+  /* aberracao/glitch sao drop-shadow no filtro da camada: valem pro
+     conteudo, mas as caixas e veus (fundo, destaque, vidro, brilho
+     varrendo, banho de cor, grao, vinheta) herdavam e projetavam
+     copias vermelha/ciano deslocadas da caixa. Tira so o drop-shadow
+     dessas pinturas; o resto do filtro (brilho, desfoque) continua. */
+  var filtroSemDrop = String(ctx.filter || "none")
+    .replace(/drop-shadow\((?:[^()]|\([^()]*\))*\)/g, "").trim() || "none";
   var baseAlphaT = ctx.globalAlpha;
+  var carT = testeDe("carrossel"), repT = testeDe("repetidor"),
+      expT = testeDe("explodir"), trimT = testeDe("desenhar");
+  /* caixa fora do conteudo: com copias/pedacos o vidro e o brilho
+     pintavam a caixa central vazia; com Desenhar ignoravam o progresso
+     (em 0% o conteudo sumia e a caixa do vidro/fundo ficava cheia).
+     Mesma precedencia do desenho do conteudo abaixo. */
+  var caixaForaT = !!(carT || repT || (expT && expT.p.progresso > 0));
+  var trimProgT = (!caixaForaT && trimT) ? clamp(trimT.p.progresso / 100, 0, 1) : 1;
+  function trimClipT(){
+    if (caixaForaT || !trimT || trimProgT >= 1) return false;
+    ctx.beginPath();
+    var dirC = Math.round(clamp(trimT.p.direcao, 0, 3));
+    if (dirC === 0) ctx.rect(-box.w/2, -box.h/2 - 4, box.w * trimProgT, box.h + 8);
+    else if (dirC === 1) ctx.rect(box.w/2 - box.w * trimProgT, -box.h/2 - 4, box.w * trimProgT, box.h + 8);
+    else if (dirC === 2) ctx.rect(-box.w/2 - 4, -box.h/2, box.w + 8, box.h * trimProgT);
+    else ctx.rect(-box.w/2 - 4, box.h/2 - box.h * trimProgT, box.w + 8, box.h * trimProgT);
+    ctx.clip();
+    return true;
+  }
+  /* foto/video faltando ou carregando nao tem conteudo: as caixas
+     (fundo/destaque atras, vidro/brilho por cima) pintavam a caixa
+     sozinhas e na exportacao iam pro video sem a midia. Mesma
+     leitura de src do drawContent, feita antes porque fundo e
+     destaque pintam atras do conteudo. */
+  var temConteudoMidia = true;
+  if (l.type === "image" || l.type === "video"){
+    var mmT = state.media.get(l.id);
+    var proxyT = !state.exporting && mmT && (l.type === "video" ? mmT.proxyEl : mmT.proxyImg);
+    var elT = proxyT || (mmT && mmT.el);
+    var readyT = elT && (l.type === "image"
+      ? (elT.width && (elT.complete === undefined || elT.complete))
+      : elT.readyState >= 2);
+    temConteudoMidia = !!(readyT ? elT : (mmT && mmT.snap));
+  }
   /* fundo animado e destaque: atrás do conteúdo */
   var fundoT = testeDe("fundoAnimado");
-  if (fundoT){
+  if (fundoT && trimProgT > 0 && temConteudoMidia){
     var fp = fundoT.p, fa = (fp.angulo + relT * fp.velocidade) * Math.PI / 180;
     var fr = Math.hypot(box.w, box.h) / 2;
     var fg = ctx.createLinearGradient(-Math.cos(fa)*fr, -Math.sin(fa)*fr, Math.cos(fa)*fr, Math.sin(fa)*fr);
     fg.addColorStop(0, hexAlpha(fp.cor1, fp.opacidade/100));
     fg.addColorStop(1, hexAlpha(fp.cor2, fp.opacidade/100));
     ctx.save(); ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    ctx.filter = filtroSemDrop;
+    trimClipT();
     ctx.fillStyle = fg;
     roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(18*W/540, box.h/2)); ctx.fill();
     ctx.restore();
   }
   var destT = testeDe("destaque");
-  if (destT){
+  if (destT && trimProgT > 0 && temConteudoMidia){
     var dp = destT.p, dh = box.h * dp.altura / 100;
     ctx.save(); ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    ctx.filter = filtroSemDrop;
+    trimClipT();
     ctx.globalAlpha = baseAlphaT * dp.opacidade / 100;
     ctx.fillStyle = dp.cor || "#ffd23f";
     roundRectPath(ctx, -box.w/2 - 6*W/540, -dh/2, (box.w + 12*W/540) * clamp(dp.progresso/100,0,1), dh,
@@ -4468,8 +4527,6 @@ function drawLayer(l, time, W, H){
       ctx.restore();
     }
   }
-  var carT = testeDe("carrossel"), repT = testeDe("repetidor"),
-      expT = testeDe("explodir"), trimT = testeDe("desenhar");
   if (carT){
     var cp = carT.p, nC = Math.round(clamp(cp.quantidade, 2, 12)), copiesC = [];
     for (var ci = 0; ci < nC; ci++){
@@ -4544,6 +4601,7 @@ function drawLayer(l, time, W, H){
     ctx.restore();
     if (softT > 0 && progT > 0 && progT < 1){
       ctx.save(); ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+      ctx.filter = filtroSemDrop;
       ctx.globalAlpha = baseAlphaT * softT * .5; ctx.fillStyle = "#ffffff";
       var edgeT = 10 * W/540 * softT + 2;
       if (dirT === 0) ctx.fillRect(-box.w/2 + box.w * progT - edgeT, -box.h/2, edgeT, box.h);
@@ -4557,9 +4615,11 @@ function drawLayer(l, time, W, H){
   }
   /* vidro líquido: véu fosco + brilho de borda por cima */
   var vidroT = testeDe("vidroLiquido");
-  if (vidroT){
+  if (vidroT && !caixaForaT && trimProgT > 0 && temConteudoMidia){
     var vp = vidroT.p;
     ctx.save(); ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    ctx.filter = filtroSemDrop;
+    trimClipT();
     var vg2 = ctx.createLinearGradient(-box.w/2, -box.h/2, box.w/2, box.h/2);
     vg2.addColorStop(0, hexAlpha(vp.cor, .34 * vp.forca / 100));
     vg2.addColorStop(.5, hexAlpha("#ffffff", .10 * vp.forca / 100));
@@ -4575,11 +4635,13 @@ function drawLayer(l, time, W, H){
     ctx.restore();
   }
   var sweepT = testeDe("brilhoVarrendo");
-  if (sweepT){
+  if (sweepT && !caixaForaT && trimProgT > 0 && temConteudoMidia){
     var sp = sweepT.p, progS = clamp(sp.progresso / 100, 0, 1);
     if (progS > 0 && progS < 1){
       ctx.save(); ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+      ctx.filter = filtroSemDrop;
       ctx.globalCompositeOperation = "lighter";
+      trimClipT();
       roundRectPath(ctx, -box.w/2, -box.h/2, box.w, box.h, Math.min(18*W/540, box.h/2));
       ctx.clip();
       var bandW = Math.max(8, box.w * sp.largura / 100);
@@ -4594,18 +4656,45 @@ function drawLayer(l, time, W, H){
       ctx.restore();
     }
   }
-  (fxs.tints || []).forEach(function(tn){
-    ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
-    ctx.fillStyle = hexAlpha(tn.cor, tn.alpha);
-    ctx.fillRect(-box.w/2, -box.h/2, box.w, box.h);
-  });
-  if (fxs.grain > 0) drawGrain(ctx, -box.w/2, -box.h/2, box.w, box.h, fxs.grain * .22);
-  if (fxs.vignette > 0){
-    var vr = Math.hypot(box.w, box.h) / 2;
-    var vg = ctx.createRadialGradient(0, 0, vr * .35, 0, 0, vr);
-    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0," + fxs.vignette + ")");
-    ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; ctx.fillStyle = vg;
-    ctx.fillRect(-box.w/2, -box.h/2, box.w, box.h);
+  /* banho de cor/grao/vinheta pintam a caixa retangular: so valem onde
+     a caixa E o conteudo (foto, video, forma retangulo). Em texto e
+     forma nao-retangular viravam um retangulo visivel em volta do
+     conteudo; neles o filtro segue pelo ctx.filter (brilho/cor). */
+  var caixaRetangular = midiaDesenhada && (l.type === "image" || l.type === "video" ||
+    (l.type === "shape" && !fxs.morph && (!l.shape || l.shape === "rect")));
+  /* com copias (carrossel/repetidor) ou pedacos (explodir) o conteudo
+     nao esta na caixa: o veu pintava a caixa central vazia e as copias
+     ficavam sem banho/grao/vinheta. Neles o filtro segue pelo ctx.filter
+     em cada copia, igual ao texto. Com Desenhar (trim) o veu acompanha
+     o progresso: em 0% nao pinta, no meio so dentro do recorte. A
+     precedencia e a mesma do desenho do conteudo acima. */
+  var veuForaDaCaixa = !!(carT || repT || (expT && expT.p.progresso > 0));
+  var trimVeu = (!veuForaDaCaixa && trimT) ? clamp(trimT.p.progresso / 100, 0, 1) : 1;
+  if (caixaRetangular && !veuForaDaCaixa && trimVeu > 0){
+    ctx.save(); ctx.filter = filtroSemDrop;
+    if (trimVeu < 1){
+      ctx.beginPath();
+      var dirVeu = Math.round(clamp(trimT.p.direcao, 0, 3));
+      if (dirVeu === 0) ctx.rect(-box.w/2, -box.h/2 - 4, box.w * trimVeu, box.h + 8);
+      else if (dirVeu === 1) ctx.rect(box.w/2 - box.w * trimVeu, -box.h/2 - 4, box.w * trimVeu, box.h + 8);
+      else if (dirVeu === 2) ctx.rect(-box.w/2 - 4, -box.h/2, box.w + 8, box.h * trimVeu);
+      else ctx.rect(-box.w/2 - 4, box.h/2 - box.h * trimVeu, box.w + 8, box.h * trimVeu);
+      ctx.clip();
+    }
+    (fxs.tints || []).forEach(function(tn){
+      ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = hexAlpha(tn.cor, tn.alpha);
+      ctx.fillRect(-box.w/2, -box.h/2, box.w, box.h);
+    });
+    if (fxs.grain > 0) drawGrain(ctx, -box.w/2, -box.h/2, box.w, box.h, fxs.grain * .22);
+    if (fxs.vignette > 0){
+      var vr = Math.hypot(box.w, box.h) / 2;
+      var vg = ctx.createRadialGradient(0, 0, vr * .35, 0, 0, vr);
+      vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0," + fxs.vignette + ")");
+      ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; ctx.fillStyle = vg;
+      ctx.fillRect(-box.w/2, -box.h/2, box.w, box.h);
+    }
+    ctx.restore();
   }
   ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; ctx.filter = "none";
   ctx.restore();
@@ -4837,6 +4926,27 @@ function applyFxLayer(l, time, W, H, cw, ch, ps){
   }
   c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0; c.filter = "none";
   c.restore();
+  /* o recorte vale tambem pros veus por cima (banho de cor, grao,
+     vinheta e Teste): eles pintavam a tela inteira fora do recorte,
+     desfazendo o Recorte circular/arredondado da camada de efeito.
+     Reaplica o mesmo caminho com a mesma transformacao da imagem e
+     volta pra tela pra pintar nas coordenadas de sempre. */
+  var veuRecortado = false;
+  if (fxs.clip){
+    c.save();
+    c.setTransform(ps, 0, 0, ps, 0, 0);
+    c.translate(W / 2 + tr.dx * W + fxs.dx, H / 2 + tr.dy * H + fxs.dy);
+    c.rotate(fxs.rot * Math.PI / 180);
+    c.scale(tr.zoom * fxs.sx * fxs.pulse, tr.zoom * fxs.sy * fxs.pulse);
+    if (l.flipH || l.flipV) c.scale(l.flipH ? -1 : 1, l.flipV ? -1 : 1);
+    if (fxs.skew || fxs.skewY) c.transform(1, fxs.skewY || 0, fxs.skew, 1, 0, 0);
+    c.beginPath();
+    if (fxs.clip.t === "circ") c.arc(0, 0, Math.hypot(W, H) / 2 * fxs.clip.r / 100, 0, Math.PI * 2);
+    else roundRectPath(c, -W / 2, -H / 2, W, H, Math.min(W, H) / 2 * fxs.clip.r / 100);
+    c.clip();
+    c.setTransform(ps, 0, 0, ps, 0, 0);
+    veuRecortado = true;
+  }
   (fxs.tints || []).forEach(function(tn){
     c.save(); c.fillStyle = hexAlpha(tn.cor, tn.alpha * strength);
     c.fillRect(0, 0, W, H); c.restore();
@@ -4881,6 +4991,7 @@ function applyFxLayer(l, time, W, H, cw, ch, ps){
     }
     c.restore();
   });
+  if (veuRecortado) c.restore();
 }
 /* fundo do projeto: com segunda cor (bg2) e degrade da primeira pra
    segunda; desenhar so bg fazia a segunda cor, os presets com seta
@@ -10695,7 +10806,6 @@ $("#modalBack").addEventListener("click", function(e){
   if (b.dataset.modal === "anim-toggle") toggleAnimChoice(b.dataset.preset);
   if (b.dataset.modal === "anim-reset"){ saveAnimSelected(ANIM_DEFAULT); renderSheet(); openAnimEditor(); }
   if (b.dataset.modal === "export-video"){ var rr = parseInt(b.dataset.res, 10) || 0; closeModal(); exportOffline(rr); }
-  if (b.dataset.modal === "export-video-old"){ var ro = parseInt(b.dataset.res, 10) || 0; closeModal(); exportVideo(false, ro); }
   if (b.dataset.modal === "export-project"){ closeModal(); downloadProjectJson(); }
   if (/^(bulk|grp)-/.test(b.dataset.modal || "")){ var act = b.dataset.modal; closeModal(); runListAction(act); }
   if (b.dataset.modal === "export-photo"){ closeModal(); exportPhoto(); }
@@ -10709,7 +10819,7 @@ $("#modalBack").addEventListener("click", function(e){
 var audioCtx = null, audioDest = null, mediaSources = new WeakMap();
 function setupExportAudio(stream){
   var hasAudio = layers().some(function(l){
-    return ((l.type === "audio" || l.type === "video") && state.media.has(l.id)) ||
+    return ((l.type === "audio" || l.type === "video") && layerShown(l) && state.media.has(l.id)) ||
       (l.type === "text" && typewriterAudible(l, true) && (l.fx || []).some(function(fx){
         return fx.kind === "maquinaEscrever" &&
           Math.round(clamp(!fx.p || fx.p.som == null ? 1 : fx.p.som, 0, 3)) > 0;
@@ -10721,6 +10831,7 @@ function setupExportAudio(stream){
     if (audioCtx.state === "suspended") audioCtx.resume();
     audioDest = audioCtx.createMediaStreamDestination();
     layers().forEach(function(l){
+      if (!layerShown(l)) return;
       var m = state.media.get(l.id);
       if (!m || !m.el || !m.el.play) return;
       var src = mediaSources.get(m.el);
@@ -10803,7 +10914,7 @@ function exportVideo(forceWebm, res){
     if (blob.size < 2048){
       if (chosen.ext === "mp4" && !forceWebm){
         openModal('<h2>Tentando outro formato…</h2><p>O navegador não conseguiu gravar em MP4 agora. Tentando em WebM.</p>');
-        setTimeout(function(){ exportVideo(true); }, 350);
+        setTimeout(function(){ exportVideo(true, res); }, 350);
         return;
       }
       openModal('<h2>A exportação falhou</h2><p>O navegador não gerou o arquivo de vídeo. Tente de novo, ou salve o projeto em JSON e exporte em outro navegador (Chrome ou Edge costumam funcionar melhor).</p>' +
@@ -10991,6 +11102,30 @@ function waitSeeked(el){
     setTimeout(fin, 2000);
   });
 }
+/* avanca o video tocando (decodificacao sequencial, barata) ate o
+   quadro alvo e pausa: seek a cada quadro em 720/1080 travava o
+   aparelho e repetia quadro. So busca (seek) se estiver longe. */
+function advanceVideoTo(el, target, rate){
+  return new Promise(function(res){
+    var done = false, mutedWas = el.muted;
+    function fin(){ if (!done){ done = true; try { el.pause(); } catch(e){} el.muted = mutedWas; res(); } }
+    el.muted = true;
+    var started = performance.now();
+    /* camada lenta (0,25x) leva 4x mais pra andar o mesmo trecho:
+       espera proporcional, senao desistia antes do quadro e repetia */
+    var limite = 600 + Math.max(0, target - (el.currentTime || 0)) / Math.max(.1, rate || 1) * 1000;
+    function check(){
+      if (done) return;
+      if ((el.currentTime || 0) >= target - .002 || performance.now() - started > limite){ fin(); return; }
+      setTimeout(check, 4);
+    }
+    try {
+      var pr = el.play();
+      if (pr && pr.catch) pr.catch(function(){ fin(); });
+    } catch(e){ fin(); return; }
+    check();
+  });
+}
 async function seekMediaExact(t){
   var jobs = [];
   layers().forEach(function(l){
@@ -10998,18 +11133,24 @@ async function seekMediaExact(t){
     var m = state.media.get(l.id); if (!m || !m.el) return;
     var el = m.el;
     var active = layerShown(l) && t >= l.start && t < l.start + l.duration;
-    if (!el.paused) el.pause();
-    if (!active) return;
+    if (!active){ if (!el.paused) el.pause(); return; }
     var target = (t - l.start) * (l.speed || 1) + (l.offset || 0);
     if (isFinite(el.duration) && el.duration > 0) target = Math.min(target, Math.max(0, el.duration - .03));
-    /* seek ja em andamento (ex.: syncMedia posicionou): currentTime ja
-       le o alvo, mas o quadro decodificado ainda e o antigo — espera o
-       seeked mesmo sem deriva, senao a foto/exportacao mistura tempos */
-    if (el.seeking || Math.abs((el.currentTime || 0) - target) > 1 / (EXPORT_FPS * 2)){
-      jobs.push(waitSeeked(el));
-      if (Math.abs((el.currentTime || 0) - target) > 1 / (EXPORT_FPS * 2)){
-        try { el.currentTime = target; } catch(e){}
-      }
+    var drift = target - (el.currentTime || 0);
+    if (!el.seeking && Math.abs(drift) <= 1 / (EXPORT_FPS * 2)){
+      if (!el.paused) el.pause();
+      return;
+    }
+    /* alvo logo a frente: toca ate la (sem seek). Longe ou atras: seek. */
+    if (!el.seeking && drift > 0 && drift <= .6 && state.exporting){
+      try { el.playbackRate = l.speed || 1; } catch(e){}
+      jobs.push(advanceVideoTo(el, target, l.speed || 1));
+      return;
+    }
+    if (!el.paused) el.pause();
+    jobs.push(waitSeeked(el));
+    if (Math.abs(drift) > 1 / (EXPORT_FPS * 2)){
+      try { el.currentTime = target; } catch(e){}
     }
   });
   await Promise.all(jobs);
@@ -11038,8 +11179,21 @@ async function audioSupported(){
 async function renderAudioMix(dur){
   var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!AC) return null;
-  var SR = 48000, frames = Math.max(1, Math.ceil(dur * SR));
+  /* cauda do reverb/eco da ultima camada nao pode cortar seca no fim
+     do video: a faixa de audio do arquivo anda um pouco mais */
+  var tail = 0;
+  layers().forEach(function(l){
+    if ((l.type === "audio" || l.type === "video") && layerShown(l))
+      tail = Math.max(tail, Math.min(12, l.start + l.duration + audioEchoPlan(l).tail - dur));
+  });
+  var mixDur = dur + Math.max(0, tail);
+  var SR = 48000, frames = Math.max(1, Math.ceil(mixDur * SR));
   var off = new AC(2, frames, SR), placed = 0;
+  /* limitador na soma: varias camadas juntas estouravam e distorciam */
+  var master = off.createDynamicsCompressor();
+  master.threshold.value = -3; master.knee.value = 6;
+  master.ratio.value = 12; master.attack.value = .003; master.release.value = .25;
+  master.connect(off.destination);
   var list = layers().filter(function(l){
     return (l.type === "audio" || l.type === "video") && layerShown(l) && state.media.has(l.id);
   });
@@ -11056,8 +11210,8 @@ async function renderAudioMix(dur){
     src.playbackRate.value = l.speed || 1;
     applyAudioFadeCurve(g, l, Math.max(0, l.start),
       Math.max(.01, Math.min(l.duration, dur - l.start)), l.volume == null ? 1 : l.volume);
-    src.connect(g); g.connect(off.destination);
-    connectEchoFinal(off, g, off.destination, l,
+    src.connect(g); g.connect(master);
+    connectEchoFinal(off, g, master, l,
       Math.max(0, l.start), Math.max(.01, Math.min(l.duration, dur - l.start)));
     src.start(Math.max(0, l.start), Math.max(0, l.offset || 0));
     src.stop(Math.min(dur, l.start + l.duration));
@@ -11069,7 +11223,7 @@ async function renderAudioMix(dur){
       if (fx.kind !== "maquinaEscrever") return;
       typewriterEvents(l, fx, dur).forEach(function(ev){
         if (!ev.som || ev.t >= dur) return;
-        playTypeSound(off, off.destination, ev.som, ev.volume, ev.t, ev.unit, ev.idx);
+        playTypeSound(off, master, ev.som, ev.volume, ev.t, ev.unit, ev.idx);
         placed++;
       });
     });
@@ -11105,22 +11259,52 @@ async function encodeAudio(rendered){
   return { samples: out, asc: desc };
 }
 
-async function exportOffline(res){
+/* exportar logo ao abrir o projeto pegava foto/video ainda carregando
+   do aparelho e gravava quadro em branco, sem aviso: espera a midia
+   ficar pronta (com limite, pra midia faltando nao travar pra sempre) */
+async function waitMediaReady(timeoutMs){
+  ensureMediaElements();
+  var limite = Date.now() + (timeoutMs || 6000);
+  while (Date.now() < limite){
+    if (state.exportCancel) return;
+    var pendente = layers().some(function(l){
+      if (!isMediaLayer(l) || !layerShown(l)) return false;
+      if (l._mediaLoading) return true;
+      var m = state.media.get(l.id);
+      if (!m || !m.el) return !!(l.dataUrl || l.mediaId);
+      if (l.type === "image") return !(m.el.complete && m.el.naturalWidth > 0);
+      return (m.el.readyState || 0) < 2;
+    });
+    if (!pendente) return;
+    await new Promise(function(r){ setTimeout(r, 120); });
+    ensureMediaElements();
+  }
+}
+async function exportOffline(res, semAudio){
   if (state.exporting) return;
   if (!layers().length){ toast("Adicione alguma camada antes de exportar"); return; }
   if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined"){ exportVideo(false, res); return; }
+  /* trava ja aqui: escolher codec/audio leva um tempo e um segundo
+     toque nesse meio comecava outra exportacao por cima */
+  state.exporting = true; state.exportCancel = false;
   exportRes = res || null;
   var size = canvasSize();
   var W = size[0], H = size[1], br = EXPORT_BITRATE[res] || 4000000;
   var codec = await pickOfflineCodec(W, H, br);
   exportRes = null;
-  if (!codec){ exportVideo(false, res); return; }
-  if (needsAudio() && !(await audioSupported())){ toast("Este aparelho não codifica áudio aqui; usando o modo em tempo real"); exportVideo(false, res); return; }
+  if (!codec){ state.exporting = false; exportVideo(false, res); return; }
+  if (!semAudio && needsAudio() && !(await audioSupported())){ toast("Este aparelho não codifica o áudio quadro a quadro; usando o modo em tempo real, com áudio"); state.exporting = false; exportVideo(false, res); return; }
 
   setPlaying(false);
   state.scrubbing = false; state.previewScale = 1;
+  var backTime = state.time;
+  function restorePlayhead(){
+    state.time = backTime;
+    syncMedia(state.time, false);
+    drawFrame(); updatePlayhead();
+  }
   state.exporting = true; state.exportCancel = false; exportRes = res || null;
-  openModal('<h2>Renderizando vídeo</h2><p>Quadro a quadro, ' + W + '×' + H + ', ' + EXPORT_FPS + ' fps. O progresso é o mesmo, mesmo que o aparelho esteja lento. Não feche esta tela.</p>' +
+  openModal('<h2>Renderizando vídeo</h2><p>Quadro a quadro, ' + W + '×' + H + ', ' + EXPORT_FPS + ' fps. Pode levar mais tempo em 720p/1080p, mas o vídeo sai sem travar e a tela continua respondendo. Não feche esta tela.</p>' +
     '<div class="progress"><i id="exportBar"></i></div>' +
     '<p id="exportPct" style="font-weight:700;color:var(--text)">0%</p>' +
     '<div class="row"><button class="btn danger" data-modal="cancel-export">Cancelar</button></div>');
@@ -11135,17 +11319,25 @@ async function exportOffline(res){
     },
     error: function(e){ failure = e; }
   }); } catch(e){
-    state.exporting = false; exportRes = null; pauseAllMedia(); drawFrame();
-    openModal('<h2>A renderização falhou</h2><p>Não foi possível gerar o vídeo neste aparelho. Tente de novo ou use a opção \"Modo antigo (tempo real)\" no menu Exportar.</p>' +
+    state.exporting = false; exportRes = null; pauseAllMedia(); restorePlayhead();
+    openModal('<h2>A renderização falhou</h2><p>Não foi possível gerar o vídeo neste aparelho. Tente de novo, ou exporte em 480p, que é bem mais leve.</p>' +
       '<div class="row" style="margin-top:16px"><button class="btn primary" data-modal="close">Voltar ao editor</button></div>');
     return;
   }
   var frameDur = Math.round(1e6 / EXPORT_FPS);
   var total = Math.max(1, Math.ceil(exportDuration() * EXPORT_FPS));
+  var pePrep = $("#exportPct"); if (pePrep) pePrep.textContent = "Preparando a mídia…";
+  await waitMediaReady(6000);
   try {
-    enc.configure({ codec: codec, width: W, height: H, bitrate: br, framerate: EXPORT_FPS, avc: { format: "avc" } });
+    try {
+      enc.configure({ codec: codec, width: W, height: H, bitrate: br, framerate: EXPORT_FPS,
+        hardwareAcceleration: "prefer-hardware", latencyMode: "quality", avc: { format: "avc" } });
+    } catch(e){
+      enc.configure({ codec: codec, width: W, height: H, bitrate: br, framerate: EXPORT_FPS, avc: { format: "avc" } });
+    }
     for (var i = 0; i < total; i++){
       if (state.exportCancel || failure) break;
+      var frameStart = performance.now();
       var t = i / EXPORT_FPS;
       state.time = t;
       await seekMediaExact(t);
@@ -11153,7 +11345,11 @@ async function exportOffline(res){
       var vf = new VideoFrame(canvas, { timestamp: i * frameDur, duration: frameDur });
       enc.encode(vf, { keyFrame: i % (EXPORT_FPS * 2) === 0 });
       vf.close();
-      while (enc.encodeQueueSize > 4 && !failure) await new Promise(function(r){ setTimeout(r, 4); });
+      /* fila curta: nao acumula quadros 1080 na memoria nem sufoca o
+         codificador; e um respiro pra tela quando o quadro foi pesado,
+         pra barra andar e o Cancelar responder (sem travar o aparelho) */
+      while (enc.encodeQueueSize > 2 && !failure) await new Promise(function(r){ setTimeout(r, 4); });
+      if (performance.now() - frameStart > 16) await new Promise(function(r){ setTimeout(r, 0); });
       if (i % 6 === 0){
         var pct = Math.round(i / total * 100);
         var bar = $("#exportBar"), pe = $("#exportPct");
@@ -11165,24 +11361,37 @@ async function exportOffline(res){
   } catch(e){ failure = failure || e; }
   if (enc.state !== "closed") { try { enc.close(); } catch(e){} }
   var cancelled = state.exportCancel;
-  state.exporting = false; exportRes = null; pauseAllMedia(); drawFrame();
+  exportRes = null; pauseAllMedia();
+  /* state.exporting continua ligado ate o arquivo ficar pronto:
+     desligar aqui deixava o Cancelar da montagem do som sem efeito
+     e abria brecha pra comecar outra exportacao no meio */
 
   if (cancelled){
+    state.exporting = false; restorePlayhead();
     openModal('<h2>Exportação cancelada</h2><p>Nenhum arquivo foi gerado.</p>' +
       '<div class="row" style="margin-top:16px"><button class="btn primary" data-modal="close">Voltar ao editor</button></div>');
     return;
   }
   if (!ok || !desc || !samples.length){
-    openModal('<h2>A renderização falhou</h2><p>Não foi possível gerar o vídeo neste aparelho. Tente de novo ou use a opção "Modo antigo (tempo real)" no menu Exportar.</p>' +
+    state.exporting = false; restorePlayhead();
+    openModal('<h2>A renderização falhou</h2><p>Não foi possível gerar o vídeo neste aparelho. Tente de novo, ou exporte em 480p, que é bem mais leve.</p>' +
       '<div class="row" style="margin-top:16px"><button class="btn primary" data-modal="close">Voltar ao editor</button></div>');
     return;
   }
   var audio = null, audioNote = "";
-  if (needsAudio()){
+  if (semAudio) audioNote = "Exportado sem áudio (opção escolhida).";
+  if (!semAudio && needsAudio()){
     var pe0 = $("#exportPct"); if (pe0) pe0.textContent = "Montando o som…";
     try { var mix = await renderAudioMix(exportDuration()); if (mix) audio = await encodeAudio(mix); } catch(e){ audio = null; }
     if (!audio) audioNote = "Não consegui montar o som deste projeto, então este vídeo saiu sem áudio.";
   }
+  if (state.exportCancel){
+    state.exporting = false; restorePlayhead();
+    openModal('<h2>Exportação cancelada</h2><p>Nenhum arquivo foi gerado.</p>' +
+      '<div class="row" style="margin-top:16px"><button class="btn primary" data-modal="close">Voltar ao editor</button></div>');
+    return;
+  }
+  state.exporting = false; restorePlayhead();
   var blob = buildMp4(samples, desc, W, H, audio);
   var url = URL.createObjectURL(blob);
   var name = (project().name || "meu-video").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".mp4";
@@ -11208,10 +11417,8 @@ function exportMenu(){
       exportMb(r).toFixed(1).replace(".", ",") + ' MB</small></button>';
   }
   var fast = [480, 720, 1080].map(function(r){ return opt("export-video", r, "primary"); }).join("");
-  var slow = [480, 720, 1080].map(function(r){ return opt("export-video-old", r, ""); }).join("");
   openModal('<h2>Exportar</h2><p>Vídeo de ' + fmtClock(dur) + '. Escolha a resolução:</p>' +
-    '<p class="exp-sec">Com áudio · rápido</p><div class="exp-grid">' + fast + '</div>' +
-    '<p class="exp-sec">Modo antigo · tempo real, mais lento</p><div class="exp-grid">' + slow + '</div>' +
+    '<p class="exp-sec">Com áudio · quadro a quadro, sem travar</p><div class="exp-grid">' + fast + '</div>' +
     '<p class="exp-sec">Outros</p>' +
     '<div class="exp-grid two"><button class="btn" data-modal="export-project">Projeto (.json)</button>' +
     '<button class="btn" data-modal="export-photo">Foto do ponto (PNG)</button></div>' +
