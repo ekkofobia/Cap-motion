@@ -50,7 +50,7 @@ header{height:52px;flex:none;display:flex;align-items:center;gap:4px;padding:6px
 #vecBar button,#rigBar button{padding:8px 11px;border-radius:10px;background:var(--panel3);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:13px;min-height:40px}
 #vecBar button.primary,#rigBar button.primary{background:var(--accent);color:#04263a;border-color:transparent}
 #vecBar button.on,#rigBar button.on{background:var(--accent-dark);color:var(--accent);border-color:var(--accent)}
-.shape-btn.wide{grid-column:1/-1;aspect-ratio:auto;padding:12px;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800;color:#bae6fd}
+.shape-btn.wide{grid-column:1/-1;aspect-ratio:auto;padding:12px;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800;color:#bae6fd;background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.35)}
 #optPillTrack{height:3px;background:rgba(255,255,255,.18);border-radius:2px;margin-top:6px;overflow:hidden}
 #optPillBar{height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .3s}
 
@@ -1184,6 +1184,66 @@ header{transition:height .22s ease}
 .kit-a-neon{animation:kitNeon 1.6s ease-in-out infinite;color:#e0f2fe}
 .kit-a-flip{animation:kitFlip 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.kit-title-prev>span{animation:none!important}}
+
+/* ===== Estúdio de desenho vetorial (tela cheia) ===== */
+#vecStudio{position:fixed;inset:0;z-index:90;background:#0a0a0e;display:none;flex-direction:column}
+#vecStudio.on{display:flex}
+.vs-top{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;background:#121218;border-bottom:1px solid #1e1e28}
+.vs-top .vs-title{font-weight:800;font-size:15px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-btn{min-height:38px;padding:7px 12px;border-radius:11px;background:var(--panel3);border:1px solid var(--line);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.vs-btn.primary{background:var(--accent);color:#04263a;border-color:transparent}
+.vs-btn:disabled{opacity:.35}
+.vs-main{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
+.vs-tools{flex:none;width:56px;background:#121218;border-right:1px solid #1e1e28;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;overflow-y:auto}
+.vs-tool{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted);border:1px solid transparent;flex:none;position:relative;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+.vs-tool .vs-var{position:absolute;right:3px;bottom:3px;width:0;height:0;border-left:5px solid transparent;border-bottom:5px solid currentColor;opacity:.75}
+.vs-tool.on{background:rgba(56,189,248,.16);color:var(--accent);border-color:rgba(56,189,248,.45)}
+.vs-stagewrap{flex:1;min-width:0;overflow:auto;display:grid;place-items:center;background:#08080b;padding:14px}
+#vsCanvas{background:#fff;border-radius:4px;box-shadow:0 8px 34px rgba(0,0,0,.6);touch-action:none;flex:none}
+.vs-rail{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:8px}
+.vs-railbtn{min-width:52px;min-height:52px;padding:6px 4px;border-radius:14px;background:rgba(18,18,24,.94);border:1px solid #2a2a38;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.vs-railbtn.on{color:var(--accent);border-color:rgba(56,189,248,.55);background:rgba(12,42,61,.96)}
+.vs-colorchip{width:30px;height:30px;border-radius:9px;border:2px solid rgba(255,255,255,.75);box-shadow:inset 0 0 0 3px #121218}
+.vs-side{position:absolute;right:0;top:0;bottom:0;z-index:7;width:min(258px,62vw);background:#121218;border-left:1px solid #2a2a38;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;transform:translateX(106%);transition:transform .22s ease;box-shadow:-14px 0 34px rgba(0,0,0,.5)}
+.vs-side.open{transform:translateX(0)}
+.vs-sidehead{display:flex;align-items:center;gap:6px;padding:10px 10px 4px}
+.vs-sidehead h3{flex:1;padding:0!important}
+.vs-newlayer{margin:6px 10px 2px;justify-content:center;background:rgba(56,189,248,.16);color:var(--accent);border-color:rgba(56,189,248,.5)}
+.vs-colorpop{position:absolute;right:68px;top:50%;transform:translateY(-50%);z-index:8;width:min(258px,68vw);max-height:86%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#15151d;border:1px solid #2a2a38;border-radius:16px;padding:6px 12px 12px;box-shadow:0 14px 38px rgba(0,0,0,.55);display:none}
+.vs-colorpop.open{display:block}
+.vs-flyout{position:fixed;z-index:95;background:#171721;border:1px solid #2c2c3c;border-radius:14px;padding:6px;box-shadow:0 14px 38px rgba(0,0,0,.6);display:none;min-width:190px}
+.vs-flyout.open{display:block}
+.vs-flyitem{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 10px;border-radius:10px;font-weight:700;font-size:13.5px;text-align:left;color:var(--text)}
+.vs-flyitem.on{background:rgba(56,189,248,.16);color:var(--accent)}
+.vs-side h3{margin:0;padding:10px 12px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.vs-layers{flex:none;overflow:visible;padding:4px 8px;min-height:60px}
+.vs-layer{display:flex;align-items:center;gap:4px;padding:6px 6px;border-radius:10px;border:1px solid transparent}
+.vs-layer.sel{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.4)}
+.vs-layer .vs-lname{flex:1;min-width:0;text-align:left;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 2px;min-height:30px}
+.vs-layer .vs-lname small{display:block;font-weight:600;color:var(--faint);font-size:11px}
+.vs-ico{width:32px;height:32px;min-height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted);flex:none}
+.vs-ico.on{color:var(--accent)}
+.vs-ico.off{opacity:.35}
+.vs-props{flex:none;border-top:1px solid #1e1e28;padding:4px 12px 16px;overflow:visible}
+.vs-row{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;font-weight:600}
+.vs-row label{flex:1;color:var(--muted)}
+.vs-row input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--panel3);padding:2px}
+.vs-row input[type=range]{flex:1.2;min-width:0}
+.vs-row .vs-val{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.vs-pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.vs-swatch{width:28px;height:28px;min-height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.22)}
+.vs-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.vs-actions .vs-btn{padding:6px 10px;min-height:34px;font-size:12.5px}
+.vs-hint{padding:8px 12px;color:var(--faint);font-size:12px;line-height:1.45}
+@media (max-width:760px){
+  .vs-main{flex-direction:column}
+  .vs-tools{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid #1e1e28;padding:5px 8px;overflow-x:auto;overflow-y:hidden}
+  .vs-tool{width:42px;height:42px}
+  .vs-side{width:min(258px,62vw)}
+  .vs-rail{right:6px}
+  .vs-colorpop{right:64px}
+  .vs-top .vs-title{font-size:14px}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Roboto:wght@400;800&family=Montserrat:wght@400;800&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;800&family=Bebas+Neue&family=Merriweather:wght@400;800&family=Lobster&family=Pacifico&display=swap" rel="stylesheet">
 </head>
@@ -1259,6 +1319,35 @@ header{transition:height .22s ease}
 </div>
 
 <div id="modalBack"><div id="modal" role="dialog" aria-modal="true"></div></div>
+<div id="vecStudio" role="dialog" aria-modal="true" aria-label="Estúdio de desenho vetorial">
+  <div class="vs-top">
+    <button class="vs-btn" id="vsCancel">Cancelar</button>
+    <span class="vs-title">Desenho vetorial</span>
+    <button class="vs-btn" id="vsUndo" title="Desfazer" aria-label="Desfazer"></button>
+    <button class="vs-btn" id="vsRedo" title="Refazer" aria-label="Refazer"></button>
+    <button class="vs-btn" id="vsZoomOut" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+    <button class="vs-btn" id="vsZoomIn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+    <button class="vs-btn primary" id="vsDone">Concluir</button>
+  </div>
+  <div class="vs-main">
+    <nav class="vs-tools" id="vsTools" aria-label="Ferramentas de desenho"></nav>
+    <div class="vs-stagewrap" id="vsStageWrap"><canvas id="vsCanvas" width="540" height="960"></canvas></div>
+    <div class="vs-rail">
+      <button class="vs-railbtn" id="vsLayersBtn" aria-label="Abrir camadas do desenho" aria-expanded="false"></button>
+      <button class="vs-railbtn" id="vsColorBtn" aria-label="Abrir cor" aria-expanded="false"></button>
+    </div>
+    <aside class="vs-side" id="vsSide" aria-label="Camadas e propriedades do desenho">
+      <div class="vs-sidehead"><h3>Camadas</h3>
+        <button class="vs-ico" id="vsSideClose" aria-label="Fechar camadas"></button></div>
+      <button class="vs-btn vs-newlayer" id="vsNewLayer">+ Nova camada</button>
+      <div class="vs-layers" id="vsLayers"></div>
+      <div class="vs-props" id="vsProps"></div>
+    </aside>
+    <div class="vs-colorpop" id="vsColorPop" aria-label="Cor"></div>
+    <div class="vs-flyout" id="vsFlyout" role="menu" aria-label="Variantes da ferramenta"></div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 <div id="home" class="home">
   <div class="home-inner">
@@ -3415,32 +3504,62 @@ var VEC_MAX_PTS = 120;
 var vecEdit = null; /* {layerId, pts, closed, sel, drag, hist, snap, orig} */
 function sanitizeVec(raw){
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.pts)) return null;
+  function n(v){ return clamp(isFinite(v) ? v : 0, -2, 2); }
+  /* alca e relativa a caixa: desenho pequeno (caixa de .02 da tela) com
+     alca de meia tela vira 25x a caixa; cortar em 2 achatava a curva
+     ao importar/salvar e reabrir */
+  function h(v){ return clamp(isFinite(v) ? v : 0, -60, 60); }
   var pts = raw.pts.slice(0, VEC_MAX_PTS).filter(function(q){
     return q && typeof q === "object" && isFinite(q.x) && isFinite(q.y);
   }).map(function(q){
-    function n(v){ return clamp(isFinite(v) ? v : 0, -2, 2); }
-    /* alca e relativa a caixa: desenho pequeno (caixa de .02 da tela) com
-       alca de meia tela vira 25x a caixa; cortar em 2 achatava a curva
-       ao importar/salvar e reabrir */
-    function h(v){ return clamp(isFinite(v) ? v : 0, -60, 60); }
     return { x:n(q.x), y:n(q.y), ix:h(q.ix), iy:h(q.iy), ox:h(q.ox), oy:h(q.oy) };
   });
   if (pts.length < 2) return null;
-  return { pts:pts, closed: raw.closed === true && pts.length >= 3,
-           w: clamp(isFinite(raw.w) ? raw.w : .4, .01, 3),
-           h: clamp(isFinite(raw.h) ? raw.h : .4, .01, 3) };
+  var vec = { pts:pts, closed: raw.closed === true && pts.length >= 3,
+           /* piso .001, nao .01: desenho minusculo em formato largo
+              (caixa de 8px em 960 = .0083) esticava ao salvar/reabrir */
+           w: clamp(isFinite(raw.w) ? raw.w : .4, .001, 3),
+           h: clamp(isFinite(raw.h) ? raw.h : .4, .001, 3) };
+  /* subcaminhos fechados (furos de Subtrair no estudio): coordenadas
+     relativas a mesma caixa; sem guardar aqui, salvar/reabrir perdia
+     os furos e o desenho voltava cheio */
+  if (Array.isArray(raw.subs)){
+    var subs = raw.subs.slice(0, 128).map(function(sub){
+      if (!sub || !Array.isArray(sub.pts)) return null;
+      var sp = sub.pts.slice(0, VEC_MAX_PTS).filter(function(q){
+        return q && typeof q === "object" && isFinite(q.x) && isFinite(q.y);
+      }).map(function(q){
+        /* furo bem maior que a parte (circulo de 400 numa parte de 80)
+           tem ponto a 2,5x a caixa: cortar em 2 deformava o furo ao
+           salvar/reabrir. Teto largo so pros subcaminhos */
+        function sn(v){ return clamp(isFinite(v) ? v : 0, -200, 200); }
+        return { x:sn(q.x), y:sn(q.y), ix:sn(q.ix), iy:sn(q.iy), ox:sn(q.ox), oy:sn(q.oy) };
+      });
+      return sp.length >= 3 ? { pts:sp, closed:true } : null;
+    }).filter(Boolean);
+    if (subs.length) vec.subs = subs;
+  }
+  return vec;
 }
 function vecPath(c, vec, w, h){
-  var pts = vec.pts, n = pts.length;
-  c.beginPath();
-  c.moveTo(pts[0].x * w, pts[0].y * h);
-  var segs = vec.closed ? n : n - 1;
-  for (var i = 0; i < segs; i++){
-    var a = pts[i], b = pts[(i + 1) % n];
-    c.bezierCurveTo((a.x + a.ox) * w, (a.y + a.oy) * h,
-                    (b.x + b.ix) * w, (b.y + b.iy) * h, b.x * w, b.y * h);
+  function contour(pts, closed){
+    var n = pts.length;
+    if (!n) return;
+    c.moveTo(pts[0].x * w, pts[0].y * h);
+    var segs = closed ? n : n - 1;
+    for (var i = 0; i < segs; i++){
+      var a = pts[i], b = pts[(i + 1) % n];
+      c.bezierCurveTo((a.x + a.ox) * w, (a.y + a.oy) * h,
+                      (b.x + b.ix) * w, (b.y + b.iy) * h, b.x * w, b.y * h);
+    }
+    if (closed) c.closePath();
   }
-  if (vec.closed) c.closePath();
+  c.beginPath();
+  contour(vec.pts, vec.closed);
+  /* furos do Subtrair moram como subcaminhos: preencher com evenodd
+     recorta todos; mascara so aceitava um furo e os outros viravam
+     camada-furo orfa visivel por cima do desenho */
+  if (vec.subs) vec.subs.forEach(function(sub){ contour(sub.pts, true); });
 }
 /* ponto do editor (novo: fração da tela; reeditar: relativo à caixa)
    -> pixel da tela, pra desenhar pontos/alças por cima da prévia */
@@ -4344,7 +4463,7 @@ function drawLayer(l, time, W, H){
     else if (NEW_SHAPES.indexOf(l.shape) >= 0){ polyPath(ctx, shapePts(l.shape, box.w, box.h)); ctx.fill(); }
     else if (l.shape === "vector" && l.vec){
       vecPath(ctx, l.vec, box.w, box.h);
-      if (l.vec.closed) ctx.fill();
+      if (l.vec.closed) ctx.fill(l.vec.subs && l.vec.subs.length ? "evenodd" : "nonzero");
       else {
         /* vetor aberto: o traço é o conteúdo (igual ao anel), então a
            sombra vale nele — zerar aqui matava Sombra do cartão Borda,
@@ -6518,13 +6637,81 @@ function catCor(l){
     '<div class="chip-row"><button class="chip" data-action="tint-off">Sem tinta</button></div>';
 }
 function catBorda(l){
-  var h = slider("Largura da borda", "borderW", 0, 24, 1, l.borderW, "px", "layerNum") +
+  /* max acompanha a camada: traco grosso do estudio (ate 80) num slider
+     de teto 24 mostrava 80px com o controle no fim, e tocar nele
+     derrubava a espessura pra 24 de uma vez */
+  var h = slider("Largura da borda", "borderW", 0, Math.max(24, Math.ceil(l.borderW || 0)), 1, l.borderW, "px", "layerNum") +
     '<div class="field-row"><label>Cor da borda</label>' +
     '<input type="color" data-kind="layer" data-field="borderColor" value="' + esc(l.borderColor) + '"></div>' +
     slider("Sombra", "shadow", 0, 60, 1, l.shadow, "px", "layerNum");
   if (l.type === "text")
     h += '<div class="chip-row"><button class="chip' + (l.outline ? " on" : "") + '" data-action="toggle-outline">Contorno do texto</button></div>';
+  /* mascara no Borda: sem mascara fica Normal marcado; usando, marca
+     o tipo escolhido (Incluir = so dentro, Excluir = fora dela) */
+  var maskMode = maskModeOf(l);
+  h += '<div class="sec-title">Máscara</div><div class="chip-row">' +
+    [["normal", "Normal"], ["in", "Incluir"], ["out", "Excluir"]].map(function(m){
+      return '<button class="chip' + (maskMode === m[0] ? " on" : "") +
+        '" data-action="mask-mode" data-mode="' + m[0] + '">' + m[1] + '</button>';
+    }).join("") + '</div>';
   return h;
+}
+/* tipo de mascara da camada: a propria, ou a que ela faz nas outras
+   sendo a fonte; sem nenhuma, normal */
+function maskModeOf(l){
+  if (l.mask) return l.mask.mode === "out" ? "out" : "in";
+  var dep = layers().filter(function(x){ return x.mask && x.mask.src === l.id; })[0];
+  return dep ? (dep.mask.mode === "out" ? "out" : "in") : "normal";
+}
+/* agrupar pra mascara nao pode roubar camada de outro vinculo:
+   parte de personagem, vinculada a ponto nulo, mesma linha ou
+   travada dependente ficam de fora e a mascara nao agrupa */
+function maskGroupBlocker(l){
+  if (!l || l.locked) return l;
+  if (l.bone) return l;
+  if (layers().some(function(x){ return x.bone && x.bone.parent === l.id; })) return l;
+  var par = l.parentId ? layerById(l.parentId) : null;
+  if (par && par.type === "null") return l;
+  if (l.rowWith) return l;
+  if (layers().some(function(x){ return x.rowWith === l.id; })) return l;
+  if (typeof lockedRowMember === "function" && lockedRowMember(l)) return l;
+  return null;
+}
+/* usando mascara, as camadas ficam agrupadas (fonte + mascaradas) */
+function groupMaskLayers(list){
+  var ls = list.filter(function(l){ return l && !l.locked; });
+  if (ls.length < 2) return null;
+  if (ls.some(function(l){ return maskGroupBlocker(l); })) return null;
+  var gid = ls[0].inGroup;
+  if (gid && ls.every(function(l){ return l.inGroup === gid; })) return layerById(gid);
+  if (ls.some(function(l){ return l.inGroup; })) return null;
+  var gStart = Math.min.apply(null, ls.map(function(l){ return l.start; }));
+  var gEnd = Math.max.apply(null, ls.map(function(l){ return l.start + l.duration; }));
+  var grp = baseLayer("group", { name:"Máscara", start:gStart,
+    duration:Math.max(.1, gEnd - gStart), shadow:0 });
+  var idx = Math.min.apply(null, ls.map(function(l){ return layers().indexOf(l); }));
+  layers().splice(idx, 0, grp);
+  ls.forEach(function(l){ l.inGroup = grp.id; linkToNull(l, grp); });
+  ls.forEach(function(l){ var i = layers().indexOf(l); if (i >= 0) layers().splice(i, 1); });
+  var gi = layers().indexOf(grp);
+  ls.forEach(function(l, i){ layers().splice(gi + 1 + i, 0, l); });
+  syncGroupBounds();
+  return grp;
+}
+/* tirar a mascara desfaz o grupo "Máscara" que ela criou, se ele so
+   tiver fonte+mascaradas e nenhuma outra mascara usar a fonte */
+function ungroupMaskIfAlone(srcId){
+  var src = layerById(srcId);
+  if (!src || !src.inGroup) return;
+  if (layers().some(function(x){ return x.mask && x.mask.src === srcId; })) return;
+  var grp = layerById(src.inGroup);
+  if (!grp || grp.type !== "group" || grp.name !== "Máscara") return;
+  var kids = layers().filter(function(x){ return x.inGroup === grp.id; });
+  if (kids.some(function(x){ return x.mask && x.mask.src === srcId; })) return;
+  kids.forEach(function(x){ bakeParentTransform(x); x.inGroup = null; });
+  project().layers = layers().filter(function(x){ return x.id !== grp.id; });
+  if (state.openGroups) delete state.openGroups[grp.id];
+  if (state.selectedId === grp.id) state.selectedId = src.id;
 }
 var BLENDS = [["normal","Normal"],["multiply","Multiplicar"],["screen","Tela"],["overlay","Sobrepor"],
   ["darken","Escurecer"],["lighten","Clarear"],["difference","Diferença"]];
@@ -8590,7 +8777,28 @@ function deleteSelected(){
     toast("Camada travada (" + dispName(depTravadaDel) + ") depende dela — destrave em Editar pra excluir");
     return;
   }
+  /* parte do personagem: excluir pela lixeira orfanava as filhas do
+     osso (o saneamento zerava o pai) e editava filha travada; o
+     "Remover parte" do cartao ja religava e recusava travada */
+  var filhaOssoTravada = layers().filter(function(x){
+    return x.locked && x.bone && (x.bone.parent === l.id || x.bone.splitOf === l.id);
+  })[0];
+  if (filhaOssoTravada){
+    toast("Camada travada (" + filhaOssoTravada.name + ") ligada nela — destrave em Editar pra excluir");
+    return;
+  }
   commit();
+  var gemeaDel = layers().filter(function(x){
+    return x.bone && x.bone.splitOf === l.id;
+  })[0];
+  var boneKids = layers().filter(function(x){
+    return x.bone && x.bone.parent === l.id;
+  });
+  if (boneKids.length){
+    var upDel = gemeaDel ? gemeaDel.id : (l.bone ? l.bone.parent : null);
+    boneKids.forEach(function(x){ x.bone.parent = upDel; });
+    if (gemeaDel) delete gemeaDel.bone.splitOf;
+  }
   var kids = (l.type === "null" || l.type === "group") ? nullChildren(l) : [];
   kids.forEach(function(x){
     bakeParentTransform(x); /* fica como estava dentro do grupo/ponto */
@@ -8604,7 +8812,9 @@ function deleteSelected(){
   toast(kids.length
     ? (l.type === "group" ? "Grupo excluído — camadas ficaram como estavam"
                           : "Ponto nulo excluído — camadas desvinculadas como estavam")
-    : "Camada excluída");
+    : boneKids.length
+      ? "Camada excluída — as filhas do personagem ligaram no osso de cima"
+      : "Camada excluída");
 }
 /* nome exibido: na camada de texto, o próprio texto (primeira linha) */
 function dispName(l){
@@ -9135,6 +9345,30 @@ function runListAction(name){
         " — agrupar soltaria o vínculo e a animação dele. Desvincule antes de agrupar.");
       return;
     }
+    /* parte-pai do personagem agrupada sem as filhas do osso: elas
+       ficavam no grupo do personagem e o saneamento zerava o pai
+       delas, quebrando a cadeia em silencio (posar o tronco nao
+       movia mais antebraco/mao), igual excluir a parte ja religava.
+       Agrupar a subarvore inteira segue permitido. */
+    var movemG = collectWithKids(rootLayers(t).filter(function(l){
+      return !l.locked && !lockedFollower(l) && !lockedRowMember(l);
+    })).map(function(l){ return l.id; });
+    var orfaG = null, paiOrfaG = null;
+    layers().forEach(function(x){
+      if (orfaG || !x.bone || movemG.indexOf(x.id) >= 0) return;
+      [x.bone.parent, x.bone.splitOf].forEach(function(pid){
+        if (orfaG || !pid || movemG.indexOf(pid) < 0) return;
+        var paiG = layerById(pid);
+        if (paiG && (paiG.inGroup || null) === (x.inGroup || null)){
+          orfaG = x; paiOrfaG = paiG;
+        }
+      });
+    });
+    if (orfaG){
+      toast(dispName(paiOrfaG) + " segura " + dispName(orfaG) +
+        " no personagem — agrupar sem ela quebraria a cadeia. Marque também as filhas do osso pra agrupar junto.");
+      return;
+    }
   }
   if (name === "grp-mask-in" || name === "grp-mask-out"){
     if (t.length < 2){ toast("Selecione pelo menos 2 camadas"); return; }
@@ -9165,7 +9399,8 @@ function runListAction(name){
       var kidT = layers().some(function(x){
         return x.locked && x.id !== l.id &&
           (x.parentId === l.id || x.inGroup === l.id ||
-           (x.mask && x.mask.src === l.id) || x.rowWith === l.id);
+           (x.mask && x.mask.src === l.id) || x.rowWith === l.id ||
+           (x.bone && x.bone.parent === l.id));
       });
       if (kidT){ lockedSkip++; return false; }
       return true;
@@ -9244,10 +9479,22 @@ function runListAction(name){
   }
   if (name === "bulk-del"){
     var ids = delIds;
+    var byIdDel = {}; layers().forEach(function(x){ byIdDel[x.id] = x; });
     layers().forEach(function(l){
       if (ids.indexOf(l.id) >= 0) return;
       if (l.parentId && ids.indexOf(l.parentId) >= 0) bakeParentTransform(l);
       if (l.inGroup && ids.indexOf(l.inGroup) >= 0) l.inGroup = null;
+      /* filha de osso sobrevivente religa no primeiro osso de cima que
+         ficou (pai e avo excluidos juntos nao orfanam a neta) */
+      if (l.bone && l.bone.parent && ids.indexOf(l.bone.parent) >= 0){
+        var curId = l.bone.parent, seenDel = {};
+        while (curId && ids.indexOf(curId) >= 0 && !seenDel[curId]){
+          seenDel[curId] = 1;
+          var curDel = byIdDel[curId];
+          curId = curDel && curDel.bone ? curDel.bone.parent : null;
+        }
+        l.bone.parent = curId && ids.indexOf(curId) < 0 ? curId : null;
+      }
     });
     state.project.layers = layers().filter(function(l){ return ids.indexOf(l.id) < 0; });
     syncGroupBounds();
@@ -9312,14 +9559,17 @@ function runListAction(name){
     if (t.length < 2){ toast("Selecione pelo menos 2 camadas"); return; }
     var top = t[0], mode = name === "grp-mask-in" ? "in" : "out";
     if (top.type === "fxlayer"){ toast("Camada de efeito não serve de máscara — ela age sobre as de baixo"); return; }
+    var maskedNow = [];
     t.slice(1).forEach(function(l){
       if (l.locked) return;
       if (maskCycleIds.indexOf(l.id) >= 0) return;
       if (["audio","null","group","fxlayer"].indexOf(l.type) >= 0) return;
       l.mask = { src: top.id, mode: mode };
+      maskedNow.push(l);
     });
-    markEdited(); renderTimeline(); drawFrame();
-    toast("Máscara aplicada pela camada de cima" +
+    if (maskedNow.length) groupMaskLayers([top].concat(maskedNow));
+    markEdited(); renderAll(); drawFrame();
+    toast("Máscara aplicada pela camada de cima e agrupada" +
       (lockedSkip ? " — " + lockedSkip + " travada(s) ficaram como estavam" : "") +
       (cycleSkip ? " — " + cycleSkip + " criaria(m) ciclo de máscara e ficou(aram) como estava(m)" : "")); return;
   }
@@ -10345,7 +10595,10 @@ function sanitizeLayer(raw){
   l.audioEcho = safeNum(raw.audioEcho, 0, 0, 1);
   l.audioEchoRepeats = Math.round(safeNum(raw.audioEchoRepeats, 3, 1, 20));
   l.blend = ["normal","multiply","screen","overlay","darken","lighten","difference"].indexOf(raw.blend) >= 0 ? raw.blend : "normal";
-  l.borderW = safeNum(raw.borderW, 0, 0, 24);
+  /* teto 80, nao 24: o estudio vetorial gera borda ate 40 e traco de
+     pincel ate 80 (formato de 540 de largura); cortar em 24 afinava
+     o desenho ao salvar/reabrir ou importar o JSON */
+  l.borderW = safeNum(raw.borderW, 0, 0, 80);
   l.borderColor = safeColor(raw.borderColor, "#ffffff");
   l.shadow = safeNum(raw.shadow, 18, 0, 60);
   l.tint = safeColor(raw.tint, "#00d0b4");
@@ -11518,11 +11771,9 @@ function vecApplyLive(){
   vecBarSync(); drawFrame();
 }
 function startVecDraw(){
-  if (state.playing) setPlaying(false);
-  closeSheet(false);
-  vecEdit = { layerId:null, pts:[], closed:false, sel:-1, drag:null, hist:[] };
-  vecBarSync(); drawFrame();
-  toast("Desenho vetorial: toque na prévia pra colocar os pontos");
+  /* criar desenho novo abre o estudio em tela cheia; reeditar
+     desenho existente continua na caneta sobre a previa */
+  startVecStudio();
 }
 function startVecEdit(l){
   if (!l || l.shape !== "vector" || !l.vec) return;
@@ -11593,6 +11844,1163 @@ function vecRemoveSel(){
   if (vecEdit.pts.length < 3) vecEdit.closed = false;
   vecEdit.sel = -1; vecApplyLive();
 }
+
+/* ===== Estúdio de desenho vetorial (tela cheia) =====
+   Criar desenho novo abre aqui: ferramentas, camadas próprias do
+   desenho e propriedades, tipo app de desenho. Concluir vira um
+   grupo "Desenho vetorial" com uma camada de forma por objeto.
+   Reeditar desenho existente continua na caneta sobre a prévia. */
+var VS_TOOL_GROUPS = [
+  ["select", [["select", "Selecionar objeto", '<path d="M6 3l14 8-6.5 1.5L17 20l-3 1.5L10.5 13 6 17z"/>'],
+              ["pan", "Mover o palco", '<path d="M12 3v18M3 12h18"/><path d="M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5M6.5 8.5L3 12l3.5 3.5M17.5 8.5L21 12l-3.5 3.5"/>']]],
+  ["pen", [["pen", "Caneta", '<path d="M12 3l4 7-4 11L8 10z"/><circle cx="12" cy="10" r="1.6"/>'],
+           ["penCurve", "Caneta de curva suave", '<path d="M4 18C8 6 16 18 20 6"/><circle cx="4" cy="18" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="20" cy="6" r="1.8"/>']]],
+  ["brush", [["brush", "Pincel redondo", '<path d="M14 4l6 6-7.5 7.5a2.4 2.4 0 01-3.4 0L7 15.4a2.4 2.4 0 010-3.4z"/><path d="M7 15c-2 1-3 3-3 5 2 0 4-1 5-3"/>'],
+             ["brushSoft", "Pincel macio", '<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>'],
+             ["pencil", "Lápis fino", '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/>']]],
+  ["shape", [["rect", "Retângulo", '<rect x="4" y="6" width="16" height="12" rx="1"/>'],
+             ["circle", "Círculo", '<circle cx="12" cy="12" r="8"/>'],
+             ["triangle", "Triângulo", '<path d="M12 4l9 16H3z"/>'],
+             ["star", "Estrela", '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>'],
+             ["line", "Linha", '<path d="M5 19L19 5"/>']]],
+  ["eraser", [["eraser", "Borracha de objeto", '<path d="M7 20h13"/><path d="M5 15l8.5-8.5a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L13 19H8z"/>'],
+              ["eraserPoint", "Borracha de ponto", '<circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 9l6 6M15 5l4 4M5 15l4 4"/>']]],
+  ["dropper", [["dropper", "Conta-gotas", '<path d="M14 4l6 6-2.5 1L20 14l-8.5 8.5a2.1 2.1 0 01-3-3L17 11l-2.5-2.5z"/><path d="M5 21h4"/>']]]
+];
+function vsToolSlotOf(tool){
+  for (var i = 0; i < VS_TOOL_GROUPS.length; i++)
+    if (VS_TOOL_GROUPS[i][1].some(function(t){ return t[0] === tool; }))
+      return VS_TOOL_GROUPS[i][0];
+  return tool;
+}
+var VS_PALETTE = ["#ffffff","#111116","#ff6b6b","#ffb020","#ffcf5c","#28B77A","#00d0b4","#38bdf8","#3979E8","#A66BE8","#ff8fab","#8B929D"];
+var vs = null; /* estado do estúdio */
+function vsSvg(path){
+  return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+}
+function vsEyeSvg(on){
+  return vsSvg(on
+    ? '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M4 4l16 16"/><path d="M10.6 6c.5-.1.9-.1 1.4-.1C18 5.9 21.5 12 21.5 12a17 17 0 01-3.3 3.7M6.6 6.9A16.6 16.6 0 002.5 12S6 18.1 12 18.1c1.2 0 2.3-.3 3.3-.7"/>');
+}
+function vsLockSvg(on){
+  return vsSvg(on
+    ? '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'
+    : '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.8-1.3"/>');
+}
+function vsDefaults(){
+  return { fill:"#00d0b4", fill2:"#3979E8", useGrad:false,
+           border:"#ffffff", borderW:0, opacity:1, brush:14 };
+}
+function vsNewObj(kind, extra){
+  vs.counter[kind] = (vs.counter[kind] || 0) + 1;
+  var names = { path:"Caminho", pencil:"Lápis", brush:"Pincel", rect:"Retângulo",
+                circle:"Círculo", triangle:"Triângulo", star:"Estrela",
+                line:"Linha", compound:"Combinado", empty:"Camada" };
+  var d = vs.defaults;
+  var o = { id:uid(), kind:kind, name:(names[kind] || "Objeto") + " " + vs.counter[kind],
+    pts:[], closed:false, subs:null, x:0, y:0, w:0, h:0,
+    fill:d.fill, fill2:d.fill2, useGrad:d.useGrad,
+    border:d.border, borderW:d.borderW, opacity:d.opacity,
+    strokeW: kind === "pencil" ? 3 : d.brush,
+    visible:true, locked:false };
+  if (extra) for (var k in extra) o[k] = extra[k];
+  return o;
+}
+function vsSel(){ return vs ? vs.objs.filter(function(o){ return o.id === vs.sel; })[0] || null : null; }
+function vsSnap(){ return JSON.stringify({ objs:vs.objs, sel:vs.sel, counter:vs.counter, defaults:vs.defaults, pendingLayer:vs.pendingLayer || null }); }
+function vsSyncHistBtns(){
+  var u = $("#vsUndo"), r = $("#vsRedo");
+  if (u) u.disabled = !vs.hist.length && !(vs.pen && vs.pen.pts.length);
+  if (r) r.disabled = !vs.future.length;
+}
+function vsHist(keepPropHist){
+  /* acao que nao e propriedade encerra a sequencia da mesma propriedade:
+     mudar cor, mover e mudar cor de novo sao dois desfazer separados */
+  if (!keepPropHist) vs._ph = null;
+  vs.hist.push(vsSnap());
+  if (vs.hist.length > 60) vs.hist.shift();
+  vs.future = [];
+  /* mudar cor/mover nao redesenha o painel: sem sincronizar aqui, o
+     Refazer ficava aceso depois de a sequencia ser limpa (e o Desfazer
+     apagado quando a primeira acao era uma propriedade) */
+  vsSyncHistBtns();
+}
+/* mudar cor/opacidade/borda/pincel entra no desfazer uma vez por
+   sequencia (o seletor e os sliders disparam muitos eventos seguidos);
+   sem isso, desfazer depois de mudar a cor apagava o objeto inteiro */
+function vsPropHist(key){
+  var o = vsSel();
+  var k = key + ":" + (o ? o.id : "nenhum");
+  if (vs._ph === k) return;
+  vs._ph = k;
+  vsHist(true);
+}
+function vsRestore(s){
+  var o = JSON.parse(s);
+  vs.objs = o.objs; vs.sel = o.sel; vs.counter = o.counter || {};
+  /* sem isto, desfazer o desenho devolvia a camada vazia mas o
+     proximo desenho nao entrava nela (criava objeto novo) */
+  vs.pendingLayer = o.pendingLayer || null;
+  if (o.defaults) vs.defaults = o.defaults;
+  vs._ph = null;
+  vs.pen = null; vs.draft = null;
+  vsRender();
+}
+function vsUndo(){
+  if (!vs) return;
+  /* caneta em curso: desfazer tira o ultimo ponto (antes descartava
+     o caminho inteiro e ainda desfazia o objeto anterior) */
+  if (vs.pen && vs.pen.pts.length){
+    vs.pen.pts.pop();
+    if (!vs.pen.pts.length) vs.pen = null;
+    else if (vs.pen.curve) vsSmoothHandles(vs.pen.pts, false);
+    vsRender(); return;
+  }
+  if (!vs.hist.length) return;
+  vs.future.push(vsSnap());
+  vsRestore(vs.hist.pop());
+}
+function vsRedo(){
+  if (!vs || !vs.future.length) return;
+  if (vs.pen && vs.pen.pts.length) return; /* nao descartar o caminho */
+  vs.hist.push(vsSnap());
+  vsRestore(vs.future.pop());
+}
+function vsStageSize(){
+  var f = FORMATS[project().format] || FORMATS["9:16"];
+  return [f[0], f[1]];
+}
+function vsFitCanvas(){
+  var c = $("#vsCanvas"), wrap = $("#vsStageWrap");
+  if (!c || !wrap || !vs) return;
+  var size = vsStageSize(), W = size[0], H = size[1];
+  c.width = W; c.height = H;
+  var aw = Math.max(120, (wrap.clientWidth || 360) - 28);
+  var ah = Math.max(160, (wrap.clientHeight || 420) - 28);
+  var base = Math.min(aw, ah * W / H);
+  c.style.width = Math.round(base * vs.zoom) + "px";
+  c.style.height = Math.round(base * vs.zoom * H / W) + "px";
+}
+function vsObjBBox(o){
+  var pts = [];
+  if (o.kind === "empty") return { x:0, y:0, w:0, h:0 };
+  if (["rect","circle","triangle","star"].indexOf(o.kind) >= 0)
+    return { x:Math.min(o.x, o.x + o.w), y:Math.min(o.y, o.y + o.h),
+             w:Math.abs(o.w), h:Math.abs(o.h) };
+  if (o.subs) o.subs.forEach(function(s){ pts = pts.concat(s.pts); });
+  else pts = o.pts || [];
+  if (!pts.length) return { x:0, y:0, w:0, h:0 };
+  var xs = pts.map(function(q){ return q.x; }), ys = pts.map(function(q){ return q.y; });
+  var pad = (o.strokeW || 0) / 2 + (o.borderW || 0) / 2;
+  var x0 = Math.min.apply(null, xs) - pad, x1 = Math.max.apply(null, xs) + pad;
+  var y0 = Math.min.apply(null, ys) - pad, y1 = Math.max.apply(null, ys) + pad;
+  return { x:x0, y:y0, w:Math.max(1, x1 - x0), h:Math.max(1, y1 - y0) };
+}
+function vsPathOf(c, pts, closed){
+  if (!pts.length) return;
+  c.beginPath();
+  c.moveTo(pts[0].x, pts[0].y);
+  var segs = closed ? pts.length : pts.length - 1;
+  for (var i = 0; i < segs; i++){
+    var a = pts[i], b = pts[(i + 1) % pts.length];
+    c.bezierCurveTo(a.x + (a.ox || 0), a.y + (a.oy || 0),
+                    b.x + (b.ix || 0), b.y + (b.iy || 0), b.x, b.y);
+  }
+  if (closed) c.closePath();
+}
+function vsFillStyle(c, o, bb){
+  if (o.useGrad && o.fill2){
+    var g = c.createLinearGradient(bb.x, bb.y, bb.x + bb.w, bb.y + bb.h);
+    g.addColorStop(0, o.fill); g.addColorStop(1, o.fill2);
+    return g;
+  }
+  return o.fill;
+}
+function vsShapePts(kind, bb){
+  if (kind === "triangle") return [
+    { x:bb.x + bb.w / 2, y:bb.y, ix:0, iy:0, ox:0, oy:0 },
+    { x:bb.x + bb.w, y:bb.y + bb.h, ix:0, iy:0, ox:0, oy:0 },
+    { x:bb.x, y:bb.y + bb.h, ix:0, iy:0, ox:0, oy:0 } ];
+  var pts = [], cx = bb.x + bb.w / 2, cy = bb.y + bb.h / 2;
+  for (var i = 0; i < 10; i++){
+    var r = i % 2 === 0 ? .5 : .22, a = -Math.PI / 2 + i * Math.PI / 5;
+    pts.push({ x:cx + Math.cos(a) * r * bb.w, y:cy + Math.sin(a) * r * bb.h,
+               ix:0, iy:0, ox:0, oy:0 });
+  }
+  return pts;
+}
+function vsDrawObj(c, o){
+  var bb = vsObjBBox(o);
+  c.save();
+  c.globalAlpha = clamp(o.opacity == null ? 1 : o.opacity, 0, 1);
+  c.lineCap = "round"; c.lineJoin = "round";
+  if (o.kind === "empty"){ c.restore(); return; }
+  if (["rect","circle","triangle","star"].indexOf(o.kind) >= 0){
+    c.beginPath();
+    if (o.kind === "rect") c.rect(bb.x, bb.y, bb.w, bb.h);
+    else if (o.kind === "circle")
+      c.ellipse(bb.x + bb.w / 2, bb.y + bb.h / 2, bb.w / 2, bb.h / 2, 0, 0, Math.PI * 2);
+    else {
+      var poly = vsShapePts(o.kind, bb);
+      poly.forEach(function(q, i){ if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); });
+      c.closePath();
+    }
+    c.fillStyle = vsFillStyle(c, o, bb); c.fill();
+    if (o.borderW > 0){ c.lineWidth = o.borderW; c.strokeStyle = o.border; c.stroke(); }
+  } else if (o.subs){
+    function contour(s){
+      if (!s.pts.length) return;
+      c.moveTo(s.pts[0].x, s.pts[0].y);
+      var segs = s.closed ? s.pts.length : s.pts.length - 1;
+      for (var i = 0; i < segs; i++){
+        var a = s.pts[i], b = s.pts[(i + 1) % s.pts.length];
+        c.bezierCurveTo(a.x + (a.ox || 0), a.y + (a.oy || 0),
+                        b.x + (b.ix || 0), b.y + (b.iy || 0), b.x, b.y);
+      }
+      if (s.closed) c.closePath();
+    }
+    /* cada parte com os furos (evenodd), igual ao concluir: preencher
+       tudo junto com evenodd abria buraco onde duas partes do Unir
+       se sobrepunham, e a previa nao batia com o resultado */
+    var holes = o.subs.filter(function(s){ return s.op === "sub"; });
+    c.fillStyle = vsFillStyle(c, o, bb);
+    o.subs.filter(function(s){ return s.op !== "sub"; }).forEach(function(s){
+      c.beginPath(); contour(s);
+      holes.forEach(contour);
+      c.fill(holes.length ? "evenodd" : "nonzero");
+    });
+    if (o.borderW > 0){
+      c.beginPath(); o.subs.forEach(contour);
+      c.lineWidth = o.borderW; c.strokeStyle = o.border; c.stroke();
+    }
+  } else if (o.closed){
+    vsPathOf(c, o.pts, true);
+    c.fillStyle = vsFillStyle(c, o, bb); c.fill();
+    if (o.borderW > 0){ c.lineWidth = o.borderW; c.strokeStyle = o.border; c.stroke(); }
+  } else {
+    vsPathOf(c, o.pts, false);
+    c.lineWidth = Math.max(1, o.strokeW || 3);
+    c.strokeStyle = o.fill;
+    if (o.soft){ c.shadowColor = o.fill; c.shadowBlur = Math.max(4, o.strokeW || 3); }
+    c.stroke(); c.shadowBlur = 0;
+  }
+  c.restore();
+}
+function vsDraw(){
+  var c = $("#vsCanvas"); if (!c || !vs) return;
+  var ctx2 = c.getContext("2d");
+  var size = vsStageSize(), W = size[0], H = size[1];
+  ctx2.save();
+  ctx2.clearRect(0, 0, W, H);
+  ctx2.fillStyle = project().bg || "#101016";
+  ctx2.fillRect(0, 0, W, H);
+  if (project().bg2){
+    var g = ctx2.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, project().bg || "#101016"); g.addColorStop(1, project().bg2);
+    ctx2.fillStyle = g; ctx2.fillRect(0, 0, W, H);
+  }
+  if (vs.grid){
+    ctx2.strokeStyle = "rgba(56,189,248,.16)"; ctx2.lineWidth = 1;
+    ctx2.beginPath();
+    for (var gx = 54; gx < W; gx += 54){ ctx2.moveTo(gx, 0); ctx2.lineTo(gx, H); }
+    for (var gy = 54; gy < H; gy += 54){ ctx2.moveTo(0, gy); ctx2.lineTo(W, gy); }
+    ctx2.stroke();
+  }
+  vs.objs.forEach(function(o){ if (o.visible) vsDrawObj(ctx2, o); });
+  if (vs.draft) vsDrawObj(ctx2, vs.draft);
+  if (vs.pen && vs.pen.pts.length){
+    var po = { kind:"path", pts:vs.pen.pts, closed:false, subs:null,
+      fill:vs.defaults.fill, fill2:"", useGrad:false, border:"#fff",
+      borderW:0, opacity:1, strokeW:3 };
+    vsDrawObj(ctx2, po);
+    ctx2.fillStyle = "#38bdf8"; ctx2.strokeStyle = "#38bdf8"; ctx2.lineWidth = 1.6;
+    vs.pen.pts.forEach(function(q){
+      [[q.x + (q.ix || 0), q.y + (q.iy || 0)], [q.x + (q.ox || 0), q.y + (q.oy || 0)]].forEach(function(h){
+        if (h[0] === q.x && h[1] === q.y) return;
+        ctx2.beginPath(); ctx2.moveTo(q.x, q.y); ctx2.lineTo(h[0], h[1]); ctx2.stroke();
+        ctx2.beginPath(); ctx2.arc(h[0], h[1], 4, 0, Math.PI * 2); ctx2.fill();
+      });
+      ctx2.beginPath(); ctx2.arc(q.x, q.y, 5, 0, Math.PI * 2);
+      ctx2.fillStyle = "#fff"; ctx2.fill();
+      ctx2.strokeStyle = "#38bdf8"; ctx2.stroke(); ctx2.fillStyle = "#38bdf8";
+    });
+  }
+  var sel = vsSel();
+  if (sel && sel.visible){
+    var bb = vsObjBBox(sel);
+    ctx2.strokeStyle = "#38bdf8"; ctx2.lineWidth = 2;
+    ctx2.setLineDash([7, 5]);
+    ctx2.strokeRect(bb.x - 4, bb.y - 4, bb.w + 8, bb.h + 8);
+    ctx2.setLineDash([]);
+  }
+  ctx2.restore();
+}
+function vsKindLabel(o){
+  return { path:"Caminho", pencil:"Lápis", brush:o.soft ? "Pincel macio" : "Pincel",
+           rect:"Retângulo", circle:"Círculo", triangle:"Triângulo", star:"Estrela",
+           line:"Linha", compound:"Combinado", empty:"Vazia — desenhe nela" }[o.kind] || "Objeto";
+}
+function vsRenderLayers(){
+  var box = $("#vsLayers"); if (!box) return;
+  if (!vs.objs.length){
+    box.innerHTML = '<p class="vs-hint">Nenhuma camada ainda. Desenhe no palco ou toque em + Nova camada.</p>';
+    return;
+  }
+  box.innerHTML = vs.objs.slice().reverse().map(function(o){
+    return '<div class="vs-layer' + (o.id === vs.sel ? " sel" : "") + '">' +
+      '<button class="vs-ico' + (o.visible ? "" : " off") + '" data-vs="eye" data-id="' + o.id +
+        '" title="Mostrar/ocultar" aria-label="Mostrar ou ocultar ' + esc(o.name) + '">' + vsEyeSvg(o.visible) + '</button>' +
+      '<button class="vs-lname" data-vs="sel" data-id="' + o.id + '">' + esc(o.name) +
+        '<small>' + vsKindLabel(o) + '</small></button>' +
+      '<button class="vs-ico" data-vs="up" data-id="' + o.id + '" title="Subir" aria-label="Subir camada">' +
+        vsSvg('<path d="M6 15l6-6 6 6"/>') + '</button>' +
+      '<button class="vs-ico" data-vs="down" data-id="' + o.id + '" title="Descer" aria-label="Descer camada">' +
+        vsSvg('<path d="M6 9l6 6 6-6"/>') + '</button>' +
+      '<button class="vs-ico' + (o.locked ? " on" : " off") + '" data-vs="lock" data-id="' + o.id +
+        '" title="Travar" aria-label="Travar camada">' + vsLockSvg(o.locked) + '</button>' +
+      '</div>';
+  }).join("");
+}
+function vsRenderProps(){
+  var box = $("#vsProps"); if (!box) return;
+  var o = vsSel(), d = o || vs.defaults;
+  var strokeOnly = o && o.kind !== "empty" && !o.closed && !o.subs &&
+    ["rect","circle","triangle","star"].indexOf(o.kind) < 0;
+  /* objeto travado: controles desabilitados, senao mexer neles mudava
+     o padrao do proximo objeto escondido atras do travado */
+  var dis = o && o.locked ? " disabled" : "";
+  /* botao de cor da lateral mostra a cor atual */
+  var cb = $("#vsColorBtn");
+  if (cb) cb.innerHTML = '<span class="vs-colorchip" style="background:' + esc(d.fill) +
+    ';border-bottom-color:' + esc(d.border) + '"></span>Cor';
+  var pop = $("#vsColorPop");
+  if (pop){
+    pop.innerHTML =
+      '<h3 style="margin:4px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Cor</h3>' +
+      '<div class="vs-row"><label>' + (strokeOnly ? "Cor do traço" : "Preenchimento") + '</label>' +
+        '<input type="color" id="vsFill" value="' + esc(d.fill) + '"' + dis + '></div>' +
+      '<div class="vs-pal">' + VS_PALETTE.map(function(col){
+          return '<button class="vs-swatch" data-vs="swatch" data-col="' + col + '"' + dis +
+            ' style="background:' + col + '" title="' + col + '" aria-label="Cor ' + col + '"></button>';
+        }).join("") + '</div>' +
+      (strokeOnly ? "" :
+      '<div class="vs-row"><label>Degradê</label>' +
+        '<input type="checkbox" id="vsUseGrad"' + (d.useGrad ? " checked" : "") + dis + '>' +
+        '<input type="color" id="vsFill2" value="' + esc(d.fill2) + '"' + dis + '></div>' +
+      '<div class="vs-row"><label>Cor da borda</label>' +
+        '<input type="color" id="vsBorder" value="' + esc(d.border) + '"' + dis + '></div>');
+  }
+  box.innerHTML =
+    '<h3 style="padding-left:0">' + (o ? esc(o.name) : "Próximo objeto") + '</h3>' +
+    (strokeOnly ? "" :
+    '<div class="vs-row"><label>Largura da borda</label>' +
+      '<input type="range" id="vsBorderW" min="0" max="40" step="1" value="' + d.borderW + '"' + dis + '>' +
+      '<span class="vs-val" id="vsBorderWVal">' + d.borderW + 'px</span></div>') +
+    '<div class="vs-row"><label>Opacidade</label>' +
+      '<input type="range" id="vsOpacity" min="5" max="100" step="1" value="' + Math.round(d.opacity * 100) + '"' + dis + '>' +
+      '<span class="vs-val" id="vsOpacityVal">' + Math.round(d.opacity * 100) + '%</span></div>' +
+    '<div class="vs-row"><label>Tamanho do pincel</label>' +
+      '<input type="range" id="vsBrush" min="2" max="80" step="1" value="' +
+        (o && (o.kind === "brush" || o.kind === "line" || o.kind === "pencil" ||
+               o.kind === "empty" ||
+               (o.kind === "path" && !o.closed)) ? o.strokeW : vs.defaults.brush) + '"' + dis + '>' +
+      '<span class="vs-val" id="vsBrushVal">' +
+        (o && (o.kind === "brush" || o.kind === "line" || o.kind === "pencil" ||
+               o.kind === "empty" ||
+               (o.kind === "path" && !o.closed)) ? o.strokeW : vs.defaults.brush) + 'px</span></div>' +
+    '<div class="vs-actions">' +
+      '<button class="vs-btn" data-vs="grid">' + (vs.grid ? "Grade: ligada" : "Grade: desligada") + '</button>' +
+      (vs.pen ? '<button class="vs-btn" data-vs="close-pen">Fechar caminho</button>' +
+                '<button class="vs-btn" data-vs="end-pen">Terminar aberto</button>' : "") +
+      (o ? '<button class="vs-btn" data-vs="dup">Duplicar</button>' : "") +
+      (o ? '<button class="vs-btn" data-vs="del">Excluir</button>' : "") +
+      (o && o.kind !== "empty" ?
+           '<button class="vs-btn" data-vs="union">Unir com o de baixo</button>' +
+           '<button class="vs-btn" data-vs="subtract">Subtrair do de baixo</button>' : "") +
+    '</div>' +
+    (o && o.locked ? '<p class="vs-hint">Objeto travado — destrave pra mudar as propriedades.</p>' : "") +
+    '<p class="vs-hint">Segure numa ferramenta pra ver as variantes dela. ' +
+    'Caneta: toque coloca ponto, arraste pra curvar, toque no primeiro ponto pra fechar. ' +
+    'Objeto oculto e camada vazia não entram no vídeo ao concluir.</p>';
+  function bind(id, fn){
+    var el = $(id); if (el) el.addEventListener("input", function(){ fn(el); });
+  }
+  bind("#vsFill", function(el){ vsSetProp("fill", el.value); vsSyncColorChip(); });
+  bind("#vsFill2", function(el){ vsSetProp("fill2", el.value); });
+  bind("#vsBorder", function(el){ vsSetProp("border", el.value); });
+  bind("#vsUseGrad", function(el){ vsSetProp("useGrad", el.checked); });
+  bind("#vsBorderW", function(el){
+    $("#vsBorderWVal").textContent = el.value + "px";
+    vsSetProp("borderW", +el.value);
+  });
+  bind("#vsOpacity", function(el){
+    $("#vsOpacityVal").textContent = el.value + "%";
+    vsSetProp("opacity", +el.value / 100);
+  });
+  bind("#vsBrush", function(el){
+    var travado = vsSel();
+    if (travado && travado.locked) return;
+    $("#vsBrushVal").textContent = el.value + "px";
+    if (vs.defaults.brush !== +el.value) vsPropHist("brush");
+    vs.defaults.brush = +el.value;
+    var s = vsSel();
+    if (s && (s.kind === "brush" || s.kind === "line" || s.kind === "pencil" ||
+              s.kind === "empty" ||
+              (s.kind === "path" && !s.closed)) && !s.locked){
+      s.strokeW = +el.value; vsDraw();
+    }
+  });
+}
+function vsSyncColorChip(){
+  var cb = $("#vsColorBtn"); if (!cb || !vs) return;
+  var d = vsSel() || vs.defaults;
+  cb.innerHTML = '<span class="vs-colorchip" style="background:' + esc(d.fill) +
+    ';border-bottom-color:' + esc(d.border) + '"></span>Cor';
+}
+function vsSetProp(key, value){
+  var o = vsSel();
+  if (o && o.locked) return;
+  var atual = o && !o.locked ? o[key] : vs.defaults[key];
+  if (atual !== value) vsPropHist(key);
+  vs.defaults[key] = value;
+  if (o && !o.locked){ o[key] = value; }
+  vsDraw();
+  /* paleta e cor da borda nao redesenham o painel: sem isto a amostra
+     do botao Cor ficava na cor anterior */
+  vsSyncColorChip();
+}
+function vsToolPick(tool){
+  if (vs.pen){
+    if (tool === "pen" || tool === "penCurve"){
+      /* trocar no meio do caminho muda o modo dos proximos pontos:
+         antes o caminho continuava no modo em que comecou */
+      vs.pen.curve = tool === "penCurve";
+      if (vs.pen.curve) vsSmoothHandles(vs.pen.pts, false);
+    } else vsFinishPen(false);
+  }
+  vs.tool = tool;
+}
+function vsRenderTools(){
+  var box = $("#vsTools"); if (!box) return;
+  box.innerHTML = VS_TOOL_GROUPS.map(function(g){
+    var atual = (vs.toolSlot && vs.toolSlot[g[0]]) || g[1][0][0];
+    var t = g[1].filter(function(x){ return x[0] === atual; })[0] || g[1][0];
+    var ativo = vsToolSlotOf(vs.tool) === g[0];
+    return '<button class="vs-tool' + (ativo ? " on" : "") +
+      '" data-vs-tool="' + t[0] + '" data-vs-slot="' + g[0] +
+      '" title="' + t[1] + (g[1].length > 1 ? " (segure pra variantes)" : "") +
+      '" aria-label="' + t[1] + '">' + vsSvg(t[2]) +
+      (g[1].length > 1 ? '<span class="vs-var"></span>' : "") + '</button>';
+  }).join("");
+}
+function vsRender(){
+  if (!vs) return;
+  vsFitCanvas();
+  vsRenderTools();
+  vsRenderLayers();
+  vsRenderProps();
+  vsDraw();
+  vsSyncHistBtns();
+}
+function vsNewLayer(){
+  if (!vs) return null;
+  vsHist();
+  var o = vsNewObj("empty");
+  vs.objs.push(o);
+  vs.sel = o.id;
+  vs.pendingLayer = o.id;
+  vsRender();
+  toast(o.name + " criada — o próximo desenho entra nela");
+  return o;
+}
+function vsAddObj(o){
+  vsHist();
+  /* a vazia pendente so recebe o desenho se ela continua selecionada:
+     selecionar outro objeto (palco, lista, duplicar, unir) ou
+     desselecionar fazia o desenho entrar na vazia antiga, fora de
+     ordem e com o nome dela, em vez de virar objeto novo no topo */
+  var pend = vs.pendingLayer && vs.sel === vs.pendingLayer
+    ? vs.objs.filter(function(x){ return x.id === vs.pendingLayer && x.kind === "empty"; })[0]
+    : null;
+  if (!pend) vs.pendingLayer = null;
+  if (pend){
+    /* desenhou com camada vazia esperando: o objeto entra nela,
+       mantendo nome e posicao na ordem. Olho e cadeado nao: vazia
+       oculta fazia o desenho sumir e vazia travada fazia ele nascer
+       travado, sem poder mover nem excluir */
+    var keep = { id:pend.id, name:pend.name };
+    for (var k in o) pend[k] = o[k];
+    pend.id = keep.id; pend.name = keep.name;
+    pend.visible = true; pend.locked = false;
+    vs.pendingLayer = null;
+    vs.sel = pend.id;
+    vsRender();
+    return pend;
+  }
+  vs.objs.push(o);
+  vs.sel = o.id;
+  vsRender();
+  return o;
+}
+function vsHit(x, y){
+  for (var i = vs.objs.length - 1; i >= 0; i--){
+    var o = vs.objs[i];
+    if (!o.visible || o.kind === "empty") continue;
+    var bb = vsObjBBox(o);
+    if (x >= bb.x - 6 && x <= bb.x + bb.w + 6 && y >= bb.y - 6 && y <= bb.y + bb.h + 6)
+      return o;
+  }
+  return null;
+}
+function vsMoveObj(o, dx, dy){
+  /* triangulo/estrela tambem moram em x/y/w/h (pts vazio): sem eles
+     aqui, arrastar nao movia e duplicar colava em cima do original */
+  if (["rect","circle","triangle","star"].indexOf(o.kind) >= 0){
+    o.x += dx; o.y += dy; return;
+  }
+  var lists = o.subs ? o.subs.map(function(s){ return s.pts; }) : [o.pts];
+  lists.forEach(function(pts){
+    pts.forEach(function(q){ q.x += dx; q.y += dy; });
+  });
+}
+function vsThinPts(pts, max){
+  if (pts.length <= max) return pts;
+  var out = [], step = (pts.length - 1) / (max - 1);
+  for (var i = 0; i < max; i++) out.push(pts[Math.round(i * step)]);
+  return out;
+}
+function vsSmoothHandles(pts, closed){
+  var n = pts.length;
+  for (var i = 0; i < n; i++){
+    var prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n];
+    if (!closed && i === 0) prev = pts[0];
+    if (!closed && i === n - 1) next = pts[n - 1];
+    var tx = (next.x - prev.x) / 6, ty = (next.y - prev.y) / 6;
+    pts[i].ox = tx; pts[i].oy = ty; pts[i].ix = -tx; pts[i].iy = -ty;
+  }
+}
+function vsFinishPen(closed){
+  if (!vs.pen) return;
+  var pts = vs.pen.pts;
+  if (vs.pen.curve) vsSmoothHandles(pts, !!closed && pts.length >= 3);
+  vs.pen = null;
+  if (pts.length < 2){ vsRender(); return; }
+  var o = vsNewObj("path", { pts:pts, closed:!!closed && pts.length >= 3 });
+  if (!o.closed) o.strokeW = Math.max(2, vs.defaults.brush / 2);
+  vsAddObj(o);
+}
+function vsObjToSubs(o){
+  if (o.subs) return JSON.parse(JSON.stringify(o.subs));
+  if (o.kind === "rect"){
+    var bb = vsObjBBox(o);
+    return [{ closed:true, op:"add", pts:[
+      { x:bb.x, y:bb.y, ix:0, iy:0, ox:0, oy:0 },
+      { x:bb.x + bb.w, y:bb.y, ix:0, iy:0, ox:0, oy:0 },
+      { x:bb.x + bb.w, y:bb.y + bb.h, ix:0, iy:0, ox:0, oy:0 },
+      { x:bb.x, y:bb.y + bb.h, ix:0, iy:0, ox:0, oy:0 } ] }];
+  }
+  if (o.kind === "triangle" || o.kind === "star")
+    return [{ closed:true, op:"add", pts:vsShapePts(o.kind, vsObjBBox(o)) }];
+  if (o.kind === "circle"){
+    var b2 = vsObjBBox(o), cx = b2.x + b2.w / 2, cy = b2.y + b2.h / 2;
+    var rx = b2.w / 2, ry = b2.h / 2, k = .5523;
+    function P(x, y, ix, iy, ox, oy){ return { x:x, y:y, ix:ix, iy:iy, ox:ox, oy:oy }; }
+    return [{ closed:true, op:"add", pts:[
+      P(cx, cy - ry, -k * rx, 0, k * rx, 0),
+      P(cx + rx, cy, 0, -k * ry, 0, k * ry),
+      P(cx, cy + ry, k * rx, 0, -k * rx, 0),
+      P(cx - rx, cy, 0, k * ry, 0, -k * ry) ] }];
+  }
+  if (o.closed) return [{ closed:true, op:"add", pts:JSON.parse(JSON.stringify(o.pts)) }];
+  return null;
+}
+function vsBoolean(op){
+  var sel = vsSel();
+  if (!sel){ toast("Selecione um objeto primeiro"); return; }
+  var idx = vs.objs.indexOf(sel);
+  if (!sel.visible){ toast("Objeto oculto — mostre ele pra combinar"); return; }
+  var below = null, belowIdx = -1;
+  for (var i = idx - 1; i >= 0; i--){
+    /* oculto nao entra: combinar com ele fazia o oculto voltar visivel */
+    if (vs.objs[i].visible && vsObjToSubs(vs.objs[i])){ below = vs.objs[i]; belowIdx = i; break; }
+  }
+  var selSubs = vsObjToSubs(sel);
+  if (!selSubs){ toast("Só objeto fechado entra em Unir/Subtrair"); return; }
+  if (!below){ toast("Não tem objeto fechado embaixo pra combinar"); return; }
+  if (sel.locked || below.locked){ toast("Objeto travado — destrave pra combinar"); return; }
+  /* subtrair um objeto que ja tem furo nao cabe neste modelo: marcar
+     tudo como corte cortava tambem a area do furo, que devia ficar.
+     Avisar e nao fazer nada e melhor que estragar o desenho calado */
+  if (op === "subtract" && selSubs.some(function(s){ return s.op === "sub"; })){
+    toast("Objeto com furo não entra em Subtrair — o furo seria cortado junto");
+    return;
+  }
+  vsHist();
+  var subs = vsObjToSubs(below).concat(selSubs.map(function(s){
+    /* unir preserva o furo do selecionado (antes virava parte cheia
+       e tapava o buraco); subtrair marca as partes como corte */
+    if (op === "subtract") s.op = "sub";
+    return s;
+  }));
+  var merged = vsNewObj("compound", {
+    /* +1: o contador so sobe dentro do vsNewObj, depois de montar o
+       extra; sem isso o segundo combinado repetia "Unido 1" */
+    name:(op === "subtract" ? "Subtraído " : "Unido ") + ((vs.counter.compound || 0) + 1),
+    subs:subs, closed:true,
+    fill:below.fill, fill2:below.fill2, useGrad:below.useGrad,
+    border:below.border, borderW:below.borderW, opacity:below.opacity });
+  vs.objs = vs.objs.filter(function(o){ return o !== sel && o !== below; });
+  /* combinado fica onde estava o objeto de baixo: idx-1 pulava por
+     cima de objeto aberto que estivesse entre os dois */
+  vs.objs.splice(Math.min(belowIdx, vs.objs.length), 0, merged);
+  vs.sel = merged.id;
+  vsRender();
+  toast(op === "subtract" ? "Subtraído do objeto de baixo" : "Unido com o objeto de baixo");
+}
+function vsLayerAction(act, id){
+  var o = vs.objs.filter(function(x){ return x.id === id; })[0];
+  if (act === "grid"){ vs.grid = !vs.grid; vsRender(); return; }
+  if (act === "close-pen"){ vsFinishPen(true); return; }
+  if (act === "end-pen"){ vsFinishPen(false); return; }
+  if (act === "swatch") return;
+  if (act === "union"){ vsBoolean("union"); return; }
+  if (act === "subtract"){ vsBoolean("subtract"); return; }
+  if (act === "dup" || act === "del"){
+    var s = vsSel(); if (!s) return;
+    if (s.locked){ toast("Objeto travado"); return; }
+    vsHist();
+    if (act === "del"){
+      if (vs.pendingLayer === s.id) vs.pendingLayer = null;
+      vs.objs = vs.objs.filter(function(x){ return x !== s; });
+      vs.sel = vs.objs.length ? vs.objs[vs.objs.length - 1].id : null;
+      /* selecao caiu numa camada vazia: o proximo desenho entra
+         nela, nao numa vazia antiga nem em objeto novo */
+      var caiu = vsSel();
+      if (caiu && caiu.kind === "empty") vs.pendingLayer = caiu.id;
+    } else {
+      var copy = JSON.parse(JSON.stringify(s));
+      copy.id = uid();
+      copy.name = s.name + " cópia";
+      /* duplicar o mesmo objeto de novo repetia o nome da copia */
+      for (var cn = 2; vs.objs.some(function(x){ return x.name === copy.name; }); cn++)
+        copy.name = s.name + " cópia " + cn;
+      vsMoveObj(copy, 18, 18);
+      vs.objs.splice(vs.objs.indexOf(s) + 1, 0, copy);
+      vs.sel = copy.id;
+      /* copia de camada vazia fica selecionada esperando desenho:
+         sem isto ele entrava na vazia original */
+      if (copy.kind === "empty") vs.pendingLayer = copy.id;
+    }
+    vsRender(); return;
+  }
+  if (!o) return;
+  var idx = vs.objs.indexOf(o);
+  if (act === "sel"){
+    vs.sel = o.id; vs._ph = null;
+    if (o.kind === "empty"){
+      /* selecionar uma camada vazia antiga: o proximo desenho entra
+         nela (antes entrava na ultima criada), com a cor, degradê,
+         borda, opacidade e pincel preparados nela */
+      vs.pendingLayer = o.id;
+      vs.defaults.fill = o.fill; vs.defaults.fill2 = o.fill2;
+      vs.defaults.useGrad = o.useGrad; vs.defaults.border = o.border;
+      vs.defaults.borderW = o.borderW; vs.defaults.opacity = o.opacity;
+      if (o.strokeW) vs.defaults.brush = o.strokeW;
+    }
+    vsRender();
+  }
+  else if (act === "eye"){ vsHist(); o.visible = !o.visible; vsRender(); }
+  else if (act === "lock"){ vsHist(); o.locked = !o.locked; vsRender(); }
+  else if (act === "up" && idx < vs.objs.length - 1){
+    vsHist(); vs.objs.splice(idx, 1); vs.objs.splice(idx + 1, 0, o); vsRender();
+  }
+  else if (act === "down" && idx > 0){
+    vsHist(); vs.objs.splice(idx, 1); vs.objs.splice(idx - 1, 0, o); vsRender();
+  }
+}
+function vsPointerPos(e){
+  var c = $("#vsCanvas"), r = c.getBoundingClientRect();
+  var size = vsStageSize();
+  return { x:(e.clientX - r.left) / Math.max(1, r.width) * size[0],
+           y:(e.clientY - r.top) / Math.max(1, r.height) * size[1] };
+}
+function vsPointerDown(e){
+  if (!vs) return;
+  e.preventDefault();
+  var p = vsPointerPos(e), tool = vs.tool;
+  /* gaveta de camadas, cor ou variantes aberto: o primeiro toque no
+     palco so fecha o painel. Antes ele fechava E marcava ponto /
+     comecava o traco, deixando marca onde era so pra fechar */
+  var painelAberto = $("#vsSide").classList.contains("open") ||
+    $("#vsColorPop").classList.contains("open") ||
+    $("#vsFlyout").classList.contains("open");
+  if (painelAberto && ["select","pan","dropper"].indexOf(tool) < 0){
+    $("#vsSide").classList.remove("open");
+    $("#vsColorPop").classList.remove("open");
+    $("#vsFlyout").classList.remove("open");
+    ["#vsLayersBtn","#vsColorBtn"].forEach(function(id){
+      var b = $(id); b.classList.remove("on"); b.setAttribute("aria-expanded", "false");
+    });
+    return;
+  }
+  if (tool === "pan"){
+    vs.drag = { pan:true, cx:e.clientX, cy:e.clientY };
+    return;
+  }
+  if (tool === "eraserPoint"){
+    var selP = vsSel();
+    if (selP && selP.locked){ toast("Objeto travado"); return; }
+    if (selP && ["rect","circle","triangle","star"].indexOf(selP.kind) >= 0){
+      toast("Forma não tem pontos pra apagar — use a borracha de objeto");
+      return;
+    }
+    var listsP = selP && !selP.locked
+      ? (selP.subs ? selP.subs.map(function(s2){ return s2.pts; })
+                   : (selP.pts && selP.pts.length ? [selP.pts] : [])) : [];
+    var sizeP = vsStageSize();
+    var tolP = 26 / Math.max(1, $("#vsCanvas").getBoundingClientRect().width) * sizeP[0];
+    var achou = null, achouD = tolP;
+    listsP.forEach(function(ptsP){
+      ptsP.forEach(function(q, qi){
+        /* o mais perto do toque: antes valia o ultimo dentro da
+           tolerancia, e tocar num ponto apagava o vizinho */
+        var dq = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dq < achouD){ achouD = dq; achou = { pts:ptsP, i:qi }; }
+      });
+    });
+    /* parte de combinado/furo e forma fechada: com 2 pontos ela
+       deixava de ser preenchida ao concluir (virava traco aberto) */
+    var minPts = selP && selP.subs ? 3 : 2;
+    if (achou && achou.pts.length > minPts){
+      vsHist();
+      achou.pts.splice(achou.i, 1);
+      if (selP.closed && achou.pts.length < 3) selP.closed = false;
+      vsRender();
+    } else if (achou) toast("Essa parte precisa de pelo menos " + minPts + " pontos");
+    else toast(selP ? "Toque num ponto do objeto selecionado" : "Selecione um objeto primeiro");
+    return;
+  }
+  if (tool === "select"){
+    var hit = vsHit(p.x, p.y);
+    vs.sel = hit ? hit.id : null;
+    vs._ph = null; /* trocar de objeto encerra a sequencia de propriedade */
+    vs.drag = hit && !hit.locked ? { id:hit.id, x:p.x, y:p.y, moved:false } : null;
+    vsRender(); return;
+  }
+  if (tool === "eraser"){
+    var eh = vsHit(p.x, p.y);
+    if (eh && !eh.locked){
+      vsHist();
+      vs.objs = vs.objs.filter(function(o){ return o !== eh; });
+      if (vs.sel === eh.id) vs.sel = null;
+      vsRender();
+    } else if (eh) toast("Objeto travado");
+    return;
+  }
+  if (tool === "dropper"){
+    var dh = vsHit(p.x, p.y);
+    var selD = vsSel();
+    if (dh && selD && selD.locked){
+      /* igual aos controles de propriedade: com travado selecionado,
+         pegar cor mudava o padrao do proximo objeto escondido */
+      toast("Objeto travado"); return;
+    }
+    if (dh){
+      if (vs.defaults.fill !== dh.fill) vsPropHist("fill");
+      vs.defaults.fill = dh.fill;
+      var s = vsSel();
+      if (s && !s.locked) s.fill = dh.fill;
+      vs._ph = null; /* conta-gotas e clique unico: proxima cor e outro desfazer */
+      vsRender();
+      toast("Cor pega: " + dh.fill);
+    }
+    return;
+  }
+  if (tool === "pen" || tool === "penCurve"){
+    if (!vs.pen) vs.pen = { pts:[], curve:tool === "penCurve" };
+    var pts = vs.pen.pts;
+    if (pts.length >= 3){
+      var f = pts[0], size = vsStageSize();
+      var tol = 22 / Math.max(1, $("#vsCanvas").getBoundingClientRect().width) * size[0];
+      if (Math.hypot(p.x - f.x, p.y - f.y) < tol){ vsFinishPen(true); return; }
+    }
+    var pt = { x:p.x, y:p.y, ix:0, iy:0, ox:0, oy:0 };
+    pts.push(pt);
+    if (vs.pen.curve){ vsSmoothHandles(pts, false); vs.drag = null; }
+    else vs.drag = { penPt:pt, x:p.x, y:p.y };
+    vsRender(); return;
+  }
+  if (tool === "pencil" || tool === "brush" || tool === "brushSoft"){
+    vs.draft = vsNewObj(tool === "pencil" ? "pencil" : "brush",
+      { pts:[{ x:p.x, y:p.y, ix:0, iy:0, ox:0, oy:0 }], soft:tool === "brushSoft" });
+    vs.drag = { drawing:true };
+    vsDraw(); return;
+  }
+  if (["rect","circle","triangle","star","line"].indexOf(tool) >= 0){
+    vs.draft = vsNewObj(tool, { x:p.x, y:p.y, w:0, h:0,
+      pts:[{ x:p.x, y:p.y, ix:0, iy:0, ox:0, oy:0 },
+           { x:p.x, y:p.y, ix:0, iy:0, ox:0, oy:0 }] });
+    vs.drag = { drawing:true, x:p.x, y:p.y };
+    vsDraw(); return;
+  }
+}
+function vsPointerMove(e){
+  if (!vs || !vs.drag) return;
+  if (vs.drag.pan){
+    var wrap = $("#vsStageWrap");
+    wrap.scrollLeft -= e.clientX - vs.drag.cx;
+    wrap.scrollTop -= e.clientY - vs.drag.cy;
+    vs.drag.cx = e.clientX; vs.drag.cy = e.clientY;
+    return;
+  }
+  var p = vsPointerPos(e);
+  if (vs.drag.penPt){
+    var pt = vs.drag.penPt;
+    pt.ox = p.x - pt.x; pt.oy = p.y - pt.y;
+    pt.ix = -pt.ox; pt.iy = -pt.oy;
+    vsDraw(); return;
+  }
+  if (vs.drag.drawing && vs.draft){
+    var d = vs.draft;
+    if (d.kind === "pencil" || d.kind === "brush"){
+      var last = d.pts[d.pts.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) > 4)
+        d.pts.push({ x:p.x, y:p.y, ix:0, iy:0, ox:0, oy:0 });
+    } else if (d.kind === "line"){
+      d.pts[1].x = p.x; d.pts[1].y = p.y;
+    } else {
+      d.w = p.x - d.x; d.h = p.y - d.y;
+    }
+    vsDraw(); return;
+  }
+  if (vs.drag.id){
+    var o = vs.objs.filter(function(x){ return x.id === vs.drag.id; })[0];
+    if (!o) return;
+    if (!vs.drag.moved){ vsHist(); vs.drag.moved = true; }
+    vsMoveObj(o, p.x - vs.drag.x, p.y - vs.drag.y);
+    vs.drag.x = p.x; vs.drag.y = p.y;
+    vsDraw();
+  }
+}
+function vsPointerUp(e){
+  if (!vs) return;
+  if (vs.drag && vs.drag.drawing && vs.draft){
+    var d = vs.draft;
+    vs.draft = null; vs.drag = null;
+    if (d.kind === "pencil" || d.kind === "brush"){
+      d.pts = vsThinPts(d.pts, VEC_MAX_PTS);
+      if (d.pts.length < 2) d.pts.push({ x:d.pts[0].x + 1, y:d.pts[0].y + 1, ix:0, iy:0, ox:0, oy:0 });
+      vsAddObj(d);
+    } else if (d.kind === "line"){
+      if (Math.hypot(d.pts[1].x - d.pts[0].x, d.pts[1].y - d.pts[0].y) < 4){ vsRender(); return; }
+      vsAddObj(d);
+    } else {
+      if (Math.abs(d.w) < 6 || Math.abs(d.h) < 6){ vsRender(); return; }
+      vsAddObj(d);
+    }
+    return;
+  }
+  vs.drag = null;
+}
+function vsVecFromPts(pts, closed, W, H){
+  var xs = pts.map(function(q){ return q.x; }), ys = pts.map(function(q){ return q.y; });
+  var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  var bw = Math.max(maxX - minX, 8), bh = Math.max(maxY - minY, 8);
+  var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  return {
+    cx:cx / W, cy:cy / H,
+    vec:{ closed:!!closed && pts.length >= 3, w:bw / W, h:bh / H,
+      pts:pts.map(function(q){
+        return { x:(q.x - cx) / bw, y:(q.y - cy) / bh,
+                 ix:(q.ix || 0) / bw, iy:(q.iy || 0) / bh,
+                 ox:(q.ox || 0) / bw, oy:(q.oy || 0) / bh };
+      }) }
+  };
+}
+function vsObjToLayers(o, W, H, start){
+  /* devolve camadas de cima pra baixo (ordem do array do editor) */
+  var u = W / 540, out = [];
+  function shapeLayer(extra){
+    return baseLayer("shape", Object.assign({
+      name:o.name, start:start, duration:3, shadow:0,
+      color:o.fill, color2:o.useGrad ? o.fill2 : "",
+      borderColor:o.border, borderW:o.borderW * 540 / W,
+      opacity:o.opacity }, extra));
+  }
+  if (["rect","circle","triangle","star"].indexOf(o.kind) >= 0){
+    var bb = vsObjBBox(o);
+    var baseW = o.kind === "rect" ? 190 * u * 1.7 : 190 * u;
+    var baseH = o.kind === "rect" ? 190 * u * .32 : 190 * u;
+    out.push(shapeLayer({ shape:o.kind,
+      x:(bb.x + bb.w / 2) / W, y:(bb.y + bb.h / 2) / H, scale:1,
+      scaleX:Math.max(.01, bb.w / baseW), scaleY:Math.max(.01, bb.h / baseH) }));
+    return out;
+  }
+  if (o.subs){
+    var adds = o.subs.filter(function(s){ return s.op !== "sub"; });
+    var subs = o.subs.filter(function(s){ return s.op === "sub"; });
+    function subBBox(pts){
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      pts.forEach(function(q){
+        [[q.x, q.y], [q.x + (q.ix || 0), q.y + (q.iy || 0)],
+         [q.x + (q.ox || 0), q.y + (q.oy || 0)]].forEach(function(pt){
+          x0 = Math.min(x0, pt[0]); x1 = Math.max(x1, pt[0]);
+          y0 = Math.min(y0, pt[1]); y1 = Math.max(y1, pt[1]);
+        });
+      });
+      return { x0:x0, x1:x1, y0:y0, y1:y1 };
+    }
+    adds.forEach(function(s){
+      var conv = vsVecFromPts(s.pts, true, W, H);
+      /* furo que nem toca esta parte nao entra nela: alem de nao
+         recortar nada, a coordenada relativa a uma parte pequena e
+         longe estourava o limite do sanitizeVec ao salvar/reabrir */
+      var sb = subBBox(s.pts);
+      var holesHere = subs.filter(function(sub){
+        var hb = subBBox(sub.pts);
+        return hb.x1 >= sb.x0 && hb.x0 <= sb.x1 && hb.y1 >= sb.y0 && hb.y0 <= sb.y1;
+      });
+      if (holesHere.length){
+        /* todos os furos como subcaminhos relativos a caixa desta
+           parte (evenodd recorta todos). Antes cada furo virava uma
+           mascara na mesma camada: so a ultima valia e as outras
+           camadas-furo ficavam orfas e visiveis sobre o desenho */
+        var bw = conv.vec.w * W, bh = conv.vec.h * H;
+        var cx = conv.cx * W, cy = conv.cy * H;
+        conv.vec.subs = holesHere.map(function(sub){
+          return { closed:true, pts:sub.pts.map(function(q){
+            return { x:(q.x - cx) / bw, y:(q.y - cy) / bh,
+                     ix:(q.ix || 0) / bw, iy:(q.iy || 0) / bh,
+                     ox:(q.ox || 0) / bw, oy:(q.oy || 0) / bh };
+          }) };
+        });
+      }
+      out.push(shapeLayer({ shape:"vector", vec:conv.vec, x:conv.cx, y:conv.cy, scale:1 }));
+    });
+    return out;
+  }
+  var conv2 = vsVecFromPts(vsThinPts(o.pts, VEC_MAX_PTS), o.closed, W, H);
+  if (o.closed){
+    out.push(shapeLayer({ shape:"vector", vec:conv2.vec, x:conv2.cx, y:conv2.cy, scale:1 }));
+  } else {
+    out.push(shapeLayer({ shape:"vector", vec:conv2.vec, x:conv2.cx, y:conv2.cy, scale:1,
+      borderW:Math.max(1, (o.strokeW || 3) * 540 / W), borderColor:o.fill, color2:"",
+      /* pincel macio: a borda suave vira sombra do traco na camada */
+      shadow:o.soft ? Math.round((o.strokeW || 3) * 540 / W) : 0 }));
+  }
+  return out;
+}
+function vsFinish(){
+  if (!vs) return;
+  var pontoFora = !!(vs.pen && vs.pen.pts.length === 1);
+  if (vs.pen && vs.pen.pts.length >= 2) vsFinishPen(false);
+  var visible = vs.objs.filter(function(o){ return o.visible && o.kind !== "empty"; });
+  var hidden = vs.objs.filter(function(o){ return !o.visible && o.kind !== "empty"; }).length;
+  var empty = vs.objs.filter(function(o){ return o.kind === "empty"; }).length;
+  if (!visible.length){ toast("Desenhe alguma coisa primeiro"); return; }
+  var size = vsStageSize(), W = size[0], H = size[1];
+  var start = clamp(state.time, 0, 3600);
+  commit();
+  var grp = baseLayer("group", { name:"Desenho vetorial", start:start, duration:3, shadow:0 });
+  var kids = [];
+  visible.slice().reverse().forEach(function(o){
+    vsObjToLayers(o, W, H, start).forEach(function(l){ kids.push(l); });
+  });
+  kids.forEach(function(l){ l.inGroup = grp.id; });
+  layers().unshift.apply(layers(), [grp].concat(kids));
+  kids.forEach(function(l){ linkToNull(l, grp); });
+  state.selectedId = grp.id;
+  state.sheet = null; state.cat = null;
+  ensureDuration();
+  markEdited();
+  vsClose();
+  renderAll();
+  toast("Desenho vetorial criado com " + visible.length +
+    (visible.length === 1 ? " objeto" : " objetos") +
+    (hidden || empty ? " — " + (hidden + empty) + " oculto(s)/vazia(s) ficaram fora" : "") +
+    (pontoFora ? " — caminho de 1 ponto ficou fora" : ""));
+}
+function vsClose(){
+  vs = null;
+  $("#vecStudio").classList.remove("on");
+  /* sem isto, reabrir o estudio mostrava Camadas/Cor acesos com a
+     gaveta e o popover fechados */
+  ["#vsSide", "#vsColorPop", "#vsFlyout"].forEach(function(id){
+    $(id).classList.remove("open");
+  });
+  ["#vsLayersBtn", "#vsColorBtn"].forEach(function(id){
+    var b = $(id); b.classList.remove("on"); b.setAttribute("aria-expanded", "false");
+  });
+}
+function vsCancel(){
+  vsClose();
+  renderAll();
+  toast("Desenho cancelado");
+}
+function startVecStudio(){
+  if (state.playing) setPlaying(false);
+  closeSheet(false);
+  vs = { objs:[], sel:null, tool:"pen", toolSlot:{}, pendingLayer:null,
+         zoom:1, grid:false,
+         hist:[], future:[], counter:{}, defaults:vsDefaults(),
+         pen:null, draft:null, drag:null };
+  $("#vsSide").classList.remove("open");
+  $("#vsColorPop").classList.remove("open");
+  $("#vsFlyout").classList.remove("open");
+  $("#vecStudio").classList.add("on");
+  vsRender();
+  toast("Estúdio vetorial: desenhe no palco");
+}
+(function vsBind(){
+  var root = $("#vecStudio");
+  if (!root) return;
+  $("#vsUndo").innerHTML = vsSvg('<path d="M8 5L4 9l4 4"/><path d="M4 9h9a6 6 0 016 6v1"/>');
+  $("#vsRedo").innerHTML = vsSvg('<path d="M16 5l4 4-4 4"/><path d="M20 9h-9a6 6 0 00-6 6v1"/>');
+  $("#vsCancel").addEventListener("click", vsCancel);
+  $("#vsDone").addEventListener("click", vsFinish);
+  $("#vsUndo").addEventListener("click", vsUndo);
+  $("#vsRedo").addEventListener("click", vsRedo);
+  $("#vsZoomIn").addEventListener("click", function(){
+    if (!vs) return; vs.zoom = clamp(vs.zoom * 1.3, .4, 6); vsRender();
+  });
+  $("#vsZoomOut").addEventListener("click", function(){
+    if (!vs) return; vs.zoom = clamp(vs.zoom / 1.3, .4, 6); vsRender();
+  });
+  /* gaveta de camadas a direita + botao de cor */
+  var layersBtn = $("#vsLayersBtn"), colorBtn = $("#vsColorBtn");
+  layersBtn.innerHTML = vsSvg('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>') + "Camadas";
+  $("#vsSideClose").innerHTML = vsSvg('<path d="M6 6l12 12M18 6L6 18"/>');
+  function vsToggleSide(force){
+    var side = $("#vsSide");
+    var open = force != null ? force : !side.classList.contains("open");
+    side.classList.toggle("open", open);
+    layersBtn.classList.toggle("on", open);
+    layersBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) vsToggleColor(false); /* sincroniza o botao Cor tambem */
+  }
+  function vsToggleColor(force){
+    var pop = $("#vsColorPop");
+    var open = force != null ? force : !pop.classList.contains("open");
+    pop.classList.toggle("open", open);
+    colorBtn.classList.toggle("on", open);
+    colorBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  layersBtn.addEventListener("click", function(){ if (vs) vsToggleSide(); });
+  colorBtn.addEventListener("click", function(){ if (vs) vsToggleColor(); });
+  $("#vsSideClose").addEventListener("click", function(){ vsToggleSide(false); });
+  $("#vsNewLayer").addEventListener("click", function(){ if (vs) vsNewLayer(); });
+  $("#vsStageWrap").addEventListener("pointerdown", function(){
+    vsToggleSide(false); vsToggleColor(false); vsCloseFlyout();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && vs){ vsCloseFlyout(); vsToggleColor(false); vsToggleSide(false); }
+  });
+  /* variantes ao segurar na ferramenta */
+  var flyTimer = null, flyFired = false, flyStart = null;
+  function vsCloseFlyout(){ $("#vsFlyout").classList.remove("open"); }
+  function vsOpenFlyout(btn){
+    if (!vs) return false;
+    var slot = btn.dataset.vsSlot;
+    var grupo = VS_TOOL_GROUPS.filter(function(g){ return g[0] === slot; })[0];
+    if (!grupo || grupo[1].length < 2) return false;
+    var fly = $("#vsFlyout");
+    fly.innerHTML = grupo[1].map(function(t){
+      return '<button class="vs-flyitem' + (vs.tool === t[0] ? " on" : "") +
+        '" data-vs-variant="' + t[0] + '" data-vs-slot="' + slot + '">' +
+        vsSvg(t[2]) + t[1] + '</button>';
+    }).join("");
+    var r = btn.getBoundingClientRect();
+    fly.classList.add("open");
+    var fw = fly.offsetWidth || 200, fh = fly.offsetHeight || 180;
+    var x = Math.min(r.right + 8, window.innerWidth - fw - 8);
+    var y = Math.min(Math.max(8, r.top), window.innerHeight - fh - 8);
+    if (window.innerWidth <= 760){ x = Math.min(Math.max(8, r.left), window.innerWidth - fw - 8);
+      y = Math.min(r.bottom + 8, window.innerHeight - fh - 8); }
+    fly.style.left = Math.max(8, x) + "px";
+    fly.style.top = Math.max(8, y) + "px";
+    return true;
+  }
+  $("#vsFlyout").addEventListener("click", function(e){
+    var b = e.target.closest("[data-vs-variant]"); if (!b || !vs) return;
+    vsToolPick(b.dataset.vsVariant);
+    vs.toolSlot[b.dataset.vsSlot] = b.dataset.vsVariant;
+    vsCloseFlyout();
+    vsRender();
+  });
+  document.addEventListener("pointerdown", function(e){
+    if (!vs) return;
+    if (!e.target.closest("#vsFlyout") && !e.target.closest("[data-vs-tool]"))
+      vsCloseFlyout();
+    if (!e.target.closest("#vsColorPop") && !e.target.closest("#vsColorBtn"))
+      vsToggleColor(false);
+  });
+  var toolsBox = $("#vsTools");
+  toolsBox.addEventListener("pointerdown", function(e){
+    var b = e.target.closest("[data-vs-tool]"); if (!b || !vs) return;
+    flyFired = false; flyStart = { x:e.clientX, y:e.clientY };
+    clearTimeout(flyTimer);
+    /* so engole o clique se o flyout abriu de verdade: segurar no
+       conta-gotas (sem variantes) nao selecionava a ferramenta */
+    var sessao = vs;
+    flyTimer = setTimeout(function(){
+      flyFired = vs === sessao && !!vsOpenFlyout(b);
+    }, 450);
+  });
+  toolsBox.addEventListener("pointermove", function(e){
+    if (flyStart && Math.hypot(e.clientX - flyStart.x, e.clientY - flyStart.y) > 10)
+      clearTimeout(flyTimer);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    toolsBox.addEventListener(ev, function(){ clearTimeout(flyTimer); });
+  });
+  toolsBox.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  toolsBox.addEventListener("click", function(e){
+    var b = e.target.closest("[data-vs-tool]"); if (!b || !vs) return;
+    if (flyFired){ flyFired = false; return; }
+    vsToolPick(b.dataset.vsTool);
+    vsCloseFlyout();
+    vsRender();
+  });
+  root.addEventListener("click", function(e){
+    var b = e.target.closest("[data-vs]"); if (!b || !vs) return;
+    if (b.dataset.vs === "swatch"){
+      vsSetProp("fill", b.dataset.col);
+      /* paleta e clique unico, nao arrasto: dois cliques seguidos sao
+         dois desfazer, nao um so pulando a cor do meio */
+      vs._ph = null;
+      var f = $("#vsFill"); if (f) f.value = b.dataset.col;
+      return;
+    }
+    vsLayerAction(b.dataset.vs, b.dataset.id);
+  });
+  var c = $("#vsCanvas");
+  c.addEventListener("pointerdown", vsPointerDown);
+  c.addEventListener("pointermove", vsPointerMove);
+  c.addEventListener("pointerup", vsPointerUp);
+  c.addEventListener("pointercancel", vsPointerUp);
+  window.addEventListener("pointerup", function(e){
+    if (vs && vs.drag) vsPointerUp(e);
+  });
+  window.addEventListener("pointercancel", function(e){
+    if (vs && vs.drag) vsPointerUp(e);
+  });
+  c.addEventListener("dblclick", function(){
+    if (!vs || !vs.pen) return;
+    /* o segundo clique do duplo ja colocou um ponto em cima do
+       primeiro: sem tirar, o caminho fechava com ponto duplicado */
+    var pts = vs.pen.pts;
+    if (pts.length >= 2){
+      var a = pts[pts.length - 2], b = pts[pts.length - 1], size = vsStageSize();
+      var tol = 22 / Math.max(1, c.getBoundingClientRect().width) * size[0];
+      if (Math.hypot(b.x - a.x, b.y - a.y) < tol) pts.pop();
+    }
+    vsFinishPen(true);
+  });
+  window.addEventListener("resize", function(){ if (vs) vsRender(); });
+})();
+
 $("#vecBar").addEventListener("click", function(e){
   var b = e.target.closest("[data-vec]"); if (!b || !vecEdit) return;
   var act = b.dataset.vec;
@@ -12589,7 +13997,19 @@ function finishEdit(g){
        editando ele (agrupar a dona ja ficava fora pelo mesmo motivo) */
     var membroTravadoFE = lockedRowMember(L);
     var novoGrupoFE = host ? host.id : null;
-    if (membroTravadoFE && (L.inGroup || null) !== novoGrupoFE &&
+    /* parte-pai do personagem arrastada pra fora (ou pra outro grupo):
+       as filhas do osso ficavam pra tras e o saneamento zerava o pai
+       delas, quebrando a cadeia em silencio. Folha pode sair. */
+    var filhaOssoFE = (L.inGroup && novoGrupoFE !== L.inGroup)
+      ? layers().filter(function(x){
+          return x.bone && x.inGroup === L.inGroup &&
+            (x.bone.parent === L.id || x.bone.splitOf === L.id);
+        })[0] : null;
+    if (filhaOssoFE){
+      toast(L.name + " não " + (host ? "entrou no outro grupo" : "saiu do grupo") +
+        " porque segura " + dispName(filhaOssoFE) +
+        " no personagem — sair quebraria a cadeia. Agrupe junto com as filhas do osso se quiser tirar.");
+    } else if (membroTravadoFE && (L.inGroup || null) !== novoGrupoFE &&
         (membroTravadoFE.inGroup || null) === (L.inGroup || null)){
       toast(L.name + " não " + (host ? "entrou no grupo" : "saiu do grupo") +
         " pra não soltar a mesma linha da travada (" + dispName(membroTravadoFE) + ")");
@@ -13469,83 +14889,87 @@ panelBody.addEventListener("click", function(e){
     case "pull-end": pullToLine("end"); break;
     case "speed-preset": setSpeed(l, parseFloat(btn.dataset.speed)); break;
     case "blend": if (l && (l.blend || "normal") !== btn.dataset.blend){ commit(); l.blend = btn.dataset.blend; markEdited(); renderAll(); } break;
-    case "tint-off": if (l && l.tintAlpha){ commit(); l.tintAlpha = 0; markEdited(); renderAll(); } break;
-    case "set-color": if (l){
-      /* tocar na cor que ja esta aplicada nao e edicao: sem esta trava
-         entrava historico vazio e o refazer sumia */
-      var campoCorAtual = btn.dataset.field, valorCorAtual = btn.dataset.value, corJaAplicada = false;
-      if (campoCorAtual && campoCorAtual.indexOf("fxcor:") === 0){
-        var pcAtual = campoCorAtual.slice(6).split(":");
-        var fxAtual = ((l.fx) || []).filter(function(x){ return x.id === pcAtual[0]; })[0];
-        if (fxAtual) corJaAplicada = valorCorAtual === "transparent"
-          /* sem solidez no efeito, transparente ja aplicado e a cor guardada;
-             olhar solidez (undefined) fazia o toque nao fazer nada */
-          ? (((pcAtual[1] || "cor") === "cor" && FX[fxAtual.kind] &&
-              FX[fxAtual.kind].p.some(function(q){ return q[0] === "solidez"; }))
-             ? !fxAtual.p.solidez : fxAtual.p[pcAtual[1] || "cor"] === "transparent")
-          : fxAtual.p[pcAtual[1] || "cor"] === valorCorAtual;
-      } else if (campoCorAtual === "tint"){
-        corJaAplicada = valorCorAtual === "transparent" ? !l.tintAlpha : (l.tint === valorCorAtual && !!l.tintAlpha);
-      } else corJaAplicada = l[campoCorAtual] === valorCorAtual;
-      if (!corJaAplicada){ commit(); applyColor(l, campoCorAtual, valorCorAtual); markEdited(); renderAll(); }
-    } break;
-    case "layer-up": if (l) moveLayer(l.id, -1); break;
-    case "layer-down": if (l) moveLayer(l.id, 1); break;
-    case "loop-toggle": state.loop = !state.loop; renderSheet(); toast(state.loop ? "Repetição ligada" : "Repetição desligada"); break;
-    case "zoom-fit": fitZoom(); break;
-    case "add-marker-here": toggleMarkerHere(); break;
-    case "format": setFormat(btn.dataset.format); break;
-    case "bg-solid": if (project().bg2){ commit(); project().bg2 = ""; markEdited(); renderAll(); } break;
-    case "bg-preset": if (project().bg !== btn.dataset.bg || (project().bg2 || "") !== (btn.dataset.bg2 || "")){ commit(); project().bg = btn.dataset.bg; project().bg2 = btn.dataset.bg2; markEdited(); renderAll(); } break;
-    case "save": downloadProjectJson(); break;
-    case "open": $("#projectInput").click(); break;
-    case "example":
-      confirmModal("Recarregar o exemplo?", "O projeto atual será substituído pelo projeto de exemplo animado. Dá para desfazer depois.", "Recarregar", function(){
-        commit(); pauseAllMedia(); state.project = exampleProject();
-        state.selectedId = null; state.sheet = null; state.cat = null; state.time = 0;
-        clearProjectSessionState(); renderAll();
-      }); break;
-    case "clear":
-      confirmModal("Limpar tudo?", "Todas as camadas serão apagadas e você começa um projeto vazio. Dá para desfazer depois.", "Limpar tudo", function(){
-        commit(); pauseAllMedia();
-        var fmtKeep = project().format;
-        state.project = blankProject(); state.project.format = fmtKeep;
-        state.selectedId = null; state.time = 0; state.sheet = null; state.cat = null;
-        clearProjectSessionState(); renderAll();
-        setAddMenu(true);
-        toast("Projeto limpo — adicione sua primeira camada");
-      }); break;
-    case "split": splitSelected(); break;
-    case "duplicate": duplicateSelected(); break;
-    case "flip-h": if (l){ if (l.locked) toast("Camada travada — destrave em Editar pra virar"); else { commit(); l.flipH = !l.flipH; markEdited(); renderAll(); drawFrame(); } } break;
-    case "flip-v": if (l){ if (l.locked) toast("Camada travada — destrave em Editar pra virar"); else { commit(); l.flipV = !l.flipV; markEdited(); renderAll(); drawFrame(); } } break;
-    case "cover": if (l){
-      /* filha de grupo/vinculada: quem aparece na tela e o efetivo (com
-         zoom, eixo e posicao da mae). Usar so o proprio fazia o expandir
-         encobrir metade com grupo a 50%, estourar com ponto a 200% e
-         "centralizar" no canto da mae */
-      var cs = canvasSize(), pOwnCov = currentProps(l);
-      var pCov = effectiveProps(l, state.time, cs[0], cs[1]);
-      var bx = layerBox(l, pCov, cs[0], cs[1]);
-      var f = Math.max(cs[0] / Math.max(1, bx.w), cs[1] / Math.max(1, bx.h));
-      /* ja encobrindo e centrado, sem keyframe pra fixar no playhead:
-         nao e edicao — historico vazio apagava o refazer */
-      if (!l.keyframes.length && Math.abs(f - 1) < 1e-9 &&
-          Math.abs(pCov.x - (.5 + (l.ax || 0) * bx.w / cs[0])) < 1e-9 &&
-          Math.abs(pCov.y - (.5 + (l.ay || 0) * bx.h / cs[1])) < 1e-9) break;
-      if (l.locked){ toast("Camada travada — destrave em Editar pra cobrir a tela"); break; }
+    case "mask-mode": if (l){
+      /* a camada de cima e a mascara pras de baixo: tocar Incluir/
+         Excluir nela faz na hora, sem pedir outra camada */
+      var mm = btn.dataset.mode;
+      if (mm === maskModeOf(l)) break;
+      if (l.locked){ toast("Camada travada — destrave em Editar pra mexer na máscara"); break; }
+      if (["audio","null","group","fxlayer"].indexOf(l.type) >= 0){
+        toast("Esta camada não serve de máscara"); break;
+      }
+      var depsM = layers().filter(function(x){ return x.mask && x.mask.src === l.id; });
+      if (l.mask){
+        /* camada mascarada por outra: o tipo e o dela */
+        if (mm === "normal"){
+          var srcIdM = l.mask.src;
+          commit(); l.mask = null; ungroupMaskIfAlone(srcIdM);
+          toast("Máscara removida");
+        } else {
+          commit(); l.mask.mode = mm;
+          toast(mm === "in" ? "Máscara: mostrar só dentro" : "Máscara: excluir o que está dentro");
+        }
+        markEdited(); renderAll(); drawFrame(); break;
+      }
+      if (mm === "normal"){
+        if (depsM.some(function(x){ return x.locked; })){
+          toast("Camada mascarada travada — destrave pra mexer na máscara"); break;
+        }
+        commit();
+        depsM.forEach(function(x){ x.mask = null; });
+        ungroupMaskIfAlone(l.id);
+        markEdited(); renderAll(); drawFrame();
+        toast("Máscara removida"); break;
+      }
+      /* alvos: marcadas no olho, se houver; senao as de baixo */
+      var marcadas = multiIds().filter(function(id){ return id !== l.id; })
+        .map(function(id){ return layerById(id); }).filter(Boolean);
+      var lsM = layers(), idxM = lsM.indexOf(l);
+      var marcadasBaixo = marcadas.filter(function(x){
+        return lsM.indexOf(x) > idxM;
+      });
+      var candidatos = marcadas.length ? marcadasBaixo : lsM.slice(idxM + 1);
+      var alvosM = candidatos.filter(function(x){
+        if (x === l || x.locked) return false;
+        if (["audio","null","group","fxlayer"].indexOf(x.type) >= 0) return false;
+        var curM2 = l, seenM2 = {};
+        while (curM2 && curM2.mask && curM2.mask.src && !seenM2[curM2.id]){
+          if (curM2.mask.src === x.id) return false;
+          seenM2[curM2.id] = 1; curM2 = layerById(curM2.mask.src);
+        }
+        return true;
+      });
+      alvosM.sort(function(a, b){ return lsM.indexOf(a) - lsM.indexOf(b); });
+      if (!alvosM.length){
+        toast(marcadas.length
+          ? "Marque no olho as camadas de baixo que a máscara vai pegar"
+          : "Não tem camada embaixo pra esta ser a máscara dela");
+        break;
+      }
+      if (depsM.some(function(x){ return x.locked && x.mask.mode !== mm; })){
+        toast("Camada mascarada travada — destrave pra mexer na máscara"); break;
+      }
+      var fontesAntigasM = [];
+      alvosM.forEach(function(x){
+        if (x.mask && x.mask.src && x.mask.src !== l.id &&
+            fontesAntigasM.indexOf(x.mask.src) < 0)
+          fontesAntigasM.push(x.mask.src);
+      });
       commit();
-      /* com keyframe de zoom/mover, mexer só na base não aparecia (o
-         keyframe manda): setProp grava no keyframe do playhead */
-      setProp(l, "scale", clamp(pOwnCov.scale * f, .01, 1000));
-      var bx2 = layerBox(l, effectiveProps(l, state.time, cs[0], cs[1]), cs[0], cs[1]);
-      var ownCov = displayToOwn(l, { x:.5 + (l.ax || 0) * bx2.w / cs[0],
-                                     y:.5 + (l.ay || 0) * bx2.h / cs[1] });
-      setProp(l, "x", ownCov.x);
-      setProp(l, "y", ownCov.y);
+      alvosM.forEach(function(x){ x.mask = { src: l.id, mode: mm }; });
+      depsM.forEach(function(x){ x.mask.mode = mm; });
+      /* alvo que era de outra mascara: desfaz o grupo dela se ficou so */
+      fontesAntigasM.forEach(function(id){ ungroupMaskIfAlone(id); });
+      /* so agrupa quando tiver selecionado no olho */
+      var grpM = marcadasBaixo.length ? groupMaskLayers([l].concat(alvosM)) : null;
       markEdited(); renderAll(); drawFrame();
+      toast((mm === "in" ? "Máscara incluída" : "Máscara excluída") +
+        " pras camadas de baixo" +
+        (grpM ? " e agrupada com as marcadas"
+          : marcadasBaixo.length
+            ? " (não agrupei pra não tirar camada de outro grupo/vínculo)"
+            : ""));
     } break;
-    case "delete": deleteSelected(); break;
     case "toggle-visible": if (l){ commit(); l.visible = !l.visible; markEdited(); renderAll(); } break;
     case "toggle-lock": if (l){ commit(); l.locked = !l.locked; markEdited(); renderAll(); } break;
     case "toggle-bold": if (l){ commit(); l.bold = !l.bold; markEdited(); renderAll(); } break;
@@ -17383,10 +18807,14 @@ function rigRemovePart(part){
     return;
   }
   commit();
-  var up = part.bone.parent;
+  var gemeaRig = layers().filter(function(x){
+    return x.bone && x.bone.splitOf === part.id;
+  })[0];
+  var up = gemeaRig ? gemeaRig.id : part.bone.parent;
   layers().forEach(function(x){
     if (x.bone && x.bone.parent === part.id) x.bone.parent = up;
   });
+  if (gemeaRig) delete gemeaRig.bone.splitOf;
   project().layers = layers().filter(function(x){ return x.id !== part.id; });
   if (state.selectedId === part.id) state.selectedId = part.inGroup;
   if (rigEdit && rigEdit.sel === part.id) rigEdit.sel = null;
